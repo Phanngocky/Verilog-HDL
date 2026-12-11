@@ -573,7 +573,7 @@ Kế thừa khối `bin8_to_bcd_beh` từ Ví dụ 5.3, hệ thống được m�
 - Khi `i_bcd_mode = 1`: Tự động chuyển đổi kết quả sang **Thập phân 3 chữ số (`000..255`)** bằng thuật toán Double Dabble, cho phép hiển thị trọn vẹn kết quả phép nhân lớn nhất $15 \times 15 = 225$ mà không bị lỗi tràn như hệ thống 2 LED cũ.
 
 <p align="center"><img src="assets/ch05/fig05_mcu_alu_3digit_bcd_arch.png" alt="Kiến trúc nâng cấp Chương 5: MCU ALU Behavioral và bộ giải mã Double Dabble 3 LED 7 đoạn" width="780"/></p>
-<p align="center"><em>Kiến trúc nâng cấp <code>mcu_alu_display_3digit_top</code>: chuyển đổi linh hoạt giữa chế độ Hex 2 LED (<code>i_bcd_mode = 0</code>) và thập phân BCD 3 LED qua thuật toán Double Dabble (<code>i_bcd_mode = 1</code>).</em></p>
+<p align="center"><em>Hình 5.7: Kiến trúc nâng cấp <code>mcu_alu_display_3digit_top</code>: chuyển đổi linh hoạt giữa chế độ Hex 2 LED (<code>i_bcd_mode = 0</code>) và thập phân BCD 3 LED qua thuật toán Double Dabble (<code>i_bcd_mode = 1</code>).</em></p>
 
 #### Ví dụ 5.4: Thiết kế hệ thống lõi ALU vi điều khiển 4-bit Behavioral tích hợp hiển thị 3 LED 7 đoạn
 Testbench `tb_ex04_mcu_alu_bcd.v` biên dịch chéo cùng tệp Chương 4, quét vét cạn 2048 tổ hợp ở chế độ Hex (đối chiếu từng bit với bản Dataflow Chương 4) và quét tiếp 2048 tổ hợp ở chế độ BCD trên ModelSim:

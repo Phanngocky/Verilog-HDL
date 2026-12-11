@@ -21,7 +21,7 @@ Trong khối thủ tục `always` và `initial`, **Verilog** cung cấp hai phé
 - **Phép gán không chặn — *Non-blocking Assignment* (`<=`):** Tại vùng **`Active`**, trình mô phỏng tính giá trị của toàn bộ các biểu thức **RHS** và lưu tạm vào bộ nhớ đệm mà **chưa cập nhật vào LHS**; câu lệnh kế tiếp vẫn được chuyển sang xử lý ngay mà không bị chặn. Khi hàng đợi `Active` cạn, trình mô phỏng chuyển sang vùng **`NBA Update`** (*Non-Blocking Assign Update*) để cập nhật đồng loạt toàn bộ các biến **LHS**. *(Đồng bộ với Mục 3.7: ngay sau khi vùng `NBA Update` cập nhật LHS, mọi mạch tổ hợp `assign` / `always @(*)` nhạy với các biến vừa đổi đó sẽ lập tức được xếp lịch quay lại **một vòng `Active` kế tiếp trong cùng mốc thời gian `t`** trước khi kết thúc tại vùng `Monitor Events` như `$strobe`.)*
 
 <p align="center"><img src="assets/ch06/fig06_blocking_vs_nba_queue.png" alt="Lộ trình thực thi Blocking (=) và Non-blocking (<=) trong Stratified Event Queue" width="780"/></p>
-<p align="center"><em>Sơ đồ luồng thực thi chi tiết của phép gán Blocking (<code>=</code>) và Non-blocking (<code>&lt;=</code>) giữa vùng Active và vùng NBA Update trong cùng mốc thời gian <code>t</code>.</em></p>
+<p align="center"><em>Hình 6.1: Sơ đồ luồng thực thi chi tiết của phép gán Blocking (<code>=</code>) và Non-blocking (<code>&lt;=</code>) giữa vùng Active và vùng NBA Update trong cùng mốc thời gian <code>t</code>.</em></p>
 
 | Tiêu chí | Phép gán Blocking (`=`) | Phép gán Non-blocking (`<=`) |
 | :--- | :--- | :--- |
@@ -31,7 +31,7 @@ Trong khối thủ tục `always` và `initial`, **Verilog** cung cấp hai phé
 | **Lưu ý phần cứng** | *Loại phần cứng (tổ hợp hay Flip-Flop) do danh sách độ nhạy quyết định, không phải do dấu `=` hay `<=` (như Ví dụ 6.1(a) dùng `=` trong `always @(posedge i_clk)` vẫn tạo Flip-Flop).* | *Đảm bảo hành vi đồng bộ hai pha đọc–ghi trùng khớp giữa mô phỏng và phần cứng thật.* |
 
 <p align="center"><img src="assets/ch06/fig06_01_event_queue_blocking_vs_nba.png" alt="Cơ chế Blocking và Non-blocking trong Stratified Event Queue" width="780"/></p>
-<p align="center"><em>Hình 6.1: Lộ trình thực thi của phép gán Blocking (<code>=</code>) ở vùng Active so với Non-blocking (<code>&lt;=</code>) tách hai pha đọc-ghi qua vùng NBA Update.</em></p>
+<p align="center"><em>Hình 6.2: Lộ trình thực thi của phép gán Blocking (<code>=</code>) ở vùng Active so với Non-blocking (<code>&lt;=</code>) tách hai pha đọc-ghi qua vùng NBA Update.</em></p>
 
 > [!NOTE]
 > **Góc Vi Mạch:**
@@ -92,16 +92,16 @@ Khi đưa hai module trên qua công cụ tổng hợp (**Quartus RTL Viewer**) 
 - Với `shift2_nonblocking_good`, ở pha đầu trình mô phỏng đánh giá RHS của cả hai lệnh bằng giá trị *trước cạnh xung nhịp* (`i_d` mới và `o_q1` cũ), rồi đồng loạt cập nhật ở vùng **`NBA Update`**. Phần cứng sinh ra là chuỗi hai Flip-Flop nối tiếp `o_q1 → o_q2` chuẩn xác (**Hình 6.3**), và trên dạng sóng `o_q2` trễ đúng 1 chu kỳ xung nhịp sau `o_q1` (**Hình 6.5**).
 
 <p align="center"><img src="assets/ch06/fig06_02_blocking_rtl_schematic.png" alt="Lược đồ RTL khi dùng Blocking tạo ra 2 Flip-Flop song song nối chung ngõ vào i_D" width="520"/></p>
-<p align="center"><em>Hình 6.2: Lược đồ tổng hợp từ mã Blocking sai chuẩn — cả hai Flip-Flop bị nối song song vào <code>i_D</code>, mất tầng dịch thứ hai.</em></p>
+<p align="center"><em>Hình 6.3: Lược đồ tổng hợp từ mã Blocking sai chuẩn — cả hai Flip-Flop bị nối song song vào <code>i_D</code>, mất tầng dịch thứ hai.</em></p>
 
 <p align="center"><img src="assets/ch06/fig06_03_nonblocking_rtl_schematic.png" alt="Lược đồ RTL chuẩn khi dùng Non-blocking tạo thanh ghi dịch 2 tầng nối tiếp" width="600"/></p>
-<p align="center"><em>Hình 6.3: Lược đồ tổng hợp chuẩn khi dùng Non-blocking (<code>&lt;=</code>) — ngõ ra <code>o_Q1</code> nối đúng vào chân <code>D</code> của tầng <code>o_Q2</code>.</em></p>
+<p align="center"><em>Hình 6.4: Lược đồ tổng hợp chuẩn khi dùng Non-blocking (<code>&lt;=</code>) — ngõ ra <code>o_Q1</code> nối đúng vào chân <code>D</code> của tầng <code>o_Q2</code>.</em></p>
 
 <p align="center"><img src="assets/ch06/fig06_04_blocking_wave.png" alt="Dạng sóng ModelSim của mã Blocking bị trùng pha o_Q1 và o_Q2" width="620"/></p>
-<p align="center"><em>Hình 6.4: Dạng sóng Blocking trên ModelSim — <code>o_Q1</code> và <code>o_Q2</code> đổi trạng thái cùng lúc tại một cạnh <code>i_clk</code>.</em></p>
+<p align="center"><em>Hình 6.5: Dạng sóng Blocking trên ModelSim — <code>o_Q1</code> và <code>o_Q2</code> đổi trạng thái cùng lúc tại một cạnh <code>i_clk</code>.</em></p>
 
 <p align="center"><img src="assets/ch06/fig06_05_nonblocking_wave.png" alt="Dạng sóng ModelSim của mã Non-blocking với o_Q2 trễ 1 chu kỳ sau o_Q1" width="560"/></p>
-<p align="center"><em>Hình 6.5: Dạng sóng Non-blocking trên ModelSim — <code>o_Q2</code> giữ đúng độ trễ 1 chu kỳ xung nhịp sau <code>o_Q1</code>.</em></p>
+<p align="center"><em>Hình 6.6: Dạng sóng Non-blocking trên ModelSim — <code>o_Q2</code> giữ đúng độ trễ 1 chu kỳ xung nhịp sau <code>o_Q1</code>.</em></p>
 
 Ngoài thanh ghi dịch, phép gán `<=` còn cho phép **hoán đổi giá trị hai thanh ghi mà không cần biến trung gian** tại cạnh xung nhịp:
 
@@ -202,7 +202,7 @@ end
 ```
 
 <p align="center"><img src="assets/ch06/fig06_06_unintentional_latch_vs_ff.png" alt="Phân biệt mạch tổ hợp chuẩn, D-Latch ngoài ý muốn và D-FF có Enable" width="780"/></p>
-<p align="center"><em>Hình 6.6: Đối chiếu cấu trúc phần cứng giữa mạch tổ hợp đủ nhánh, D-Latch ngoài ý muốn khi thiếu nhánh và D-FF có Enable chuẩn vi mạch.</em></p>
+<p align="center"><em>Hình 6.7: Đối chiếu cấu trúc phần cứng giữa mạch tổ hợp đủ nhánh, D-Latch ngoài ý muốn khi thiếu nhánh và D-FF có Enable chuẩn vi mạch.</em></p>
 
 Trong thiết kế vi mạch đồng bộ (**ASIC/FPGA**), **D-Latch** ngoài ý muốn rất nguy hại:
 - Ở trạng thái mở chốt, mọi xung nhiễu (*glitch*) trên đường dữ liệu hoặc đường `i_en` truyền thẳng qua ngõ ra.
@@ -376,7 +376,7 @@ end
 Đưa toàn bộ thanh ghi về trạng thái xác định khi khởi động là yêu cầu bắt buộc để chip không rơi vào trạng thái treo hoặc xung đột bus. Có ba phương án thiết kế tín hiệu **Reset** (`ex03_reset_shift_counter_edge.v`):
 
 <p align="center"><img src="assets/ch06/fig06_07_reset_strategies_sync_async_bridge.png" alt="So sánh Synchronous Reset, Asynchronous Reset và Reset Bridge 2-FF" width="780"/></p>
-<p align="center"><em>Hình 6.7: Ba chiến lược Reset trong thiết kế số đồng bộ và cấu trúc phần cứng Cầu đồng bộ Reset 2 Flip-Flop.</em></p>
+<p align="center"><em>Hình 6.8: Ba chiến lược Reset trong thiết kế số đồng bộ và cấu trúc phần cứng Cầu đồng bộ Reset 2 Flip-Flop.</em></p>
 
 1. **Reset Đồng bộ (*Synchronous Reset*):** `always @(posedge i_clk)` — tín hiệu `i_rst_n` chỉ được kiểm tra tại cạnh lên `i_clk`. Về phần cứng, công cụ tổng hợp chèn thêm cổng logic trước chân `D` của Flip-Flop. Nếu mất xung nhịp `i_clk`, mạch hoàn toàn không thể Reset.
 2. **Reset Bất đồng bộ (*Asynchronous Reset*):** `always @(posedge i_clk or negedge i_rst_n)` — kéo `i_rst_n` xuống `0` xóa ngay Flip-Flop mà không cần chờ xung nhịp `i_clk`. Tuy nhiên, nếu thời điểm **nhả Reset** (cạnh lên `0 → 1` của `i_rst_n`) rơi quá sát cạnh lên `i_clk`, Flip-Flop vi phạm thời gian **Recovery / Removal** (*thời gian phục hồi / giữ xung xóa*), dẫn tới trạng thái **Metastability** (*siêu ổn định* — ngõ ra lơ lửng giữa `0` và `1` trong một khoảng thời gian, khiến một số Flip-Flop thoát Reset sớm hơn các Flip-Flop khác).
@@ -432,7 +432,7 @@ Ba khối mạch tuần tự cơ bản dưới đây xuất hiện trong hầu h
 #### Ví dụ 6.3: Thiết kế thư viện mạch tuần tự chuẩn vi mạch gồm thanh ghi dịch đa năng, bộ đếm Modulo-N và mạch phát hiện cạnh
 
 <p align="center"><img src="assets/ch06/fig06_08_shift_reg_counter_edge_detect.png" alt="Thanh ghi dịch, Bộ đếm Modulo-N xuất tick và Mạch phát hiện cạnh 2-FF" width="780"/></p>
-<p align="center"><em>Hình 6.8: Kiến trúc phần cứng ba khối tuần tự chuẩn: Thanh ghi dịch 4-bit (SISO/SIPO), Bộ đếm Modulo-N xuất xung <code>o_tick</code> và Mạch phát hiện cạnh 2-FF.</em></p>
+<p align="center"><em>Hình 6.9: Kiến trúc phần cứng ba khối tuần tự chuẩn: Thanh ghi dịch 4-bit (SISO/SIPO), Bộ đếm Modulo-N xuất xung <code>o_tick</code> và Mạch phát hiện cạnh 2-FF.</em></p>
 
 ### 6.7.1. Thanh ghi dịch đa năng (`shift_reg_univ`) — SISO / SIPO / PISO / PIPO
 

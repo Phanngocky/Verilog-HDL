@@ -523,7 +523,7 @@ Ta xây dựng hệ thống hoàn chỉnh `mcu_alu_display_top`:
 - **Khối hiển thị:** Hai bộ giải mã Hex sang LED 7 đoạn `hex_to_7seg_cc` giải mã 4 bit cao (`o_res[7:4]`) và 4 bit thấp (`o_res[3:0]`) xuất ra hai LED 7 đoạn hiển thị từ `00` đến `FF`.
 
 <p align="center"><img src="assets/ch04/fig04_mcu_alu_dual7seg_arch.png" alt="Kiến trúc Mini-Project Chương 4: Lõi MCU ALU 4-bit và hiển thị kép 7 đoạn" width="780"/></p>
-<p align="center"><em>Kiến trúc hệ thống <code>mcu_alu_display_top</code>: lõi ALU 4-bit thuần tổ hợp xuất 5 cờ trạng thái độc lập cùng kết quả 8-bit giải mã ra 2 LED 7 đoạn (00..FF).</em></p>
+<p align="center"><em>Hình 4.9: Kiến trúc hệ thống <code>mcu_alu_display_top</code>: lõi ALU 4-bit thuần tổ hợp xuất 5 cờ trạng thái độc lập cùng kết quả 8-bit giải mã ra 2 LED 7 đoạn (00..FF).</em></p>
 
 #### Ví dụ 4.4: Đối chiếu Chuỗi/Cây XOR và Thiết kế Hệ thống Lõi MCU ALU 4-bit Hiển thị LED 7 đoạn Kép
 Testbench `tb_ex04_mcu_alu_7seg.v` kiểm chứng vét cạn `256/256` tổ hợp cho `parity_xor_chain` vs `parity_xor_tree`, cùng toàn bộ $8 \times 16 \times 16 = 2048$ tổ hợp ngõ vào cho hệ thống ALU + 7-Segment trên ModelSim (`0 Errors, 0 Warnings`). Lưu ý hai dòng mẫu `7 + 1` (`C=0, V=1`) và `15 + 1` (`C=1, V=0`) minh họa trực quan sự khác biệt giữa cờ nhớ không dấu `C` và cờ tràn có dấu `V`:

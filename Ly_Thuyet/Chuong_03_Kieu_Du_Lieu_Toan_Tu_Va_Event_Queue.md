@@ -590,7 +590,7 @@ Mọi dòng lệnh bắt đầu bằng dấu nháy huyền (`` ` ``) là chỉ t
 Để xử lý hàng nghìn khối logic phần cứng chạy song song trong cùng một bước thời gian mô phỏng $t$, trình mô phỏng (**Simulator**) chia thời gian $t$ thành **bốn vùng sự kiện tuần tự** *(Lưu ý thuật ngữ: chuẩn Verilog `IEEE 1364` gọi vùng thứ tư là **Monitor Events**, còn tên gọi **Postponed** là thuật ngữ tương đương được mở rộng trong SystemVerilog `IEEE 1800`)*:
 
 <p align="center"><img src="assets/ch03/fig03_event_queue_4regions.png" alt="Mô hình Hàng đợi Sự kiện Phân tầng 4 vùng chuẩn IEEE 1364" width="780"/></p>
-<p align="center"><em>Sơ đồ 4 vùng sự kiện trong Stratified Event Queue (IEEE 1364) cùng vòng lặp phản hồi Active ↔ NBA trong cùng mốc thời gian mô phỏng <code>t</code>.</em></p>
+<p align="center"><em>Hình 3.9: Sơ đồ 4 vùng sự kiện trong Stratified Event Queue (IEEE 1364) cùng vòng lặp phản hồi Active ↔ NBA trong cùng mốc thời gian mô phỏng <code>t</code>.</em></p>
 
 - **Vùng 1 (`Active`):** Thực thi lệnh gán liên tục `assign`, đánh giá vế phải (**RHS**) của các phép gán, thực thi phép gán chặn (`=`), và in kết quả bằng `$display`.
 - **Vùng 2 (`Inactive`):** Xử lý các sự kiện có trễ `#0` (chỉ dùng quan sát kiểm thử, không viết trong RTL).
@@ -645,7 +645,7 @@ KET LUAN: Vi du 3.3 PASS (0 loi).
 ```
 
 <p align="center"><img src="assets/ch03/fig03_11_event_queue_timeline.png" alt="Dạng sóng pipe2_and_demo và diễn biến 4 vùng hàng đợi sự kiện tại t = 15 ns" width="680"/></p>
-<p align="center"><em>Hình 3.9: Dạng sóng <code>pipe2_and_demo</code> và thứ tự cập nhật tín hiệu qua bốn vùng hàng đợi sự kiện tại mốc <code>t = 15 ns</code> (<code>i_din</code> đã ổn định từ cạnh xuống <code>10 ns</code>).</em></p>
+<p align="center"><em>Hình 3.10: Dạng sóng <code>pipe2_and_demo</code> và thứ tự cập nhật tín hiệu qua bốn vùng hàng đợi sự kiện tại mốc <code>t = 15 ns</code> (<code>i_din</code> đã ổn định từ cạnh xuống <code>10 ns</code>).</em></p>
 
 Tại `t = 15 ns`, Vùng 1 chỉ mới đánh giá vế phải nên `$display` thấy `q1 = 0`. Sau khi Vùng 3 (`NBA`) cập nhật `o_q1 <= 1` (và ở mốc `25 ns` cập nhật `o_q2 <= 1`), trình mô phỏng quay lại **vòng Active thứ hai** để tính lại dây tổ hợp `assign o_and = o_q1 & o_q2;`, nhờ vậy `$strobe` ở Vùng 4 đọc được trạng thái cuối cùng đã ổn định (`q1=1, q2=1, y_and=1`).
 

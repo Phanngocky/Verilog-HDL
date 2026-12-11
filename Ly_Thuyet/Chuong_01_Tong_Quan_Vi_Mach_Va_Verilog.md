@@ -24,10 +24,10 @@ Một con chip ASIC khi hoàn tất bản vẽ và gửi đến xưởng đúc (
 Vì vậy, ngành công nghiệp bán dẫn xây dựng quy trình thiết kế dựa trên các công cụ tự động hóa thiết kế điện tử (**EDA** — *Electronic Design Automation*). Luồng thiết kế số đi qua nhiều chặng kiểm tra chặt chẽ trên máy tính trước khi chuyển sang phần cứng vật lý. Phần đầu của luồng thiết kế (từ mô tả RTL đến kiểm chứng chức năng) hoàn toàn tương đồng giữa FPGA và ASIC, sau đó mới rẽ nhánh ở các công đoạn vật lý chuyên biệt.
 
 <p align="center"><img src="assets/ch01/fig01_fpga_asic_design_flow.png" alt="Luồng thiết kế vi mạch số chuẩn công nghiệp cho hướng FPGA và ASIC" width="780"/></p>
-<p align="center"><em>Sơ đồ luồng thiết kế vi mạch số chuẩn công nghiệp (tách bạch kiểm chứng chức năng tiền tổng hợp, tổng hợp logic và hiện thực vật lý theo hai nhánh FPGA/ASIC).</em></p>
+<p align="center"><em>Hình 1.1: Sơ đồ luồng thiết kế vi mạch số chuẩn công nghiệp (tách bạch kiểm chứng chức năng tiền tổng hợp, tổng hợp logic và hiện thực vật lý theo hai nhánh FPGA/ASIC).</em></p>
 
 <p align="center"><img src="assets/ch01/fig01_01_digital_design_flow.png" alt="Quy trình thiết kế vi mạch số tổng quát" width="520"/></p>
-<p align="center"><em>Hình 1.1: Sơ đồ tổng quát quy trình thiết kế vi mạch số (Digital Design Flow).</em></p>
+<p align="center"><em>Hình 1.2: Sơ đồ tổng quát quy trình thiết kế vi mạch số (Digital Design Flow).</em></p>
 
 ### 1.1.2. Bản đặc tả và Khâu nhập thiết kế RTL
 Mọi dự án phần cứng đều bắt đầu từ **Bản đặc tả kỹ thuật (Specification)**. Tài liệu này xác định rõ: chức năng hoạt động, danh sách cổng vào/ra, giao thức truyền thông, tần số xung nhịp tối đa, giới hạn diện tích và công suất tiêu thụ cho phép.
@@ -58,7 +58,7 @@ Sau khi hoàn thành module RTL, ta phải xây dựng một module độc lập
 3. Đọc dữ liệu ngõ ra của DUT và so sánh tự động với giá trị kỳ vọng để phát hiện lỗi logic.
 
 <p align="center"><img src="assets/ch01/fig01_02_testbench_flow.png" alt="Vai trò của Testbench và tập kích thích trong trình mô phỏng" width="440"/></p>
-<p align="center"><em>Hình 1.2: Cấu trúc môi trường kiểm chứng Testbench và thiết kế DUT trong trình mô phỏng.</em></p>
+<p align="center"><em>Hình 1.3: Cấu trúc môi trường kiểm chứng Testbench và thiết kế DUT trong trình mô phỏng.</em></p>
 
 Quá trình này gọi là **mô phỏng chức năng trước tổng hợp (*Pre-synthesis Functional Simulation*)**. Ở giai đoạn này, các cổng logic được coi là phản ứng tức thời không trễ, giúp kiểm tra nhanh tính đúng đắn của thuật toán và kết nối dây.
 
@@ -67,7 +67,7 @@ Trong các thiết kế quy mô lớn (SoC), người ta áp dụng thêm hai k�
 - **Formal Verification (Kiểm chứng hình thức):** Sử dụng các công cụ toán học chứng minh thiết kế thỏa mãn đặc tả dưới mọi tổ hợp ngõ vào có thể mà không cần chạy quét từng vector thử nghiệm.
 
 <p align="center"><img src="assets/ch01/fig01_04_assertion_verification.png" alt="Kiểm chứng bằng Assertion trên DUT SoC" width="430"/></p>
-<p align="center"><em>Hình 1.3: Mô hình kiểm chứng bằng phát biểu khẳng định nhúng (RTL Assertions) và kiểm chứng giao thức.</em></p>
+<p align="center"><em>Hình 1.4: Mô hình kiểm chứng bằng phát biểu khẳng định nhúng (RTL Assertions) và kiểm chứng giao thức.</em></p>
 
 ### 1.1.4. Các công đoạn vật lý và Hiện thực phần cứng đích
 Khi mô phỏng chức năng đã đạt chuẩn, thiết kế được đưa qua công cụ tổng hợp và rẽ nhánh theo đích phần cứng:
@@ -224,7 +224,7 @@ Quá trình biến đổi từ văn bản mã RTL sang sơ đồ cổng diễn r
 4. **Technology Mapping (Ánh xạ công nghệ):** Thay thế các cổng lý thuyết bằng các phần tử vật lý cụ thể trong thư viện đích (LUT của FPGA hoặc Standard Cell của ASIC).
 
 <p align="center"><img src="assets/ch01/fig01_05_synthesis_stages.png" alt="Các công đoạn bên trong công cụ tổng hợp logic" width="520"/></p>
-<p align="center"><em>Hình 1.4: Tiến trình biến đổi từ mã RTL đến mạng cổng công nghệ bên trong bộ tổng hợp.</em></p>
+<p align="center"><em>Hình 1.5: Tiến trình biến đổi từ mã RTL đến mạng cổng công nghệ bên trong bộ tổng hợp.</em></p>
 
 ### 1.2.4. Phân tích định thời tĩnh (STA) và Mô phỏng hậu tổng hợp *(Đọc thêm)*
 Mô phỏng chức năng ban đầu không hề phản ánh độ trễ dây dẫn và cổng bán dẫn. Sau khi mạch đã được bố trí và đi dây vật lý, các thông số trễ ký sinh thực tế được trích xuất:
@@ -338,7 +338,7 @@ Verilog là một ngôn ngữ "lỏng" về mặt kiểu dữ liệu (*weakly ty
 Trong kỹ thuật số, một thiết kế phức tạp được nhìn nhận dưới nhiều mức độ chi tiết khác nhau:
 
 <p align="center"><img src="assets/ch01/fig01_abstraction_levels_pyramid.png" alt="Tháp 6 cấp độ trừu tượng phần cứng từ System Level xuống Physical Layout" width="780"/></p>
-<p align="center"><em>Tháp 6 cấp độ trừu tượng phần cứng (Levels of Abstraction), trong đó cấp <strong>Register Transfer Level (RTL)</strong> là trọng tâm của thiết kế vi mạch số bằng Verilog.</em></p>
+<p align="center"><em>Hình 1.6: Tháp 6 cấp độ trừu tượng phần cứng (Levels of Abstraction), trong đó cấp <strong>Register Transfer Level (RTL)</strong> là trọng tâm của thiết kế vi mạch số bằng Verilog.</em></p>
 
 Tầng **RTL (Register Transfer Level)** là trung tâm của kỹ thuật vi mạch hiện đại: thiết kế được đặc tả thông qua trạng thái lưu trữ của các thanh ghi và các hàm logic tổ hợp biến đổi dữ liệu giữa các thanh ghi theo từng chu kỳ xung nhịp.
 
@@ -496,7 +496,7 @@ Trong hệ thống số thực tế, các khối tổ hợp không đứng cô l
 Ta kế thừa trực tiếp module `half_adder_dataflow` của Ví dụ 1.2 làm lõi tính toán, và chốt ngõ ra bằng cặp Flip-Flop đồng bộ hoạt động theo cạnh lên `posedge i_clk` và chân xóa bất đồng bộ `negedge i_rst_n` (`ex03_half_adder_rtl_sync.v`):
 
 <p align="center"><img src="assets/ch01/fig01_half_adder_rtl_sync_arch.png" alt="Kiến trúc bộ cộng bán phần đồng bộ half_adder_rtl_sync" width="780"/></p>
-<p align="center"><em>Sơ đồ khối phần cứng của module <code>half_adder_rtl_sync</code>: lõi tổ hợp <code>half_adder_dataflow</code> kết nối tới cặp D-FF chốt ngõ ra đồng bộ theo <code>posedge i_clk</code> và xóa bất đồng bộ mức thấp <code>negedge i_rst_n</code>.</em></p>
+<p align="center"><em>Hình 1.7: Sơ đồ khối phần cứng của module <code>half_adder_rtl_sync</code>: lõi tổ hợp <code>half_adder_dataflow</code> kết nối tới cặp D-FF chốt ngõ ra đồng bộ theo <code>posedge i_clk</code> và xóa bất đồng bộ mức thấp <code>negedge i_rst_n</code>.</em></p>
 
 ```verilog
 `timescale 1ns/1ps

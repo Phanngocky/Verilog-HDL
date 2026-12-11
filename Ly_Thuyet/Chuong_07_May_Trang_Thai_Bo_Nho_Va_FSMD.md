@@ -24,10 +24,10 @@ Một hệ thống FSM đồng bộ chuẩn tổng hợp gồm đúng **3 thành
 3. **Khối Logic ngõ ra (*Output Logic*):** Mạch tổ hợp (`always @(*)`) hoặc mạch tuần tự có thanh ghi (*Registered Output*) tạo ra các tín hiệu điều khiển gửi ra ngoại vi hoặc gửi tới Datapath.
 
 <p align="center"><img src="assets/ch07/fig07_fsm_3block_arch.png" alt="Kiến trúc phần cứng 3 khối của Máy trạng thái hữu hạn (FSM)" width="780"/></p>
-<p align="center"><em>Sơ đồ cấu trúc phần cứng 3 khối của FSM đồng bộ chuẩn tổng hợp (phân biệt rõ nhánh ngõ ra Moore và đường tổ hợp trực tiếp của nhánh Mealy).</em></p>
+<p align="center"><em>Hình 7.1: Sơ đồ cấu trúc phần cứng 3 khối của FSM đồng bộ chuẩn tổng hợp (phân biệt rõ nhánh ngõ ra Moore và đường tổ hợp trực tiếp của nhánh Mealy).</em></p>
 
 <p align="center"><img src="assets/ch07/fig07_01_fsm_2always_3always_arch.png" alt="Kiến trúc phần cứng 3 khối của FSM và so sánh phong cách 2-Always với 3-Always" width="780"/></p>
-<p align="center"><em>Hình 7.1: Kiến trúc phần cứng 3 khối của FSM chuẩn tổng hợp và đối chiếu phong cách viết mã <code>2-Always</code> với <code>3-Always</code>.</em></p>
+<p align="center"><em>Hình 7.2: Kiến trúc phần cứng 3 khối của FSM chuẩn tổng hợp và đối chiếu phong cách viết mã <code>2-Always</code> với <code>3-Always</code>.</em></p>
 
 Trong thiết kế vi mạch, tồn tại hai phong cách viết mã chuẩn:
 - **Phong cách `3-Always Style` (Khuyên dùng cho thiết kế phức tạp):** Tách rời ba khối `always` riêng biệt đúng theo sơ đồ phần cứng (*Thanh ghi trạng thái*, *Logic trạng thái kế tiếp*, *Logic ngõ ra*). Khi cần nâng cấp ngõ ra lên dạng có Flip-Flop chốt đồng bộ (*Registered Output*), ta chuyển khối thứ 3 từ `always @(*)` sang `always @(posedge i_clk)` mà không đụng chạm tới logic chuyển trạng thái. *(Lưu ý thời điểm: nếu khối thứ 3 dùng `r_state` và chỉ đổi sang `posedge i_clk`, ngõ ra sẽ **trễ thêm 1 chu kỳ**; để giữ nguyên thời điểm xuất ngõ ra của Moore, khối thứ 3 phải giải mã trước từ **`r_next_state`** — kỹ thuật look-ahead registered output).*
@@ -62,7 +62,7 @@ Xét bài toán kinh điển: thiết kế mạch phát hiện chuỗi bit `"101
 Toàn bộ mã nguồn kiểm chứng nằm trong tệp `ex01_fsm_mealy_moore_101.v`.
 
 <p align="center"><img src="assets/ch07/fig07_02_mealy_vs_moore_101_wave.png" alt="Đối chiếu Mealy FSM với Moore FSM và Registered Output trên bộ phát hiện chuỗi 101" width="780"/></p>
-<p align="center"><em>Hình 7.2: Giản đồ trạng thái và dạng sóng đáp ứng của <code>fsm_101_mealy</code> (3 trạng thái), <code>fsm_101_moore</code> (4 trạng thái) và <code>fsm_101_mealy_reg_out</code>.</em></p>
+<p align="center"><em>Hình 7.3: Giản đồ trạng thái và dạng sóng đáp ứng của <code>fsm_101_mealy</code> (3 trạng thái), <code>fsm_101_moore</code> (4 trạng thái) và <code>fsm_101_mealy_reg_out</code>.</em></p>
 
 ### Bảng chuyển trạng thái của Mealy và Moore FSM
 
@@ -137,7 +137,7 @@ endmodule
 
 > **Mục tiêu:** Áp dụng kỹ thuật chốt ngõ ra qua Flip-Flop để chặn xung nhiễu tổ hợp giữa các cạnh clock và tách đường định thời của khối sau khỏi logic giải mã ngõ ra.
 
-Ngõ ra Mealy phản ứng nhanh hơn Moore 1 chu kỳ xung nhịp nhưng nối thẳng ngõ vào `i_in` qua cổng logic ra `o_det` (đường nét đứt màu đỏ ở Hình 7.1). Nếu `i_in` có xung nhiễu tổ hợp giữa chu kỳ, nhiễu sẽ lọt thẳng ra ngoài và cộng dồn trễ vào đường tới hạn của khối kế tiếp. Ngược lại, Moore tuy không nối thẳng từ `i_in` nhưng vẫn còn logic tổ hợp giải mã từ `r_state` nên vẫn có thể phát sinh glitch giải mã và tốn nhiều trạng thái phụ khi số tổ hợp ngõ ra lớn.
+Ngõ ra Mealy phản ứng nhanh hơn Moore 1 chu kỳ xung nhịp nhưng nối thẳng ngõ vào `i_in` qua cổng logic ra `o_det` (đường nét đứt màu đỏ ở Hình 7.2). Nếu `i_in` có xung nhiễu tổ hợp giữa chu kỳ, nhiễu sẽ lọt thẳng ra ngoài và cộng dồn trễ vào đường tới hạn của khối kế tiếp. Ngược lại, Moore tuy không nối thẳng từ `i_in` nhưng vẫn còn logic tổ hợp giải mã từ `r_state` nên vẫn có thể phát sinh glitch giải mã và tốn nhiều trạng thái phụ khi số tổ hợp ngõ ra lớn.
 
 Giải pháp cân bằng chuẩn công nghiệp (**`fsm_101_mealy_reg_out`**) là giữ mô hình chuyển trạng thái gọn nhẹ của Mealy, đồng thời **đưa ngõ ra đi qua một tầng Flip-Flop chốt đồng bộ** theo `posedge i_clk`:
 - **Chặn xung nhiễu giữa hai cạnh xung nhịp:** Mọi xung nhiễu tổ hợp xuất hiện giữa hai cạnh `i_clk` (ngoài cửa sổ *Setup/Hold*) đều bị chặn đứng trước chân `D`; tuy nhiên cần lưu ý nếu xung nhiễu rơi đúng vào cửa sổ *Setup/Hold* thì Flip-Flop vẫn có thể chốt sai.
@@ -202,7 +202,7 @@ endmodule
 ```
 
 <p align="center"><img src="assets/ch07/fig07_03_state_encoding_and_safe_fsm.png" alt="So sánh 3 phương pháp mã hóa trạng thái Binary, Gray, One-Hot và cơ chế Safe FSM" width="780"/></p>
-<p align="center"><em>Hình 7.3: Ba phương án mã hóa trạng thái phổ biến (Binary, Gray, One-Hot) và cơ chế khôi phục trạng thái lỗi trong Safe FSM.</em></p>
+<p align="center"><em>Hình 7.4: Ba phương án mã hóa trạng thái phổ biến (Binary, Gray, One-Hot) và cơ chế khôi phục trạng thái lỗi trong Safe FSM.</em></p>
 
 1. **Mã hóa Nhị phân (*Binary Encoding*):** Gán tuần tự $0, 1, 2, \dots, N-1$. Dùng ít Flip-Flop nhất ($\lceil \log_2 N \rceil$), nhưng khi chuyển giữa hai trạng thái liên tiếp có thể nhiều bit lật cùng lúc (ví dụ từ `2'b01` sang `2'b10` đổi đồng thời 2 bit), gây xung nhiễu chuyển tiếp nếu mạch phía sau giải mã tổ hợp.
 2. **Mã hóa Gray (*Gray Code Encoding*):** Sắp xếp sao cho hai trạng thái chuyển tiếp liền kề chỉ khác nhau đúng **1 bit** (**Khoảng cách Hamming** $= 1$, ví dụ `2'b00 → 2'b01 → 2'b11 → 2'b10`). Nhờ chỉ có 1 bit lật tại mỗi cạnh xung nhịp, mạch giảm thiểu nguy cơ nhiễu chuyển tiếp khi giải mã và giảm công suất chuyển mạch động. *(Lưu ý toán học: đồ thị mã Gray có khoảng cách Hamming bằng 1 là đồ thị hai phía nên chỉ tồn tại chu trình khép kín cho số trạng thái **chẵn** như 4, 6, 8 trạng thái.)*
@@ -253,7 +253,7 @@ Khi thiết kế vi xử lý, bộ đệm truyền thông hoặc bộ lọc số
 - **Block RAM (`BRAM`):** Khối bộ nhớ SRAM cứng tích hợp sẵn trên chip **FPGA**, dung lượng mỗi khối tùy theo hãng sản xuất (ví dụ **AMD/Xilinx** dùng khối $18\text{ Kbit}$ – $36\text{ Kbit}$ `RAMB18/RAMB36`, còn **Intel/Altera** như trên kit DE25 dùng khối **M20K** dung lượng $20\text{ Kbit}$), tiết kiệm hoàn toàn Flip-Flop và LUT nhưng **bắt buộc đọc đồng bộ (*Synchronous Read*)** theo cạnh xung nhịp `posedge i_clk` (ngõ ra trễ đúng 1 chu kỳ clock).
 
 <p align="center"><img src="assets/ch07/fig07_04_memory_bram_and_sync_fifo.png" alt="So sánh đọc bất đồng bộ LUT RAM với đọc đồng bộ BRAM và cấu trúc Synchronous FIFO" width="780"/></p>
-<p align="center"><em>Hình 7.4: Quy chuẩn suy diễn phần cứng <code>LUT RAM</code> vs <code>BRAM</code> và cơ chế dùng bit mở rộng MSB phân biệt Rỗng/Đầy trong <code>Synchronous FIFO</code>.</em></p>
+<p align="center"><em>Hình 7.5: Quy chuẩn suy diễn phần cứng <code>LUT RAM</code> vs <code>BRAM</code> và cơ chế dùng bit mở rộng MSB phân biệt Rỗng/Đầy trong <code>Synchronous FIFO</code>.</em></p>
 
 #### Ví dụ 7.3: Mô hình hóa bộ nhớ ROM khởi tạo tệp hex, RAM hai cổng đồng bộ và bộ đệm FIFO con trỏ mở rộng MSB
 
@@ -361,7 +361,7 @@ assign o_count    = r_wr_ptr - r_rd_ptr;
 ```
 
 <p align="center"><img src="assets/ch07/fig07_fifo_ptr_msb_logic.png" alt="Kỹ thuật con trỏ mở rộng (W+1) bit trong Synchronous FIFO" width="780"/></p>
-<p align="center"><em>Cấu trúc thanh ghi con trỏ mở rộng <code>(W+1)</code> bit tách bit MSB đếm vòng quay khỏi địa chỉ RAM thực để xác định chính xác cờ <code>o_empty</code>, <code>o_full</code> và <code>o_count</code>.</em></p>
+<p align="center"><em>Hình 7.6: Cấu trúc thanh ghi con trỏ mở rộng <code>(W+1)</code> bit tách bit MSB đếm vòng quay khỏi địa chỉ RAM thực để xác định chính xác cờ <code>o_empty</code>, <code>o_full</code> và <code>o_count</code>.</em></p>
 
 Nhờ phép trừ **số học không dấu modulo** $2^{W+1}$ (hai con trỏ là số nhị phân không dấu $(W+1)$ bit), biểu thức `r_wr_ptr - r_rd_ptr` luôn cho kết quả chính xác số phần tử đang nằm trong hàng đợi từ $0$ đến $2^W$ ngay cả khi con trỏ ghi vừa quay vòng vượt qua giá trị cực đại.
 
@@ -387,10 +387,10 @@ Trong thiết kế hệ thống số thực thụ, ít khi chỉ có FSM thuần
 - **Datapath (*Đường dữ liệu*):** Chứa toàn bộ phần tử xử lý dữ liệu (thanh ghi dữ liệu, ALU, bộ dịch, bộ đếm vòng lặp, mảng nhớ). Datapath **chỉ thực thi theo lệnh `ctrl_*`** mà không tự quyết định luồng điều khiển.
 
 <p align="center"><img src="assets/ch07/fig07_fsmd_cp_dp_model.png" alt="Kiến trúc FSMD phân tách Control Path (FSM) và Datapath" width="780"/></p>
-<p align="center"><em>Mô hình phân tách Control Path (FSM phát lệnh điều khiển <code>ctrl_*</code>) và Datapath (thực thi phép toán và phản hồi cờ trạng thái <code>sts_*</code>) trong kiến trúc FSMD.</em></p>
+<p align="center"><em>Hình 7.7: Mô hình phân tách Control Path (FSM phát lệnh điều khiển <code>ctrl_*</code>) và Datapath (thực thi phép toán và phản hồi cờ trạng thái <code>sts_*</code>) trong kiến trúc FSMD.</em></p>
 
 <p align="center"><img src="assets/ch07/fig07_05_fsmd_control_datapath_mcu.png" alt="Kiến trúc FSMD tách Control Path và Datapath cho hệ thống FIFO và MCU ALU Chương 7" width="780"/></p>
-<p align="center"><em>Hình 7.5: Kiến trúc FSMD (Control Path + Datapath) tích hợp FIFO lệnh 8 ngăn và lõi MCU ALU Tuần tự quét 3 LED 7 đoạn từ Chương 6.</em></p>
+<p align="center"><em>Hình 7.8: Kiến trúc FSMD (Control Path + Datapath) tích hợp FIFO lệnh 8 ngăn và lõi MCU ALU Tuần tự quét 3 LED 7 đoạn từ Chương 6.</em></p>
 
 ### Bộ nhân tuần tự Shift-and-Add (`seq_mul_fsmd`)
 
@@ -510,7 +510,7 @@ Giải pháp chuẩn công nghiệp là chèn một tầng **Bộ đệm Trượ
 - Khi phía sau đột ngột kéo `i_ready = 0` trong lúc `o_ready` vẫn đang bằng `1` (do đã chốt từ chu kỳ trước), gói dữ liệu đang trượt vào ở chu kỳ đó sẽ được hứng an toàn vào ô `r_skid`, đồng thời chu kỳ kế tiếp `o_ready` hạ xuống `0` để báo phía trước dừng lại. Khi phía sau mở `i_ready = 1` trở lại, ô `r_skid` được đẩy lên ô `r_main` đúng thứ tự mà không mất gói, không trùng gói và vẫn duy trì thông lượng 1 gói/chu kỳ.
 
 <p align="center"><img src="assets/ch07/fig07_pipeline_3stage_skid.png" alt="Kiến trúc đường ống 3 tầng mcu_alu_pipe3_ctrl có điều khiển Valid/Ready, Skid Buffer và Flush" width="780"/></p>
-<p align="center"><em>Kiến trúc đường ống 3 tầng <code>mcu_alu_pipe3_ctrl</code> (Ví dụ 7.5): đường dữ liệu xuôi qua 2 tầng <code>pipe_stage</code> + 1 tầng <code>skid_buffer</code> cắt đứt đường tổ hợp áp ngược <code>ready</code>, cùng đường điều khiển xóa đồng bộ <code>i_flush</code>.</em></p>
+<p align="center"><em>Hình 7.9: Kiến trúc đường ống 3 tầng <code>mcu_alu_pipe3_ctrl</code> (Ví dụ 7.5): đường dữ liệu xuôi qua 2 tầng <code>pipe_stage</code> + 1 tầng <code>skid_buffer</code> cắt đứt đường tổ hợp áp ngược <code>ready</code>, cùng đường điều khiển xóa đồng bộ <code>i_flush</code>.</em></p>
 
 ### 7.8.5. Xóa Đường ống (*Flush*), Bong bóng (*Bubble*) và Căn thời gian Tín hiệu đi kèm (*Sideband Alignment*)
 - **Flush (*Xóa đường ống*):** Khi hệ thống cần hủy bỏ các phép tính đang bay trong đường ống (ví dụ CPU dự đoán sai nhánh rẽ hoặc có lệnh ngắt khẩn cấp), tín hiệu `i_flush = 1` lập tức xóa đồng bộ toàn bộ các bit `o_valid` (và `r_main_valid`/`r_skid_valid` trong `skid_buffer`) về `0` tại cạnh lên xung nhịp kế tiếp. Dữ liệu cũ tự động trở thành vô hiệu mà không cần xóa thanh ghi dữ liệu.
