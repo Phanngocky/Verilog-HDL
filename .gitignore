@@ -1,0 +1,28 @@
+# Chỉ theo dõi Lý thuyết (Ly_Thuyet/) và Hệ thống Bài tập (Bai_Tap/)
+*
+!.gitignore
+!README.md
+
+# 1. Thư mục Lý thuyết (9 Chương + 3 Phụ lục + Hình ảnh minh họa)
+!Ly_Thuyet/
+!Ly_Thuyet/README.md
+!Ly_Thuyet/Chuong_*.md
+!Ly_Thuyet/Phu_Luc_*.md
+!Ly_Thuyet/assets/
+!Ly_Thuyet/assets/**
+
+# 2. Thư mục Bài tập (9 tập bài tập theo chương)
+!Bai_Tap/
+!Bai_Tap/README.md
+!Bai_Tap/Bai_Tap_Chuong_*.md
+
+# Bỏ qua tệp tạm hệ thống / Office / ModelSim / Python
+**/__pycache__/
+**/*.pyc
+**/~$*.docx
+**/~$*.xlsx
+**/work/
+**/transcript
+**/*.wlf
+**/.DS_Store
+**/Thumbs.db
