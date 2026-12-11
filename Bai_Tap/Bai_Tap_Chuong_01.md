@@ -48,11 +48,14 @@ Từ sơ đồ khối đã phân tích ở **Bài 1.2**, sinh viên thiết kế
    - **IC giải mã BCD sang LED 7 thanh:**
      - Nếu dùng **LED 7 thanh Anode chung (`7SEG-COM-ANODE`)**: chọn IC **`74LS47`** (ngõ ra tích cực mức thấp, nối chân chung LED lên `VCC +5V`).
      - Nếu dùng **LED 7 thanh Cathode chung (`7SEG-COM-CATHODE`)**: chọn IC **`74LS48`** (ngõ ra tích cực mức cao, nối chân chung LED xuống `GND`).
-   - **Linh kiện phụ trợ:** Điện trở hạn dòng $220\,\Omega\text{–}330\,\Omega$ (hoặc thanh điện trở `RESPACK-7`), nút nhấn `BUTTON` + điện trở kéo để tạo `CLK`, `EN`, `RST`.
+   - **Linh kiện phụ trợ:** Điện trở hạn dòng $220\,\Omega\text{–}330\,\Omega$ (hoặc thanh điện trở `RESPACK-7`), nút nhấn `BUTTON` + điện trở kéo để tạo `CLK`, `EN`, `RST`, và cổng logic (`74LS08` AND2 / `74LS00` NAND2 + `74LS32` OR2) cho mạch tự động xóa.
+   - **Tự động Reset về `00` khi đếm đến `81` (bộ đếm Mod-81: `00 → 80 → 00`):**
+     - Phân tích mã BCD của số `81`: hàng chục là `8` (`1000`, có `QD_T = 1`) và hàng đơn vị là `1` (`0001`, có `QA_U = 1`).
+     - Vì `81` là trạng thái đầu tiên xuất hiện đồng thời `QD_T = 1` và `QA_U = 1`, sinh viên dùng cổng **`AND2` (`74LS08`)** nối `QD_T` với `QA_U` (hoặc **`NAND2` `74LS00`** nếu IC đếm xóa tích cực mức thấp như `74LS160`), rồi kết hợp với nút nhấn `RST` đưa vào chân xóa của cả 2 IC đếm để ngay khi vừa nhảy tới `81` mạch lập tức xóa về `00`.
 2. **Yêu cầu kiểm chứng và vẽ lại dạng sóng trên Proteus:**
    - Chụp ảnh sơ đồ mạch hoàn chỉnh trên Proteus (cả chế độ xung tự động và chế độ thay xung bằng nút nhấn).
-   - Chạy mô phỏng ở chế độ tự động (`00 → 01 → ... → 09 → 10 → ... → 99 → 00`) và chế độ bấm nút từng xung `CLK`; kiểm tra khi `EN = 0` mạch dừng đếm, khi nhấn `RST` cả 2 LED lập tức về `00`.
-   - Dùng **Logic Analyzer / Oscilloscope** trong Proteus để quan sát và **vẽ lại giản đồ dạng sóng** của các chân: **`CLK`**, **`EN`**, **`RST`**, ngõ ra BCD hàng đơn vị (**`BCD_U` / `QA..QD`**), xung nhớ **`Carry / RCO`** và ngõ ra BCD hàng chục (**`BCD_T`**) đặc biệt tại thời điểm chuyển từ `09 → 10` và khi kích hoạt `RST`.
+   - Chạy mô phỏng ở chế độ tự động và chế độ bấm nút từng xung `CLK`; xác nhận mạch đếm `00 → 01 → ... → 80` rồi tự động xóa về `00` ngay tại trạng thái `81`; kiểm tra khi `EN = 0` mạch dừng đếm và khi nhấn `RST` cả 2 LED lập tức về `00`.
+   - Dùng **Logic Analyzer / Oscilloscope** trong Proteus để quan sát và **vẽ lại giản đồ dạng sóng** của các chân: **`CLK`**, **`EN`**, **`RST`**, ngõ ra BCD hàng đơn vị (**`BCD_U` / `QA..QD`**), xung nhớ **`Carry / RCO`**, ngõ ra BCD hàng chục (**`BCD_T`**) và tín hiệu tự động xóa tại `81`, đặc biệt tại các mốc chuyển `09 → 10` và `80 → (81) → 00`.
 
 ---
 
