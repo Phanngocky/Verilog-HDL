@@ -120,7 +120,7 @@ Mỗi cổng giao tiếp của một module thuộc một trong ba hướng:
 - **`reg` (biến lưu trữ thủ tục):** Lưu giữ giá trị được gán cho đến lần gán tiếp theo bên trong các khối thủ tục (`always`, `initial`).
 
 <p align="center"><img src="assets/ch02/fig02_port_wire_reg_rules.png" alt="Sơ đồ quy tắc kiểu dữ liệu wire và reg ở bên ngoài và bên trong cổng input, output, inout của module Verilog-2001" width="780"/></p>
-<p align="center"><em>Hình 2.3b: Quy tắc kiểu dữ liệu <code>wire</code> / <code>reg</code> ở bên ngoài và bên trong các cổng giao tiếp <code>input</code>, <code>output</code>, <code>inout</code> (chuẩn Verilog-2001).</em></p>
+<p align="center"><em>Hình 2.4: Quy tắc kiểu dữ liệu <code>wire</code> / <code>reg</code> ở bên ngoài và bên trong các cổng giao tiếp <code>input</code>, <code>output</code>, <code>inout</code> (chuẩn Verilog-2001).</em></p>
 
 Quy tắc này bắt nguồn trực tiếp từ nguyên lý nguồn lái tín hiệu (*Signal Driver*):
 1. **Đối với cổng `input`:** Nguồn lái nằm ở bên ngoài module. Phía ngoài có thể là một đường dây `wire` (nối từ module khác) hoặc biến `reg` (gán trong khối `initial` của Testbench). Khi đi vào bên trong module, chân này chỉ đóng vai trò tiếp nhận thụ động, do đó **bên trong module cổng `input` luôn mang bản chất của dây dẫn `wire`**.
@@ -198,7 +198,7 @@ Chuẩn IEEE định nghĩa hai phong cách khai báo cổng:
 Kế thừa và thống nhất tên cổng (`i_d0`, `i_d1`, `i_sel`, `o_y`) với module `mux2_dataflow` của Chương 1 (`src/lib/mux2.v`), ta đối chiếu 3 phong cách khai báo cổng trong `ex01_port_styles_and_rules.v`:
 
 <p align="center"><img src="assets/ch02/fig02_05_mux2to1_schematic.png" alt="Sơ đồ cổng logic kinh điển của bộ chọn kênh MUX 2:1" width="480"/></p>
-<p align="center"><em>Hình 2.4: Sơ đồ cổng logic của mạch MUX 2:1 dùng trong Ví dụ 2.1 (hai ngõ vào <code>i_a</code>, <code>i_b</code> trên sơ đồ kinh điển tương ứng với <code>i_d0</code>, <code>i_d1</code> trong giao diện thống nhất).</em></p>
+<p align="center"><em>Hình 2.5: Sơ đồ cổng logic của mạch MUX 2:1 dùng trong Ví dụ 2.1 (hai ngõ vào <code>i_a</code>, <code>i_b</code> trên sơ đồ kinh điển tương ứng với <code>i_d0</code>, <code>i_d1</code> trong giao diện thống nhất).</em></p>
 
 ```verilog
 `timescale 1ns/1ps
@@ -287,7 +287,7 @@ KET LUAN: Ca 4 phien ban MUX 2:1 hoat dong dong nhat 8/8 to hop (0 loi).
 Khi thiết kế hệ thống số, ta chia bài toán thành các khối nhỏ, kiểm chứng kỹ từng khối rồi tiến hành ghép nối. Hành động gọi một module con vào trong một module cha được gọi là **khởi tạo thực thể (*Module Instantiation*)**, và mỗi bản sao được sinh ra được gọi là một **thực thể (*Instance*)**.
 
 <p align="center"><img src="assets/ch02/fig02_06_hier_code_mapping.png" alt="Minh họa ánh xạ phân cấp module và kết nối cổng theo tên hai tầng AND-OR" width="780"/></p>
-<p align="center"><em>Hình 2.5: Ánh xạ kết nối cổng theo tên (<code>.port(sig)</code>) giữa module cha <code>and_or_top</code> và các thực thể con <code>u_and1</code>, <code>u_and2</code> (<code>and2_gate</code>), <code>u_or1</code> (<code>or2_gate</code>) tuân thủ thống nhất quy ước <code>i_*</code>, <code>o_*</code>, <code>w_*</code>, <code>u_*</code>.</em></p>
+<p align="center"><em>Hình 2.6: Ánh xạ kết nối cổng theo tên (<code>.port(sig)</code>) giữa module cha <code>and_or_top</code> và các thực thể con <code>u_and1</code>, <code>u_and2</code> (<code>and2_gate</code>), <code>u_or1</code> (<code>or2_gate</code>) tuân thủ thống nhất quy ước <code>i_*</code>, <code>o_*</code>, <code>w_*</code>, <code>u_*</code>.</em></p>
 
 ### 2.4.1. Kết nối theo Vị trí (Positional Mapping) vs Kết nối theo Tên (Named Mapping)
 Verilog hỗ trợ hai phương pháp kết nối dây vào các cổng của một thực thể module con:
@@ -602,7 +602,7 @@ Từ cùng một định nghĩa module này, ta có thể khởi tạo đồng t
 Một Testbench chuẩn mực được tổ chức thành 4 khối chức năng rõ ràng:
 
 <p align="center"><img src="assets/ch02/fig02_07_testbench_architecture.png" alt="Kiến trúc tổng quát của Testbench và DUT" width="420"/></p>
-<p align="center"><em>Hình 2.6: Kiến trúc tổng quát của môi trường Testbench tạo kích thích và tự kiểm tra DUT.</em></p>
+<p align="center"><em>Hình 2.7: Kiến trúc tổng quát của môi trường Testbench tạo kích thích và tự kiểm tra DUT.</em></p>
 
 <table align="center">
   <thead>
@@ -639,7 +639,7 @@ Một Testbench chuẩn mực được tổ chức thành 4 khối chức năng 
 <p align="center"><em>Bảng 2.5: Cấu trúc 4 phần chuẩn của một module Testbench nhập môn.</em></p>
 
 <p align="center"><img src="assets/ch02/fig02_08_tb_dut_and_gate.png" alt="Sơ đồ đấu nối Testbench tb_and_or_top với thiết kế DUT and_or_top" width="780"/></p>
-<p align="center"><em>Hình 2.7: Sơ đồ đấu nối giữa môi trường Testbench (<code>tb_and_or_top</code> lái ngõ vào bằng <code>reg r_a..r_d</code>, đón ngõ ra bắt buộc bằng <code>wire w_y</code>) và thiết kế DUT hai tầng <code>and_or_top</code> (đồng bộ với Hình 2.5 và Ví dụ 2.3).</em></p>
+<p align="center"><em>Hình 2.8: Sơ đồ đấu nối giữa môi trường Testbench (<code>tb_and_or_top</code> lái ngõ vào bằng <code>reg r_a..r_d</code>, đón ngõ ra bắt buộc bằng <code>wire w_y</code>) và thiết kế DUT hai tầng <code>and_or_top</code> (đồng bộ với Hình 2.6 và Ví dụ 2.3).</em></p>
 
 Mã nguồn Testbench mẫu hoàn chỉnh `tb_ex03_param_ao.v` kiểm chứng đồng thời hai bản thể của `ao_2x2_param`: **vét cạn đủ 2⁴ = 16 tổ hợp** cho bản `WIDTH = 1` và kiểm thử **4 ca góc biên + 64 vector ngẫu nhiên (`$random`)** cho bản `WIDTH = 4`:
 
@@ -838,7 +838,7 @@ Toàn bộ mã nguồn kiểm chứng của Chương 2 được đặt tại `sr
 4. Quan sát cửa sổ Transcript: cả bước biên dịch `vlog -lint` lẫn bước nạp mô phỏng `vsim` cho 4 ví dụ (`ex01` đến `ex04`) đều đạt tuyệt đối `Errors: 0, Warnings: 0` và in kết luận `PASS` / `ALL PASSED`.
 
 <p align="center"><img src="assets/ch02/fig02_09_modelsim_wave_and_gate.png" alt="Minh họa giao diện Objects và Wave trên ModelSim" width="660"/></p>
-<p align="center"><em>Hình 2.8: Giao diện cửa sổ Wave trên ModelSim cho phép duyệt cây phân cấp và quan sát các dây trung gian nội bộ (minh họa trực quan trên mạch hai tầng AND-OR).</em></p>
+<p align="center"><em>Hình 2.9: Giao diện cửa sổ Wave trên ModelSim cho phép duyệt cây phân cấp và quan sát các dây trung gian nội bộ (minh họa trực quan trên mạch hai tầng AND-OR).</em></p>
 
 
 ### Bảng Kế thừa IP Chương 2
