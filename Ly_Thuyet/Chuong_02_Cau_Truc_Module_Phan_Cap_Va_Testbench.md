@@ -397,7 +397,7 @@ Bảng chân trị của `full_adder_1bit` ($o_{\text{sum}} = a \oplus b \oplus 
 Cây phân cấp của toàn bộ hệ thống kiểm chứng được tổ chức như sau:
 
 <p align="center"><img src="assets/ch02/fig02_adder4_hierarchy_tree.png" alt="Cây phân cấp thiết kế đa tầng half_adder đến full_adder đến adder_4bit" width="780"/></p>
-<p align="center"><em>Cây phân cấp thiết kế từ dưới lên (Bottom-up) của hệ thống bộ cộng 4-bit <code>adder_4bit</code> cùng ví dụ định danh đường dẫn phân cấp trong Testbench.</em></p>
+<p align="center"><em>Hình 2.7: Cây phân cấp thiết kế từ dưới lên (Bottom-up) của hệ thống bộ cộng 4-bit <code>adder_4bit</code> cùng ví dụ định danh đường dẫn phân cấp trong Testbench.</em></p>
 
 #### Ví dụ 2.2: Thiết kế bộ cộng 4-bit phân cấp kế thừa từ bộ cộng bán phần 1-bit
 Mã nguồn hiện thực phân cấp trong tệp `ex02_full_adder_hier.v`:
@@ -602,7 +602,7 @@ Từ cùng một định nghĩa module này, ta có thể khởi tạo đồng t
 Một Testbench chuẩn mực được tổ chức thành 4 khối chức năng rõ ràng:
 
 <p align="center"><img src="assets/ch02/fig02_07_testbench_architecture.png" alt="Kiến trúc tổng quát của Testbench và DUT" width="420"/></p>
-<p align="center"><em>Hình 2.7: Kiến trúc tổng quát của môi trường Testbench tạo kích thích và tự kiểm tra DUT.</em></p>
+<p align="center"><em>Hình 2.8: Kiến trúc tổng quát của môi trường Testbench tạo kích thích và tự kiểm tra DUT.</em></p>
 
 <table align="center">
   <thead>
@@ -639,7 +639,7 @@ Một Testbench chuẩn mực được tổ chức thành 4 khối chức năng 
 <p align="center"><em>Bảng 2.5: Cấu trúc 4 phần chuẩn của một module Testbench nhập môn.</em></p>
 
 <p align="center"><img src="assets/ch02/fig02_08_tb_dut_and_gate.png" alt="Sơ đồ đấu nối Testbench tb_and_or_top với thiết kế DUT and_or_top" width="780"/></p>
-<p align="center"><em>Hình 2.8: Sơ đồ đấu nối giữa môi trường Testbench (<code>tb_and_or_top</code> lái ngõ vào bằng <code>reg r_a..r_d</code>, đón ngõ ra bắt buộc bằng <code>wire w_y</code>) và thiết kế DUT hai tầng <code>and_or_top</code> (đồng bộ với Hình 2.6 và Ví dụ 2.3).</em></p>
+<p align="center"><em>Hình 2.9: Sơ đồ đấu nối giữa môi trường Testbench (<code>tb_and_or_top</code> lái ngõ vào bằng <code>reg r_a..r_d</code>, đón ngõ ra bắt buộc bằng <code>wire w_y</code>) và thiết kế DUT hai tầng <code>and_or_top</code> (đồng bộ với Hình 2.6 và Ví dụ 2.3).</em></p>
 
 Mã nguồn Testbench mẫu hoàn chỉnh `tb_ex03_param_ao.v` kiểm chứng đồng thời hai bản thể của `ao_2x2_param`: **vét cạn đủ 2⁴ = 16 tổ hợp** cho bản `WIDTH = 1` và kiểm thử **4 ca góc biên + 64 vector ngẫu nhiên (`$random`)** cho bản `WIDTH = 4`:
 
@@ -838,7 +838,7 @@ Toàn bộ mã nguồn kiểm chứng của Chương 2 được đặt tại `sr
 4. Quan sát cửa sổ Transcript: cả bước biên dịch `vlog -lint` lẫn bước nạp mô phỏng `vsim` cho 4 ví dụ (`ex01` đến `ex04`) đều đạt tuyệt đối `Errors: 0, Warnings: 0` và in kết luận `PASS` / `ALL PASSED`.
 
 <p align="center"><img src="assets/ch02/fig02_09_modelsim_wave_and_gate.png" alt="Minh họa giao diện Objects và Wave trên ModelSim" width="660"/></p>
-<p align="center"><em>Hình 2.9: Giao diện cửa sổ Wave trên ModelSim cho phép duyệt cây phân cấp và quan sát các dây trung gian nội bộ (minh họa trực quan trên mạch hai tầng AND-OR).</em></p>
+<p align="center"><em>Hình 2.10: Giao diện cửa sổ Wave trên ModelSim cho phép duyệt cây phân cấp và quan sát các dây trung gian nội bộ (minh họa trực quan trên mạch hai tầng AND-OR).</em></p>
 
 
 ### Bảng Kế thừa IP Chương 2
