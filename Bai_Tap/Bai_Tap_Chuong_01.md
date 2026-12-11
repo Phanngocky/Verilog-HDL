@@ -39,18 +39,20 @@ Thiết kế sơ đồ khối tổng quát cho hệ thống **Bộ đếm thập
 Từ sơ đồ khối đã phân tích ở **Bài 1.2**, sinh viên thiết kế sơ đồ nguyên lý chi tiết và chạy mô phỏng trên phần mềm **Proteus**:
 
 1. **Gợi ý lựa chọn IC số họ 74xx thông dụng:**
-   - **Tạo xung nhịp $1\,\text{Hz}$:** Dùng nguồn xung `DCLOCK` có sẵn trong Proteus (hoặc lắp mạch dao động `NE555` chế độ Astable).
+   - **Tạo xung nhịp (`CLK`):**
+     - *Chế độ tự động:* Dùng nguồn xung `DCLOCK` (`1 Hz` để quan sát mắt thường hoặc `1 kHz` khi đo trên Logic Analyzer) hoặc mạch dao động `NE555`.
+     - *Chế độ bấm tay (bắt buộc thử nghiệm):* **Thay nguồn xung `1 Hz / 1 kHz` bằng nút nhấn `BUTTON`** kết hợp điện trở kéo (`10 kΩ`) để cấp từng xung `CLK` thủ công, kết hợp công tắc/nút nhấn cho chân **`EN`** (cho phép đếm, dùng chân `ENT/ENP` của `74LS160` hoặc qua cổng `AND` với `CLK`) và nút nhấn **`RST`** (xóa về `00`).
    - **IC đếm BCD (`0–9`):**
      - *Gợi ý 1:* **`74LS90`** (IC đếm thập phân bất đồng bộ, cấu hình chia 10 bằng cách nối `QA` vào `CLKB`, dùng cặp chân `R0(1), R0(2)` để Reset về `0`; nối ngõ ra `QD` của hàng đơn vị sang `CLKA` của hàng chục).
      - *Gợi ý 2:* **`74LS192`** hoặc **`74LS160`** (IC đếm BCD đồng bộ; nối chân `TCU` / `RCO` của hàng đơn vị sang xung đếm lên `CPU` / `CLK` của hàng chục).
    - **IC giải mã BCD sang LED 7 thanh:**
      - Nếu dùng **LED 7 thanh Anode chung (`7SEG-COM-ANODE`)**: chọn IC **`74LS47`** (ngõ ra tích cực mức thấp, nối chân chung LED lên `VCC +5V`).
      - Nếu dùng **LED 7 thanh Cathode chung (`7SEG-COM-CATHODE`)**: chọn IC **`74LS48`** (ngõ ra tích cực mức cao, nối chân chung LED xuống `GND`).
-   - **Linh kiện phụ trợ:** Điện trở hạn dòng $220\,\Omega\text{–}330\,\Omega$ (hoặc thanh điện trở `RESPACK-7`), nút nhấn `BUTTON` + điện trở kéo để tạo tín hiệu `Reset` về `00`.
-2. **Yêu cầu kiểm chứng trên Proteus:**
-   - Chụp ảnh sơ đồ mạch hoàn chỉnh trên Proteus.
-   - Chạy mô phỏng, quan sát và xác nhận hiển thị đếm đúng `00 → 01 → ... → 09 → 10 → ... → 99 → 00`.
-   - Kiểm tra chức năng nút nhấn `Reset`: khi nhấn nút, cả 2 LED lập tức về `00`.
+   - **Linh kiện phụ trợ:** Điện trở hạn dòng $220\,\Omega\text{–}330\,\Omega$ (hoặc thanh điện trở `RESPACK-7`), nút nhấn `BUTTON` + điện trở kéo để tạo `CLK`, `EN`, `RST`.
+2. **Yêu cầu kiểm chứng và vẽ lại dạng sóng trên Proteus:**
+   - Chụp ảnh sơ đồ mạch hoàn chỉnh trên Proteus (cả chế độ xung tự động và chế độ thay xung bằng nút nhấn).
+   - Chạy mô phỏng ở chế độ tự động (`00 → 01 → ... → 09 → 10 → ... → 99 → 00`) và chế độ bấm nút từng xung `CLK`; kiểm tra khi `EN = 0` mạch dừng đếm, khi nhấn `RST` cả 2 LED lập tức về `00`.
+   - Dùng **Logic Analyzer / Oscilloscope** trong Proteus để quan sát và **vẽ lại giản đồ dạng sóng** của các chân: **`CLK`**, **`EN`**, **`RST`**, ngõ ra BCD hàng đơn vị (**`BCD_U` / `QA..QD`**), xung nhớ **`Carry / RCO`** và ngõ ra BCD hàng chục (**`BCD_T`**) đặc biệt tại thời điểm chuyển từ `09 → 10` và khi kích hoạt `RST`.
 
 ---
 
