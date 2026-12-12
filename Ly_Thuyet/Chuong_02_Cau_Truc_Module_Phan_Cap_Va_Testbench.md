@@ -390,7 +390,7 @@ Bảng chân trị của `full_adder_1bit` ($o_{\text{sum}} = a \oplus b \oplus 
 | 1 | 1 | 0 | 1 | 0 |
 | 1 | 1 | 1 | 1 | 1 |
 
-*Bảng 2.4: Bảng chân trị của bộ cộng toàn phần 1-bit `full_adder_1bit`.*
+<p align="center"><em>Bảng 2.4: Bảng chân trị của bộ cộng toàn phần 1-bit <code>full_adder_1bit</code>.</em></p>
 
 </div>
 
@@ -851,4 +851,6 @@ Toàn bộ mã nguồn kiểm chứng của Chương 2 được đặt tại `sr
 
 ---
 
-> **Hệ thống Bài tập Chương 2:** Xem đầy đủ phần bài tập cốt lõi, bài tập nâng cao và câu hỏi phân tích tại [`Bai_Tap/Bai_Tap_Chuong_02.md`](../Bai_Tap/Bai_Tap_Chuong_02.md).
+> **Học liệu đi kèm Chương 2:**  
+> - **Bài tập chương:** [`Bai_Tap/Bai_Tap_Chuong_02.md`](../Bai_Tap/Bai_Tap_Chuong_02.md)  
+> - **Slide bài giảng:** [`Slide_Chuong_02_Cau_Truc_Module_Phan_Cap_Va_Testbench.pptx`](../Slide_Bai_Giang/Slide_Chuong_02_Cau_Truc_Module_Phan_Cap_Va_Testbench.pptx) · [Bản Markdown](../Slide_Bai_Giang/Slide_Chuong_02_Cau_Truc_Module_Phan_Cap_Va_Testbench.md)

@@ -1,7 +1,7 @@
 # Bài tập Chương 4. Mô hình hóa mức cổng (Gate-Level) và luồng dữ liệu (Dataflow)
 
 > **Tài liệu lý thuyết tương ứng:** [Chương 4 (`Ly_Thuyet/Chuong_04_Mo_Hinh_Hoa_Muc_Cong_Va_Luong_Du_Lieu.md`)](../Ly_Thuyet/Chuong_04_Mo_Hinh_Hoa_Muc_Cong_Va_Luong_Du_Lieu.md)  
-> **Tra cứu nhanh:** [Phụ lục A — Cú pháp Verilog-2001/2005](../Ly_Thuyet/Phu_Luc_A_Bang_Tra_Cuu_Nhanh_Verilog_2001.md) · [Phụ lục C — Hướng dẫn ModelSim](../Ly_Thuyet/Phu_Luc_C_Huong_Dan_ModelSim_Va_Danh_Muc_Ma_Nguon.md)
+> **Slide bài giảng:** [`Slide_Chuong_04_Mo_Hinh_Hoa_Muc_Cong_Va_Luong_Du_Lieu.pptx`](../Slide_Bai_Giang/Slide_Chuong_04_Mo_Hinh_Hoa_Muc_Cong_Va_Luong_Du_Lieu.pptx) · **Tra cứu nhanh:** [Phụ lục A](../Ly_Thuyet/Phu_Luc_A_Bang_Tra_Cuu_Nhanh_Verilog_2001.md) · [Phụ lục C (ModelSim)](../Ly_Thuyet/Phu_Luc_C_Huong_Dan_ModelSim_Va_Danh_Muc_Ma_Nguon.md)
 
 ---
 
@@ -9,7 +9,7 @@
 
 > Các bài tập dưới đây áp dụng cơ chế tham số hóa cá nhân theo 3 chữ số cuối của Mã số cá nhân (MSSV, ký hiệu $D_2, D_1, D_0$) và chuỗi nhận diện `ID_TAG` theo đúng quy định tại **Phụ lục C**. Hãy đối chiếu giá trị cá nhân trước khi thực hiện.
 
-### Phần A: BÀI TẬP CỐT LÕI (Bắt buộc hoàn thành)
+### Phần A: Bài tập Cốt lõi (Bắt buộc)
 
 #### Bài 4.1: Bắt lỗi cú pháp Mức cổng & Luồng dữ liệu
 Cho đoạn mã sau chứa cố ý **6 lỗi kỹ thuật điển hình** (biên dịch dưới `` `default_nettype none ``):
@@ -81,7 +81,7 @@ Kế thừa trực tiếp kiến trúc bộ cộng/trừ 4-bit ở **Bài 2.9** 
 
 ---
 
-### Phần B: BÀI TẬP NÂNG CAO & ỨNG DỤNG (Khuyến khích)
+### Phần B: Bài tập Nâng cao (Khuyến khích)
 
 #### Bài 4.6: Bộ giải mã LED 7 đoạn mở rộng `0..9, A..F` có chế độ Test
 1. Thiết kế module `<MSSV>_seg7_hex` nhận `i_en`, `i_test_mode`, `i_hex[3:0]`, xuất `o_seg[6:0]` (`{g, f, e, d, c, b, a}`):
@@ -122,7 +122,7 @@ Nâng cấp từ Dự án ở Ví dụ 4.4 (`ex04_style_compare_and_mcu_alu_7seg
 
 ---
 
-### Phần C: CÂU HỎI PHÂN TÍCH MÃ & DỰ ĐOÁN DẠNG SÓNG
+### Phần C: Câu hỏi Phân tích mã nguồn và Suy luận Dạng sóng
 
 #### Câu C4.1: Phân tích Xung đột Nguồn lái trên Bus Ba trạng thái
 Xét đoạn mã mô tả bus dùng chung sau:

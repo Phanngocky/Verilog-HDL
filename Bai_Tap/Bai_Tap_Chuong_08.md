@@ -1,7 +1,7 @@
 # Bài tập Chương 8. Hàm, tác vụ, giao tiếp tệp và kỹ thuật viết Testbench chuyên nghiệp
 
 > **Tài liệu lý thuyết tương ứng:** [Chương 8 (`Ly_Thuyet/Chuong_08_Ham_Tac_Vu_IO_Va_Testbench.md`)](../Ly_Thuyet/Chuong_08_Ham_Tac_Vu_IO_Va_Testbench.md)  
-> **Tra cứu nhanh:** [Phụ lục A — Cú pháp Verilog-2001/2005](../Ly_Thuyet/Phu_Luc_A_Bang_Tra_Cuu_Nhanh_Verilog_2001.md) · [Phụ lục C — Hướng dẫn ModelSim](../Ly_Thuyet/Phu_Luc_C_Huong_Dan_ModelSim_Va_Danh_Muc_Ma_Nguon.md)
+> **Slide bài giảng:** [`Slide_Chuong_08_Ham_Tac_Vu_IO_Va_Testbench.pptx`](../Slide_Bai_Giang/Slide_Chuong_08_Ham_Tac_Vu_IO_Va_Testbench.pptx) · **Tra cứu nhanh:** [Phụ lục A](../Ly_Thuyet/Phu_Luc_A_Bang_Tra_Cuu_Nhanh_Verilog_2001.md) · [Phụ lục C (ModelSim)](../Ly_Thuyet/Phu_Luc_C_Huong_Dan_ModelSim_Va_Danh_Muc_Ma_Nguon.md)
 
 ---
 

@@ -1,7 +1,7 @@
 # Bài tập Chương 5. Mô hình hóa hành vi cơ bản — Khối thủ tục, rẽ nhánh và vòng lặp
 
 > **Tài liệu lý thuyết tương ứng:** [Chương 5 (`Ly_Thuyet/Chuong_05_Mo_Hinh_Hoa_Hanh_Vi_Co_Ban.md`)](../Ly_Thuyet/Chuong_05_Mo_Hinh_Hoa_Hanh_Vi_Co_Ban.md)  
-> **Tra cứu nhanh:** [Phụ lục A — Cú pháp Verilog-2001/2005](../Ly_Thuyet/Phu_Luc_A_Bang_Tra_Cuu_Nhanh_Verilog_2001.md) · [Phụ lục C — Hướng dẫn ModelSim](../Ly_Thuyet/Phu_Luc_C_Huong_Dan_ModelSim_Va_Danh_Muc_Ma_Nguon.md)
+> **Slide bài giảng:** [`Slide_Chuong_05_Mo_Hinh_Hoa_Hanh_Vi_Co_Ban.pptx`](../Slide_Bai_Giang/Slide_Chuong_05_Mo_Hinh_Hoa_Hanh_Vi_Co_Ban.pptx) · **Tra cứu nhanh:** [Phụ lục A](../Ly_Thuyet/Phu_Luc_A_Bang_Tra_Cuu_Nhanh_Verilog_2001.md) · [Phụ lục C (ModelSim)](../Ly_Thuyet/Phu_Luc_C_Huong_Dan_ModelSim_Va_Danh_Muc_Ma_Nguon.md)
 
 ---
 
@@ -9,7 +9,7 @@
 
 > Các bài tập dưới đây áp dụng cơ chế tham số hóa cá nhân theo 3 chữ số cuối của Mã số cá nhân (MSSV, ký hiệu $D_2, D_1, D_0$) và chuỗi nhận diện `ID_TAG` theo đúng quy định tại **Phụ lục C**. Hãy đối chiếu giá trị cá nhân trước khi thực hiện.
 
-### Phần A: BÀI TẬP CỐT LÕI (Bắt buộc hoàn thành)
+### Phần A: Bài tập Cốt lõi (Bắt buộc)
 
 #### Bài 5.1: Bắt lỗi cú pháp Mô hình Hành vi Cơ bản
 Cho đoạn mã sau chứa cố ý **7 lỗi kỹ thuật điển hình**:
@@ -78,7 +78,7 @@ endmodule
 
 ---
 
-### Phần B: BÀI TẬP NÂNG CAO & ỨNG DỤNG (Khuyến khích)
+### Phần B: Bài tập Nâng cao (Khuyến khích)
 
 #### Bài 5.6: Bộ tìm vị trí bit 1 đầu tiên (`Find First Set`) bằng `for` và cờ nhớ
 1. Thiết kế module `<MSSV>_ffs8` nhận `i_vec[7:0]`, xuất chỉ số vị trí `o_idx[2:0]` và cờ `o_found`:
@@ -114,7 +114,7 @@ Thay vì viết lặp lại Bài 4.6, kế thừa trực tiếp hai biến thể
 
 ---
 
-### Phần C: CÂU HỎI PHÂN TÍCH MÃ & DỰ ĐOÁN DẠNG SÓNG
+### Phần C: Câu hỏi Phân tích mã nguồn và Suy luận Dạng sóng
 
 #### Câu C5.1: Phân tích Sự cố Sinh Latch Ngoài ý muốn
 Xét đoạn mã Verilog mô tả bộ giải mã chức năng sau:

@@ -674,4 +674,6 @@ Kịch bản `run_all_ch07.do` tự động biên dịch nghiêm ngặt `vlog -v
 
 ---
 
-> **Hệ thống Bài tập Chương 7:** Xem đầy đủ phần bài tập cốt lõi, bài tập nâng cao và câu hỏi phân tích tại [`Bai_Tap/Bai_Tap_Chuong_07.md`](../Bai_Tap/Bai_Tap_Chuong_07.md).
+> **Học liệu đi kèm Chương 7:**  
+> - **Bài tập chương:** [`Bai_Tap/Bai_Tap_Chuong_07.md`](../Bai_Tap/Bai_Tap_Chuong_07.md)  
+> - **Slide bài giảng:** [`Slide_Chuong_07_May_Trang_Thai_Bo_Nho_Va_FSMD.pptx`](../Slide_Bai_Giang/Slide_Chuong_07_May_Trang_Thai_Bo_Nho_Va_FSMD.pptx) · [Bản Markdown](../Slide_Bai_Giang/Slide_Chuong_07_May_Trang_Thai_Bo_Nho_Va_FSMD.md)

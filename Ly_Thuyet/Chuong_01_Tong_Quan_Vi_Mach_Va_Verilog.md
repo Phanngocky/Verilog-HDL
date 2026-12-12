@@ -47,7 +47,7 @@ Từ bản đặc tả, kỹ sư bước vào khâu **Nhập thiết kế (Desig
 | 1 | 0 | 1 | 0 |
 | 1 | 1 | 0 | 1 |
 
-*Bảng 1.1: Bảng chân trị của mạch mẫu `half_adder`.*
+<p align="center"><em>Bảng 1.1: Bảng chân trị của mạch mẫu <code>half_adder</code>.</em></p>
 
 </div>
 
@@ -687,4 +687,6 @@ Khi chỉnh sửa mã Verilog, không cần tắt phần mềm. Chỉ cần gõ 
 
 ---
 
-> **Hệ thống Bài tập Chương 1:** Xem đầy đủ phần bài tập cốt lõi, bài tập nâng cao và câu hỏi phân tích tại [`Bai_Tap/Bai_Tap_Chuong_01.md`](../Bai_Tap/Bai_Tap_Chuong_01.md).
+> **Học liệu đi kèm Chương 1:**  
+> - **Bài tập chương:** [`Bai_Tap/Bai_Tap_Chuong_01.md`](../Bai_Tap/Bai_Tap_Chuong_01.md)  
+> - **Slide bài giảng:** [`Slide_Chuong_01_Tong_Quan_Vi_Mach_Va_Verilog.pptx`](../Slide_Bai_Giang/Slide_Chuong_01_Tong_Quan_Vi_Mach_Va_Verilog.pptx) · [Bản Markdown](../Slide_Bai_Giang/Slide_Chuong_01_Tong_Quan_Vi_Mach_Va_Verilog.md)

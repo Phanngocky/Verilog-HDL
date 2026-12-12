@@ -644,4 +644,6 @@ Toàn bộ mã nguồn kiểm chứng của Chương 4 nằm tại thư mục `s
 
 ---
 
-> **Hệ thống Bài tập Chương 4:** Xem đầy đủ phần bài tập cốt lõi, bài tập nâng cao và câu hỏi phân tích tại [`Bai_Tap/Bai_Tap_Chuong_04.md`](../Bai_Tap/Bai_Tap_Chuong_04.md).
+> **Học liệu đi kèm Chương 4:**  
+> - **Bài tập chương:** [`Bai_Tap/Bai_Tap_Chuong_04.md`](../Bai_Tap/Bai_Tap_Chuong_04.md)  
+> - **Slide bài giảng:** [`Slide_Chuong_04_Mo_Hinh_Hoa_Muc_Cong_Va_Luong_Du_Lieu.pptx`](../Slide_Bai_Giang/Slide_Chuong_04_Mo_Hinh_Hoa_Muc_Cong_Va_Luong_Du_Lieu.pptx) · [Bản Markdown](../Slide_Bai_Giang/Slide_Chuong_04_Mo_Hinh_Hoa_Muc_Cong_Va_Luong_Du_Lieu.md)

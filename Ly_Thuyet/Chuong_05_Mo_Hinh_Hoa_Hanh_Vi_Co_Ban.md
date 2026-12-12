@@ -691,4 +691,6 @@ Toàn bộ mã nguồn kiểm chứng của Chương 5 đặt tại `src/ch05/` 
 
 ---
 
-> **Hệ thống Bài tập Chương 5:** Xem đầy đủ phần bài tập cốt lõi, bài tập nâng cao và câu hỏi phân tích tại [`Bai_Tap/Bai_Tap_Chuong_05.md`](../Bai_Tap/Bai_Tap_Chuong_05.md).
+> **Học liệu đi kèm Chương 5:**  
+> - **Bài tập chương:** [`Bai_Tap/Bai_Tap_Chuong_05.md`](../Bai_Tap/Bai_Tap_Chuong_05.md)  
+> - **Slide bài giảng:** [`Slide_Chuong_05_Mo_Hinh_Hoa_Hanh_Vi_Co_Ban.pptx`](../Slide_Bai_Giang/Slide_Chuong_05_Mo_Hinh_Hoa_Hanh_Vi_Co_Ban.pptx) · [Bản Markdown](../Slide_Bai_Giang/Slide_Chuong_05_Mo_Hinh_Hoa_Hanh_Vi_Co_Ban.md)

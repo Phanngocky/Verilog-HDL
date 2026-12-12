@@ -1,7 +1,7 @@
 # Bài tập Chương 9. Nguyên tắc tổng hợp RTL, định thời cơ bản (STA) và cầu nối SystemVerilog
 
 > **Tài liệu lý thuyết tương ứng:** [Chương 9 (`Ly_Thuyet/Chuong_09_Nguyen_Tac_Tong_Hop_RTL_Timing_Va_SV.md`)](../Ly_Thuyet/Chuong_09_Nguyen_Tac_Tong_Hop_RTL_Timing_Va_SV.md)  
-> **Tra cứu nhanh:** [Phụ lục A — Cú pháp Verilog-2001/2005](../Ly_Thuyet/Phu_Luc_A_Bang_Tra_Cuu_Nhanh_Verilog_2001.md) · [Phụ lục C — Hướng dẫn ModelSim](../Ly_Thuyet/Phu_Luc_C_Huong_Dan_ModelSim_Va_Danh_Muc_Ma_Nguon.md)
+> **Slide bài giảng:** [`Slide_Chuong_09_Nguyen_Tac_Tong_Hop_RTL_Timing_Va_SV.pptx`](../Slide_Bai_Giang/Slide_Chuong_09_Nguyen_Tac_Tong_Hop_RTL_Timing_Va_SV.pptx) · **Tra cứu nhanh:** [Phụ lục A](../Ly_Thuyet/Phu_Luc_A_Bang_Tra_Cuu_Nhanh_Verilog_2001.md) · [Phụ lục C (ModelSim)](../Ly_Thuyet/Phu_Luc_C_Huong_Dan_ModelSim_Va_Danh_Muc_Ma_Nguon.md)
 
 ---
 

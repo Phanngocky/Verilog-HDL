@@ -1,7 +1,7 @@
 # Bài tập Chương 2. Cấu trúc Module, phân cấp thiết kế và nhập môn Testbench
 
 > **Tài liệu lý thuyết tương ứng:** [Chương 2 (`Ly_Thuyet/Chuong_02_Cau_Truc_Module_Phan_Cap_Va_Testbench.md`)](../Ly_Thuyet/Chuong_02_Cau_Truc_Module_Phan_Cap_Va_Testbench.md)  
-> **Tra cứu nhanh:** [Phụ lục A — Cú pháp Verilog-2001/2005](../Ly_Thuyet/Phu_Luc_A_Bang_Tra_Cuu_Nhanh_Verilog_2001.md) · [Phụ lục C — Hướng dẫn ModelSim](../Ly_Thuyet/Phu_Luc_C_Huong_Dan_ModelSim_Va_Danh_Muc_Ma_Nguon.md)
+> **Slide bài giảng:** [`Slide_Chuong_02_Cau_Truc_Module_Phan_Cap_Va_Testbench.pptx`](../Slide_Bai_Giang/Slide_Chuong_02_Cau_Truc_Module_Phan_Cap_Va_Testbench.pptx) · **Tra cứu nhanh:** [Phụ lục A](../Ly_Thuyet/Phu_Luc_A_Bang_Tra_Cuu_Nhanh_Verilog_2001.md) · [Phụ lục C (ModelSim)](../Ly_Thuyet/Phu_Luc_C_Huong_Dan_ModelSim_Va_Danh_Muc_Ma_Nguon.md)
 
 ---
 
@@ -9,7 +9,7 @@
 
 > Các bài tập dưới đây áp dụng cơ chế tham số hóa cá nhân mật độ cao theo 3 chữ số cuối của MSSV ($D_2, D_1, D_0$), chỉ số $M = (D_1 + D_0) \bmod 4 \in \{0,1,2,3\}$ và chuỗi `ID_TAG` theo **Phụ lục C**. Mọi tệp bài nộp phải mở đầu bằng `` `timescale 1ns/1ps `` và `` `default_nettype none `` (kết thúc bằng `` `default_nettype wire ``), đạt `0 Errors, 0 Warnings` ở **cả hai bước `vlog -lint` và `vsim`**.
 
-### Phần A: BÀI TẬP CỐT LÕI (Bắt buộc hoàn thành)
+### Phần A: Bài tập Cốt lõi (Bắt buộc)
 
 #### Bài 2.1: Bắt lỗi cú pháp cổng & Quy tắc kiểu dữ liệu `wire` / `reg` (4 biến thể)
 Cho đoạn mã sau chứa cố ý **đúng 5 nhóm lỗi kỹ thuật nghiêm trọng**:
@@ -74,7 +74,7 @@ Tính $M = (D_1 + D_0) \bmod 4$:
 
 ---
 
-### Phần B: BÀI TẬP NÂNG CAO & ỨNG DỤNG (Khuyến khích)
+### Phần B: Bài tập Nâng cao (Khuyến khích)
 
 #### Bài 2.6: Bộ Cộng/Trừ toàn phần 1-bit kế thừa `half_adder_dataflow` *(Bắt buộc — 45 phút)*
 Tái sử dụng trực tiếp mô-đun `half_adder_dataflow` đã trình bày ở Chương 1 (Mục 1.5.2), tính $M = (D_1 + D_0) \bmod 4$:
@@ -95,7 +95,7 @@ Kế thừa cấu trúc tham số hóa từ Ví dụ 2.3:
 3. Viết Testbench khởi tạo đồng thời 2 thực thể (`WIDTH = 4` và `WIDTH = W`), kiểm chứng tối thiểu **4 ca góc biên (`all-0`, `all-1`, `55`, `AA`) + 64 vector ngẫu nhiên bằng `$random(seed)`**.
 
 #### Bài 2.8: Bộ chọn kênh `MUX 8:1` phân cấp 2 tầng từ `MUX 4:1` và `MUX 2:1`
-1. Kế thừa trực tiếp `mux2_dataflow` (`src/lib/mux2.v`) và `mux4to1_hier` (`ex04_hier_mux4_dec3to8.v`) qua `filelist.f`.
+1. Kế thừa trực tiếp `mux2_dataflow` (đã trình bày ở Ví dụ 1.4 Chương 1) và `mux4to1_hier` (Ví dụ 2.4 Chương 2) thông qua biên dịch đa tệp (`filelist.f`).
 2. Trong `<MSSV>_bai2_8.v`, dùng 2 thực thể `mux4to1_hier` ở tầng 1 và 1 thực thể `mux2_dataflow` ở tầng 2 lắp thành `<MSSV>_mux8to1_hier` chọn 1 trong 8 bit `i_d[7:0]` theo `i_sel[2:0]`.
 3. Viết Testbench quét đủ 8 kênh chọn với 32 mẫu dữ liệu `$random`, đối chiếu với `assign o_y = i_d[i_sel];`.
 
@@ -121,7 +121,7 @@ Kế thừa trực tiếp module `adder_4bit` từ Ví dụ 2.2 mà không sửa
 
 ---
 
-### Phần C: CÂU HỎI PHÂN TÍCH MÃ & DỰ ĐOÁN DẠNG SÓNG
+### Phần C: Câu hỏi Phân tích mã nguồn và Suy luận Dạng sóng
 
 #### Câu C2.1: Phân tích Xung đột Nguồn lái giữa `reg` và `output` trên ModelSim 20.1
 Một người viết mã khai báo Testbench như sau để kiểm tra module `adder_4bit`:

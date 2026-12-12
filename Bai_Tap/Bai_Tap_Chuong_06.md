@@ -1,7 +1,7 @@
 # Bài tập Chương 6. Phép gán thủ tục và thiết kế mạch tuần tự chuẩn vi mạch
 
 > **Tài liệu lý thuyết tương ứng:** [Chương 6 (`Ly_Thuyet/Chuong_06_Phep_Gan_Thu_Tuc_Va_Mach_Tuan_Tu.md`)](../Ly_Thuyet/Chuong_06_Phep_Gan_Thu_Tuc_Va_Mach_Tuan_Tu.md)  
-> **Tra cứu nhanh:** [Phụ lục A — Cú pháp Verilog-2001/2005](../Ly_Thuyet/Phu_Luc_A_Bang_Tra_Cuu_Nhanh_Verilog_2001.md) · [Phụ lục C — Hướng dẫn ModelSim](../Ly_Thuyet/Phu_Luc_C_Huong_Dan_ModelSim_Va_Danh_Muc_Ma_Nguon.md)
+> **Slide bài giảng:** [`Slide_Chuong_06_Phep_Gan_Thu_Tuc_Va_Mach_Tuan_Tu.pptx`](../Slide_Bai_Giang/Slide_Chuong_06_Phep_Gan_Thu_Tuc_Va_Mach_Tuan_Tu.pptx) · **Tra cứu nhanh:** [Phụ lục A](../Ly_Thuyet/Phu_Luc_A_Bang_Tra_Cuu_Nhanh_Verilog_2001.md) · [Phụ lục C (ModelSim)](../Ly_Thuyet/Phu_Luc_C_Huong_Dan_ModelSim_Va_Danh_Muc_Ma_Nguon.md)
 
 ---
 

@@ -488,4 +488,6 @@ Kết quả biên dịch nghiêm ngặt `vlog -vlog01compat -lint` và thực th
 
 ---
 
-> **Hệ thống Bài tập Chương 9:** Xem đầy đủ phần bài tập cốt lõi, bài tập nâng cao và câu hỏi phân tích tại [`Bai_Tap/Bai_Tap_Chuong_09.md`](../Bai_Tap/Bai_Tap_Chuong_09.md).
+> **Học liệu đi kèm Chương 9:**  
+> - **Bài tập chương:** [`Bai_Tap/Bai_Tap_Chuong_09.md`](../Bai_Tap/Bai_Tap_Chuong_09.md)  
+> - **Slide bài giảng:** [`Slide_Chuong_09_Nguyen_Tac_Tong_Hop_RTL_Timing_Va_SV.pptx`](../Slide_Bai_Giang/Slide_Chuong_09_Nguyen_Tac_Tong_Hop_RTL_Timing_Va_SV.pptx) · [Bản Markdown](../Slide_Bai_Giang/Slide_Chuong_09_Nguyen_Tac_Tong_Hop_RTL_Timing_Va_SV.md)

@@ -1,7 +1,7 @@
 # Bài tập Chương 3. Kiểu dữ liệu, hệ thống toán tử và mô hình sự kiện mô phỏng
 
 > **Tài liệu lý thuyết tương ứng:** [Chương 3 (`Ly_Thuyet/Chuong_03_Kieu_Du_Lieu_Toan_Tu_Va_Event_Queue.md`)](../Ly_Thuyet/Chuong_03_Kieu_Du_Lieu_Toan_Tu_Va_Event_Queue.md)  
-> **Tra cứu nhanh:** [Phụ lục A — Cú pháp Verilog-2001/2005](../Ly_Thuyet/Phu_Luc_A_Bang_Tra_Cuu_Nhanh_Verilog_2001.md) · [Phụ lục C — Hướng dẫn ModelSim](../Ly_Thuyet/Phu_Luc_C_Huong_Dan_ModelSim_Va_Danh_Muc_Ma_Nguon.md)
+> **Slide bài giảng:** [`Slide_Chuong_03_Kieu_Du_Lieu_Toan_Tu_Va_Event_Queue.pptx`](../Slide_Bai_Giang/Slide_Chuong_03_Kieu_Du_Lieu_Toan_Tu_Va_Event_Queue.pptx) · **Tra cứu nhanh:** [Phụ lục A](../Ly_Thuyet/Phu_Luc_A_Bang_Tra_Cuu_Nhanh_Verilog_2001.md) · [Phụ lục C (ModelSim)](../Ly_Thuyet/Phu_Luc_C_Huong_Dan_ModelSim_Va_Danh_Muc_Ma_Nguon.md)
 
 ---
 
@@ -11,7 +11,7 @@
 
 ---
 
-### Phần A: BÀI TẬP CỐT LÕI (Bắt buộc hoàn thành)
+### Phần A: Bài tập Cốt lõi (Bắt buộc)
 
 #### Bài 3.1: Bắt lỗi cú pháp dữ liệu & Toán tử kinh điển *(Bắt buộc — 30 phút)*
 Cho đoạn mã sau chứa **6 nhóm lỗi kỹ thuật vi mạch nghiêm trọng**:
@@ -66,7 +66,7 @@ $$
 
 ---
 
-### Phần B: BÀI TẬP NÂNG CAO & ỨNG DỤNG (Khuyến khích)
+### Phần B: Bài tập Nâng cao (Khuyến khích)
 
 #### Bài 3.5: Thiết kế Bộ chuyển mã Binary ↔ Gray tham số hóa $W$-bit *(Nâng cao — 45 phút)*
 1. Thiết kế module `<MSSV>_gray_conv #(parameter WIDTH = 4)` hỗ trợ chuyển đổi hai chiều:
@@ -94,7 +94,7 @@ Mở rộng Ví dụ 3.1: thiết kế khối thanh ghi 2 chiều `mem2d [0:1][0
 
 ---
 
-### Phần C: CÂU HỎI PHÂN TÍCH MÃ & DỰ ĐOÁN DẠNG SÓNG (Dành cho thảo luận trên lớp)
+### Phần C: Câu hỏi Phân tích mã nguồn và Suy luận Dạng sóng
 
 #### Câu C3.1: Phân tích phần cứng từ đoạn mã RTL
 Cho đoạn mã Verilog sau:

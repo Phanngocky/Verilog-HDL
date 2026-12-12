@@ -1,4 +1,4 @@
-# Chỉ theo dõi Lý thuyết (Ly_Thuyet/) và Hệ thống Bài tập (Bai_Tap/)
+# Chỉ theo dõi 4 thư mục học liệu công khai: Ly_Thuyet/, Bai_Tap/, Slide_Bai_Giang/, Thuc_Hanh/
 *
 !.gitignore
 !README.md
@@ -16,11 +16,23 @@
 !Bai_Tap/README.md
 !Bai_Tap/Bai_Tap_Chuong_*.md
 
+# 3. Thư mục Slide bài giảng (9 chương .pptx & .md)
+!Slide_Bai_Giang/
+!Slide_Bai_Giang/README.md
+!Slide_Bai_Giang/Slide_Chuong_*.pptx
+!Slide_Bai_Giang/Slide_Chuong_*.md
+
+# 4. Thư mục Thực hành FPGA (10 bài Lab + Lab 00 mở đầu)
+!Thuc_Hanh/
+!Thuc_Hanh/README.md
+!Thuc_Hanh/Lab_*.md
+
 # Bỏ qua tệp tạm hệ thống / Office / ModelSim / Python
 **/__pycache__/
 **/*.pyc
 **/~$*.docx
 **/~$*.xlsx
+**/~$*.pptx
 **/work/
 **/transcript
 **/*.wlf

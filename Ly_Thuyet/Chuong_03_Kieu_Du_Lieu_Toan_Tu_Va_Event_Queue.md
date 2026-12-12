@@ -145,7 +145,7 @@ Trong mạch điện tử số và môi trường mô phỏng vi mạch, mỗi b
 | `x` / `X` | Bất định (*Unknown*) | Trạng thái mô phỏng khi chưa khởi tạo (Flip-Flop trước khi có Reset), hoặc **xung đột nguồn lái** (hai cổng logic cùng kéo một đường dây về `0` và `1` đối kháng). |
 | `z` / `Z` | Trở kháng cao (*High-Z*) | Trạng thái ngắt kết nối vật lý (cổng ra bộ đệm ba trạng thái bị khóa). |
 
-*Bảng 3.2: Hệ bốn giá trị logic cơ bản trong Verilog.*
+<p align="center"><em>Bảng 3.2: Hệ bốn giá trị logic cơ bản trong Verilog.</em></p>
 
 </div>
 
@@ -396,7 +396,7 @@ KET LUAN: Vi du 3.1 PASS (0 loi).
 | `4'b1x01` | `4'b1x01` | `x` | `1` | `==` thấy `x` trả về bất định; `===` khớp đúng mẫu bit `x`. |
 | `4'b1z11` | `4'b1011` | `x` | `0` | `===` phân biệt rạch ròi trạng thái trở kháng cao `z` khác mức `0`. |
 
-*Bảng 3.4: Đối chiếu kết quả giữa phép so sánh bằng `==` và `===`.*
+<p align="center"><em>Bảng 3.4: Đối chiếu kết quả giữa phép so sánh bằng <code>==</code> và <code>===</code>.</em></p>
 
 </div>
 
@@ -467,7 +467,7 @@ Khi một biểu thức chứa nhiều toán tử mà thiếu dấu ngoặc đơ
 | **8** | Logic ngắn mạch | `&&` → `\|\|` | Thấp hơn bitwise |
 | **9 (Thấp nhất)** | Điều kiện 3 ngôi | `?:` | Kết hợp từ phải sang trái |
 
-*Bảng 3.4b: Thứ tự ưu tiên toán tử chuẩn IEEE 1364-2001 và hai lỗi ngoặc đơn kinh điển.*
+<p align="center"><em>Bảng 3.4b: Thứ tự ưu tiên toán tử chuẩn IEEE 1364-2001/2005 và hai lỗi ngoặc đơn thường gặp.</em></p>
 
 </div>
 
@@ -725,4 +725,6 @@ Kịch bản tự động biên dịch và kiểm tra toàn bộ 4 ví dụ (`ex
 
 ---
 
-> **Hệ thống Bài tập Chương 3:** Xem đầy đủ phần bài tập cốt lõi, bài tập nâng cao và câu hỏi phân tích tại [`Bai_Tap/Bai_Tap_Chuong_03.md`](../Bai_Tap/Bai_Tap_Chuong_03.md).
+> **Học liệu đi kèm Chương 3:**  
+> - **Bài tập chương:** [`Bai_Tap/Bai_Tap_Chuong_03.md`](../Bai_Tap/Bai_Tap_Chuong_03.md)  
+> - **Slide bài giảng:** [`Slide_Chuong_03_Kieu_Du_Lieu_Toan_Tu_Va_Event_Queue.pptx`](../Slide_Bai_Giang/Slide_Chuong_03_Kieu_Du_Lieu_Toan_Tu_Va_Event_Queue.pptx) · [Bản Markdown](../Slide_Bai_Giang/Slide_Chuong_03_Kieu_Du_Lieu_Toan_Tu_Va_Event_Queue.md)

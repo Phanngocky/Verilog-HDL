@@ -403,4 +403,6 @@ Kịch bản `run_all_ch08.do` biên dịch nghiêm ngặt với `vlog -vlog01co
 
 ---
 
-> **Hệ thống Bài tập Chương 8:** Xem đầy đủ phần bài tập cốt lõi, bài tập nâng cao và câu hỏi phân tích tại [`Bai_Tap/Bai_Tap_Chuong_08.md`](../Bai_Tap/Bai_Tap_Chuong_08.md).
+> **Học liệu đi kèm Chương 8:**  
+> - **Bài tập chương:** [`Bai_Tap/Bai_Tap_Chuong_08.md`](../Bai_Tap/Bai_Tap_Chuong_08.md)  
+> - **Slide bài giảng:** [`Slide_Chuong_08_Ham_Tac_Vu_IO_Va_Testbench.pptx`](../Slide_Bai_Giang/Slide_Chuong_08_Ham_Tac_Vu_IO_Va_Testbench.pptx) · [Bản Markdown](../Slide_Bai_Giang/Slide_Chuong_08_Ham_Tac_Vu_IO_Va_Testbench.md)

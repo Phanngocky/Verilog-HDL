@@ -1,7 +1,7 @@
 # Bài tập Chương 1. Tổng quan về quy trình thiết kế vi mạch và ngôn ngữ Verilog
 
 > **Tài liệu lý thuyết tương ứng:** [Chương 1 (`Ly_Thuyet/Chuong_01_Tong_Quan_Vi_Mach_Va_Verilog.md`)](../Ly_Thuyet/Chuong_01_Tong_Quan_Vi_Mach_Va_Verilog.md)  
-> **Tra cứu nhanh:** [Phụ lục A — Cú pháp Verilog-2001/2005](../Ly_Thuyet/Phu_Luc_A_Bang_Tra_Cuu_Nhanh_Verilog_2001.md) · [Phụ lục C — Hướng dẫn ModelSim](../Ly_Thuyet/Phu_Luc_C_Huong_Dan_ModelSim_Va_Danh_Muc_Ma_Nguon.md)
+> **Slide bài giảng:** [`Slide_Chuong_01_Tong_Quan_Vi_Mach_Va_Verilog.pptx`](../Slide_Bai_Giang/Slide_Chuong_01_Tong_Quan_Vi_Mach_Va_Verilog.pptx) · **Tra cứu nhanh:** [Phụ lục A](../Ly_Thuyet/Phu_Luc_A_Bang_Tra_Cuu_Nhanh_Verilog_2001.md) · [Phụ lục C (ModelSim)](../Ly_Thuyet/Phu_Luc_C_Huong_Dan_ModelSim_Va_Danh_Muc_Ma_Nguon.md)
 
 ---
 
@@ -9,7 +9,7 @@
 
 > Các bài tập dưới đây áp dụng cơ chế tham số hóa cá nhân mật độ cao theo 3 chữ số cuối của Mã số cá nhân (MSSV, ký hiệu $D_2, D_1, D_0$), chỉ số phân nhóm $M = (D_1 + D_0) \bmod 4 \in \{0, 1, 2, 3\}$ và chuỗi nhận diện `ID_TAG` theo quy định tại **Phụ lục C**. Mọi tệp mã nguồn bài nộp phải mở đầu bằng `` `timescale 1ns/1ps `` và `` `default_nettype none `` (kết thúc bằng `` `default_nettype wire ``), biên dịch `vlog -vlog01compat -lint` đạt `0 Errors, 0 Warnings`.
 
-### Phần A: BÀI TẬP CỐT LÕI (Bắt buộc hoàn thành)
+### Phần A: Bài tập Cốt lõi (Bắt buộc)
 
 #### Bài 1.1: Luồng thiết kế vi mạch & So sánh bản chất thực thi C vs Verilog
 1. Vẽ lại sơ đồ luồng thiết kế số tổng quát từ Đặc tả kỹ thuật đến Chip vật lý, phân định rõ chặng nào chung cho cả hai hướng và chặng nào rẽ nhánh riêng cho FPGA / ASIC. Đánh dấu đúng thứ tự các bước kiểm chứng: Pre-synthesis Functional Sim, Pre-layout STA, Place & Route, Trích xuất ký sinh RC, Sign-off STA + Post-layout Sim (SDF) và DRC/LVS.
@@ -71,7 +71,7 @@ $$
 
 ---
 
-### Phần B: BÀI TẬP NÂNG CAO & ỨNG DỤNG (Khuyến khích)
+### Phần B: Bài tập Nâng cao (Khuyến khích)
 
 #### Bài 1.6: Thí nghiệm đối chiếu Sai lệch Mô phỏng và Tổng hợp (4 biến thể chắc chắn lệch)
 Mở rộng từ Ví dụ 1.1 trong tệp phản mẫu `<MSSV>_bai1_6.v`, tính $M = (D_1 + D_0) \bmod 4$:
@@ -114,7 +114,7 @@ Kế thừa `half_adder_rtl_sync` từ Ví dụ 1.3, tính $M = (D_1 + D_0) \bmo
 
 ---
 
-### Phần C: CÂU HỎI PHÂN TÍCH MÃ & DỰ ĐOÁN DẠNG SÓNG
+### Phần C: Câu hỏi Phân tích mã nguồn và Suy luận Dạng sóng
 
 #### Câu C1.1: Phân tích danh sách độ nhạy và Dự đoán dạng sóng
 Xét đoạn mã Verilog sau mô tả một mạch tổ hợp:

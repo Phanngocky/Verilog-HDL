@@ -21,7 +21,7 @@ Trong khối thủ tục `always` và `initial`, **Verilog** cung cấp hai phé
 - **Phép gán không chặn — *Non-blocking Assignment* (`<=`):** Tại vùng **`Active`**, trình mô phỏng tính giá trị của toàn bộ các biểu thức **RHS** và lưu tạm vào bộ nhớ đệm mà **chưa cập nhật vào LHS**; câu lệnh kế tiếp vẫn được chuyển sang xử lý ngay mà không bị chặn. Khi hàng đợi `Active` cạn, trình mô phỏng chuyển sang vùng **`NBA Update`** (*Non-Blocking Assign Update*) để cập nhật đồng loạt toàn bộ các biến **LHS**. *(Đồng bộ với Mục 3.7: ngay sau khi vùng `NBA Update` cập nhật LHS, mọi mạch tổ hợp `assign` / `always @(*)` nhạy với các biến vừa đổi đó sẽ lập tức được xếp lịch quay lại **một vòng `Active` kế tiếp trong cùng mốc thời gian `t`** trước khi kết thúc tại vùng `Monitor Events` như `$strobe`.)*
 
 <p align="center"><img src="assets/ch06/fig06_blocking_vs_nba_queue.png" alt="Lộ trình thực thi Blocking (=) và Non-blocking (<=) trong Stratified Event Queue" width="780"/></p>
-<p align="center"><em>Sơ đồ luồng thực thi chi tiết của phép gán Blocking (<code>=</code>) và Non-blocking (<code>&lt;=</code>) giữa vùng Active và vùng NBA Update trong cùng mốc thời gian <code>t</code>.</em></p>
+<p align="center"><em>Sơ đồ cơ chế hai pha đọc–ghi của phép gán Blocking (<code>=</code>) và Non-blocking (<code>&lt;=</code>) giữa vùng Active và vùng NBA Update tại cùng mốc thời gian <code>t</code> (minh họa tổng quát trước khi phân tích Race Condition ở Hình 6.1).</em></p>
 
 | Tiêu chí | Phép gán Blocking (`=`) | Phép gán Non-blocking (`<=`) |
 | :--- | :--- | :--- |
@@ -613,4 +613,6 @@ Kịch bản `run_all_ch06.do` tự động kiểm tra quy tắc nghiêm ngặt 
 
 ---
 
-> **Hệ thống Bài tập Chương 6:** Xem đầy đủ phần bài tập cốt lõi, bài tập nâng cao và câu hỏi phân tích tại [`Bai_Tap/Bai_Tap_Chuong_06.md`](../Bai_Tap/Bai_Tap_Chuong_06.md).
+> **Học liệu đi kèm Chương 6:**  
+> - **Bài tập chương:** [`Bai_Tap/Bai_Tap_Chuong_06.md`](../Bai_Tap/Bai_Tap_Chuong_06.md)  
+> - **Slide bài giảng:** [`Slide_Chuong_06_Phep_Gan_Thu_Tuc_Va_Mach_Tuan_Tu.pptx`](../Slide_Bai_Giang/Slide_Chuong_06_Phep_Gan_Thu_Tuc_Va_Mach_Tuan_Tu.pptx) · [Bản Markdown](../Slide_Bai_Giang/Slide_Chuong_06_Phep_Gan_Thu_Tuc_Va_Mach_Tuan_Tu.md)
