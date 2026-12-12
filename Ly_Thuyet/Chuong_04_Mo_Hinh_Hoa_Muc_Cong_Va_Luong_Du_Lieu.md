@@ -1,10 +1,10 @@
 # CHƯƠNG 4. MÔ HÌNH HÓA MỨC CỔNG & LUỒNG DỮ LIỆU
 
 ## Mục tiêu chương
-Sau khi hoàn thành chương này, ta đạt được các chuẩn đầu ra:
-- Sử dụng thành thạo các cổng logic nguyên thủy (`and`, `nand`, `or`, `nor`, `xor`, `xnor`, `buf`, `not`), hiểu rõ quy tắc thứ tự chân và bảng chân trị 4 trạng thái (`0`, `1`, `x`, `z`).
-- Phân tích hoạt động của các bộ đệm ba trạng thái (`bufif0`, `bufif1`, `notif0`, `notif1`); nắm vững quy tắc kiến trúc vi mạch: **tuyệt đối dùng MUX bên trong lõi chip** và chỉ dùng bộ đệm ba trạng thái tại các chân biên (**I/O Pad**).
-- Làm chủ phương pháp mô hình hóa luồng dữ liệu (**Dataflow Modeling**) bằng phép gán liên tục `assign` kết hợp toán tử điều kiện `?:` dưới sự bảo vệ chặt chẽ của chỉ thị `` `default_nettype none ``.
+Sau khi hoàn thành chương này, người học có thể đạt được các chuẩn đầu ra:
+- Sử dụng vận dụng các cổng logic nguyên thủy (`and`, `nand`, `or`, `nor`, `xor`, `xnor`, `buf`, `not`), hiểu rõ quy tắc thứ tự chân và bảng chân trị 4 trạng thái (`0`, `1`, `x`, `z`).
+- Phân tích hoạt động của các bộ đệm ba trạng thái (`bufif0`, `bufif1`, `notif0`, `notif1`); giải thích và vận dụng quy tắc kiến trúc vi mạch: **nên dùng MUX bên trong lõi chip** và chỉ dùng bộ đệm ba trạng thái tại các chân biên (**I/O Pad**).
+- Áp dụng thành công phương pháp mô hình hóa luồng dữ liệu (**Dataflow Modeling**) bằng phép gán liên tục `assign` kết hợp toán tử điều kiện `?:` dưới sự bảo vệ chặt chẽ của chỉ thị `` `default_nettype none ``.
 - Xây dựng chuẩn xác thư viện mạch tổ hợp kinh điển: bộ phân kênh (**DEMUX**), bộ giải mã (**Decoder**), bộ trừ toàn phần (**Full Subtractor**), bộ so sánh số học (**Comparator**), và bộ giải mã **BCD sang LED 7 đoạn**.
 - Ứng dụng kỹ thuật tham số hóa (`parameter`, `localparam`, `$clog2`) kết hợp khối sinh phần cứng tĩnh (**`generate for / if / case`**) để xây dựng các khối IP mở rộng linh hoạt ở giai đoạn Elaboration.
 - Thiết kế hoàn chỉnh dự án tổng hợp tổ hợp: lõi tính toán **ALU 4-bit của vi điều khiển (MCU)** kết hợp giải mã hiển thị trên cặp LED 7 đoạn.
@@ -15,7 +15,7 @@ Sau khi hoàn thành chương này, ta đạt được các chuẩn đầu ra:
 
 ## 4.1. Cổng logic nguyên thủy & Mô hình hóa mức cổng (Gate-Level Modeling)
 
-> **Mục tiêu mục 4.1:** Nắm vững cú pháp gọi cổng nguyên thủy; hiểu rõ quy tắc thứ tự tham số vào/ra; phân tích đặc tính triệt tiêu giá trị bất định và mô hình trễ cổng.
+> **Mục tiêu mục 4.1:** Giải thích và vận dụng cú pháp gọi cổng nguyên thủy; hiểu rõ quy tắc thứ tự tham số vào/ra; phân tích đặc tính triệt tiêu giá trị bất định và mô hình trễ cổng.
 
 Trong Verilog, ngôn ngữ tích hợp sẵn các cổng logic cơ bản dưới dạng từ khóa nguyên thủy (**Primitives**). Mô tả mạch bằng cách kết nối trực tiếp các cổng này được gọi là **mô hình hóa mức cổng (*Gate-Level Modeling*)**. Phương pháp này phản ánh ánh xạ 1-1 xuống sơ đồ mạch logic vật lý và thường xuất hiện trong tệp danh sách liên kết cổng (**Netlist**) sau khi công cụ tổng hợp dịch xong mã RTL.
 
@@ -69,7 +69,7 @@ Quy tắc kết nối cổng nguyên thủy tuân theo chuẩn IEEE 1364:
 
 ### 4.1.2. Mô hình Độ trễ Cổng (Gate Delays) & Giới hạn khi Tổng hợp
 Verilog cho phép gắn thêm **trễ quán tính (*Inertial Delay*)** ngay sau từ khóa cổng để mô phỏng đáp ứng quá độ của cổng logic (nếu xung ngõ vào hẹp hơn thời gian trễ, xung nhiễu đó sẽ bị mạch lọc bỏ):
-- **1 thông số `#(d)`:** Trễ đối xứng cho mọi chuyển trạng thái (`0->1`, `1->0`, `->z`).
+- **1 thông số `#(d)`:** Trễ đối xứng cho mọi chuyển trạng thái (`0->1`, `1->0`, `->z`). *(Có thể khai báo tối đa ba giá trị `#(rise, fall, turn-off)` cho từng loại chuyển trạng thái; các giá trị trễ `#` chỉ có ý nghĩa trong mô phỏng và bị công cụ tổng hợp bỏ qua).*
 - **2 thông số `#(d_rise, d_fall)`:** Tách riêng thời gian sườn lên (`0->1`) và thời gian sườn xuống (`1->0`).
 - **3 thông số `#(d_rise, d_fall, d_turnoff)`:** Bổ sung thêm thời gian ngắt chuyển sang trở kháng cao `z`.
 
@@ -103,7 +103,7 @@ Verilog cho phép gắn thêm **trễ quán tính (*Inertial Delay*)** ngay sau 
 
 ## 4.2. Bộ đệm ba trạng thái & Quy tắc kiến trúc I/O Pad
 
-> **Mục tiêu mục 4.2:** Nắm vững hoạt động của 4 bộ đệm ba trạng thái; hiểu sâu sắc nguyên tắc cấm bus ba trạng thái nội bộ trong vi mạch và cách dùng chân hai chiều I/O Pad.
+> **Mục tiêu mục 4.2:** Giải thích và vận dụng hoạt động của 4 bộ đệm ba trạng thái; hiểu sâu sắc nguyên tắc cấm bus ba trạng thái nội bộ trong vi mạch và cách dùng chân hai chiều I/O Pad.
 
 ### 4.2.1. Bốn Bộ đệm Ba trạng thái (`bufif0`, `bufif1`, `notif0`, `notif1`)
 Khác với các cổng logic thông thường luôn kéo mức áp ra nguồn hoặc đất, **bộ đệm ba trạng thái (*Tristate Buffer*)** sở hữu một chân điều khiển cho phép ngắt kết nối điện học ngõ ra khỏi mạch, đưa ngõ ra về trạng thái **trở kháng cao (`z`)**.
@@ -169,12 +169,12 @@ Thứ tự tham số chuẩn của cả 4 cổng là **`(ngo_ra, ngo_vao, chan_d
   </tbody>
 </table>
 
-<p align="center"><em>Bảng 4.2: Bảng chân trị 4 trạng thái của nhóm cổng ba trạng thái <code>bufif</code> và <code>notif</code>.</em></p>
+<p align="center"><em>Bảng 4.2: Bảng chân trị của nhóm cổng ba trạng thái <code>bufif</code> và <code>notif</code> khi ngõ vào dữ liệu và điều khiển là <code>0</code> hoặc <code>1</code>.</em></p>
 
 ### 4.2.2. Quy tắc Kiến trúc Vi mạch: Phân định Lõi Chip & I/O Pad
-Trong thiết kế vi mạch hiện đại, kỹ sư tuân thủ kỷ luật phân định nghiêm ngặt:
-1. **Bên trong lõi chip (Core Logic): Tuyệt đối cấm dùng bus ba trạng thái nội bộ.** Nếu hai tín hiệu kích hoạt vô tình cùng bật `1`, hai bộ đệm cùng lái một dây sẽ gây xung đột nguồn lái ra trạng thái bất định `X` (tạo dòng ngắn mạch lớn, sinh nhiệt cao và có thể làm hỏng chip ASIC). Nếu cả hai cùng tắt, dây bị thả nổi `Z` làm các cổng CMOS phía sau rò dòng tĩnh tiêu tán công suất lớn. Hơn nữa, cấu trúc phần tử bảng tra (LUT) trên FPGA không có phần tử ba trạng thái nội bộ. Mọi hoạt động chọn bus bên trong lõi chip **bắt buộc phải dùng bộ chọn kênh MUX**.
-2. **Tại biên chân chip (I/O Pad):** Bộ đệm ba trạng thái `bufif1` hoặc phép gán có điều kiện `assign io_pin = oe ? tx_data : 1'bz;` chỉ được phép sử dụng ở tầng đỉnh (Top-level) kết nối với cổng `inout` để giao tiếp với các đường bus hai chiều ngoài bo mạch in (như I2C, SPI 3 dây, bus dữ liệu SDRAM).
+Trong thiết kế vi mạch hiện đại, cần phân định rạch ròi hai vùng mạch:
+1. **Bên trong lõi chip (Core Logic) — Nên tránh dùng bus ba trạng thái nội bộ:** Nếu hai tín hiệu kích hoạt vô tình cùng bật `1`, hai bộ đệm cùng lái một dây sẽ gây tranh chấp nguồn lái (*contention*) ra trạng thái bất định `X`, làm tăng dòng ngắn mạch và khó kiểm thử. Nếu cả hai cùng tắt, dây bị thả nổi `Z` dễ gây rò dòng tĩnh ở tầng CMOS phía sau; đồng thời cấu trúc bảng tra (LUT) trên FPGA thường không có phần tử ba trạng thái nội bộ (công cụ tổng hợp phải chuyển sang bộ chọn kênh). Do đó, mọi thao tác chọn bus bên trong lõi chip **nên dùng bộ chọn kênh MUX**.
+2. **Tại biên chân chip (I/O Pad):** Bộ đệm ba trạng thái `bufif1` hoặc phép gán có điều kiện `assign io_pin = oe ? tx_data : 1'bz;` chủ yếu được dùng ở tầng đỉnh (Top-level) kết nối với cổng `inout` để giao tiếp với các đường bus hai chiều ngoài bo mạch in (như I2C, SPI 3 dây, bus dữ liệu SDRAM).
 
 <p align="center"><img src="assets/ch04/fig04_05_tristate_asic_vs_io.png" alt="So sánh kiến trúc bus Z nội bộ cần tránh và kiến trúc chuẩn MUX nội bộ cộng bufif ở biên I/O Pad" width="760"/></p>
 <p align="center"><em>Hình 4.5: Quy tắc thiết kế vi mạch — thay thế bus ba trạng thái nội bộ bằng MUX và chỉ đặt <code>bufif</code> ở lớp đệm <code>I/O Pad</code> ngoài biên.</em></p>
@@ -202,18 +202,18 @@ KET LUAN: Vi du 4.1 PASS (0 loi).
 
 > [!NOTE]
 > **Ô Tự Kiểm Tra 4.2:**
-> 1. Tại sao trong các thiết kế vi mạch ASIC và FPGA hiện đại, người ta cấm sử dụng bus ba trạng thái `wire` dùng chung bên trong lõi chip?
+> 1. Tại sao trong các thiết kế vi mạch ASIC và FPGA hiện đại, nên tránh sử dụng bus ba trạng thái `wire` dùng chung bên trong lõi chip?
 > 2. Sự khác nhau giữa `bufif1` và `bufif0` là gì?
 > 
 > *Đáp án gợi ý:*
-> 1. Vì bus ba trạng thái nội bộ dễ gây chập mạch (ra `x`) khi có nhiều nguồn lái cùng bật, hoặc gây rò dòng tĩnh khi thả nổi `z`; cấu trúc LUT của FPGA cũng không hỗ trợ phần tử tristate nội bộ.
+> 1. Vì bus ba trạng thái nội bộ dễ gây tranh chấp nguồn lái (ra `x`) khi nhiều bộ đệm cùng bật, gây rò dòng tĩnh khi thả nổi `z`, khó kiểm thử, và công cụ tổng hợp FPGA thường phải chuyển sang bộ chọn kênh MUX.
 > 2. `bufif1` dẫn tín hiệu khi chân điều khiển ở mức `1` (tích cực mức cao); `bufif0` dẫn tín hiệu khi chân điều khiển ở mức `0` (tích cực mức thấp).
 
 ---
 
 ## 4.3. Mô hình hóa Luồng dữ liệu & Phép gán liên tục (`Dataflow Modeling`)
 
-> **Mục tiêu mục 4.3:** Làm chủ phép gán liên tục `assign` và toán tử điều kiện `?:`; bảo vệ toàn vẹn mạng dây bằng chỉ thị `` `default_nettype none ``.
+> **Mục tiêu mục 4.3:** Áp dụng thành công phép gán liên tục `assign` và toán tử điều kiện `?:`; bảo vệ toàn vẹn mạng dây bằng chỉ thị `` `default_nettype none ``.
 
 Khi mạch số mở rộng lên hàng trăm cổng, việc ngồi đấu nối từng cổng nguyên thủy và đặt tên từng dây trung gian trở nên rườm rà. **Mô hình hóa luồng dữ liệu (*Dataflow Modeling*)** cho phép diễn đạt trực tiếp các phép biến đổi toán học và logic của dữ liệu thông qua các biểu thức Boole ở mức trừu tượng cao hơn.
 
@@ -225,7 +225,7 @@ assign <tin_hieu_net> = <bieu_thuc_to_hop>;
 ```
 
 Ba quy tắc bất biến của phép gán `assign`:
-1. **Vế trái (LHS) bắt buộc phải là kiểu đường dây (`wire`)**, tuyệt đối không được gán lên biến kiểu `reg`.
+1. **Vế trái (LHS) bắt buộc phải là kiểu đường dây (`wire`)**, không nên gán lên biến kiểu `reg`.
 2. **Thực thi song song (Concurrent):** Mọi câu lệnh `assign` trong cùng một module đều mô tả các mạch phần cứng độc lập cùng hoạt động đồng thời; thứ tự viết câu nào trước câu nào sau trong tệp văn bản không ảnh hưởng đến chức năng mạch.
 3. **Kích hoạt theo sự kiện (Event-driven):** Bất cứ khi nào một biến ở vế phải (RHS) đổi trạng thái, trình mô phỏng sẽ tính toán lại biểu thức và cập nhật kết quả lên đường dây vế trái.
 
@@ -243,7 +243,7 @@ assign o_y = i_sel ? i_d1 : i_d0; // i_sel = 1 chon i_d1; i_sel = 0 chon i_d0
 <p align="center"><img src="assets/ch04/fig04_06_mux2to1_rtl.png" alt="Sơ đồ phần cứng bộ dồn kênh MUX 2-1 tổng hợp từ toán tử ?:" width="480"/></p>
 <p align="center"><em>Hình 4.6: Mạch chọn kênh MUX 2:1 suy ra từ biểu thức điều kiện <code>assign o_y = i_sel ? i_d1 : i_d0;</code>.</em></p>
 
-Khi cần chọn 1 trong nhiều kênh (MUX 4:1 hoặc bộ giải mã ưu tiên), ta có thể lồng các toán tử `?:` theo chuỗi:
+Khi cần chọn 1 trong nhiều kênh (MUX 4:1 hoặc bộ giải mã ưu tiên), có thể lồng các toán tử `?:` theo chuỗi:
 
 ```verilog
 assign o_bus = (i_sel == 2'b00) ? i_ch0 :
@@ -264,7 +264,7 @@ assign o_bus = (i_sel == 2'b00) ? i_ch0 :
 
 ## 4.4. Thư viện Mạch tổ hợp Chuẩn hóa bằng Dataflow
 
-> **Mục tiêu mục 4.4:** Làm chủ phương pháp thiết kế các mạch tổ hợp kinh điển bằng Dataflow; kiểm soát bảng chân trị và chuẩn hóa ngõ ra an toàn.
+> **Mục tiêu mục 4.4:** Áp dụng thành công phương pháp thiết kế các mạch tổ hợp kinh điển bằng Dataflow; kiểm soát bảng chân trị và chuẩn hóa ngõ ra an toàn.
 
 Dưới đây là 5 khối mạch tổ hợp nền tảng được chuẩn hóa bằng mô hình luồng dữ liệu `assign`:
 
@@ -335,7 +335,7 @@ Mạch DEMUX thực hiện nhiệm vụ ngược lại của MUX: chuyển dữ 
 <p align="center"><em>Bảng 4.3: Bảng chân trị chuẩn của bộ phân kênh Demux 1:4.</em></p>
 
 ### 4.4.2. Bộ giải mã 2 sang 4 có Enable (`Decoder 2:4`)
-Decoder chuyển đổi mã nhị phân $n$-bit sang tối đa $2^n$ ngõ ra độc nhất dạng **One-hot**. Bằng biểu thức dịch bit `assign o_y = i_en ? (4'b0001 << i_sel) : 4'b0000;`, phần cứng được sinh ra cực kỳ tinh gọn.
+Decoder chuyển đổi mã nhị phân $n$-bit sang tối đa $2^n$ ngõ ra độc nhất dạng **One-hot**. Bằng biểu thức dịch bit `assign o_y = i_en ? (4'b0001 << i_sel) : 4'b0000;`, phần cứng được sinh ra rất tinh gọn.
 
 ### 4.4.3. Bộ trừ toàn phần 1-bit (`Full Subtractor 1-bit`)
 Thực hiện phép trừ ba bit $i_a - i_b - i_{\text{bin}}$ (với `i_bin` là bit mượn từ hàng trước):
@@ -439,9 +439,9 @@ KET LUAN: Vi du 4.2 PASS (0 loi).
 
 ## 4.5. Tham số hóa Thiết kế & Khối sinh phần cứng (`generate`)
 
-> **Mục tiêu mục 4.5:** Làm chủ kỹ thuật tham số hóa và khối sinh phần cứng lúc biên dịch; hiểu cơ chế tự động co giãn kích thước mạch bằng hàm `$clog2` và `generate for/if/case`.
+> **Mục tiêu mục 4.5:** Áp dụng thành công kỹ thuật tham số hóa và khối sinh phần cứng lúc biên dịch; hiểu cơ chế tự động co giãn kích thước mạch bằng hàm `$clog2` và `generate for/if/case`.
 
-Một khối thiết kế sở hữu trí tuệ (**IP Core**) chuyên nghiệp không bao giờ đóng cứng kích thước bus ở mức 4-bit hay 8-bit. Việc kết hợp **tham số hóa** với các cấu trúc **sinh phần cứng `generate`** cho phép một tệp mã nguồn duy nhất có thể tự nhân bản thành mạch 4-bit, 16-bit hay 64-bit tùy theo cấu hình của dự án.
+Một khối thiết kế sở hữu trí tuệ (**IP Core**) chuyên nghiệp thường được tham số hóa kích thước bus thay vì đóng cứng ở mức 4-bit hay 8-bit. Việc kết hợp **tham số hóa** với các cấu trúc **sinh phần cứng `generate`** cho phép một tệp mã nguồn duy nhất có thể tự nhân bản thành mạch 4-bit, 16-bit hay 64-bit tùy theo cấu hình của dự án.
 
 ### 4.5.1. Phân biệt `parameter`, `localparam`, `` `define `` và hàm `$clog2`
 - **`parameter`:** Tham số cấu hình cấp module, có thể được ghi đè từ module cha khi khởi tạo thực thể qua cú pháp `#(.PARAM(VAL))`.
@@ -465,7 +465,7 @@ Khối `generate ... endgenerate` được công cụ EDA thực thi ở giai đ
 <p align="center"><em>Hình 4.8: Cơ chế khai triển phần cứng tĩnh (Elaboration) của bộ ba cấu trúc <code>generate</code>.</em></p>
 
 #### Ví dụ 4.3: Thiết kế khối tính toán số học ALU tham số hóa độ rộng bus kế thừa từ bộ cộng toàn phần
-Trong `ex03_param_generate_alu.v`, ta kế thừa trực tiếp module `full_adder_1bit` từ Chương 2:
+Trong `ex03_param_generate_alu.v`, kế thừa trực tiếp module `full_adder_1bit` từ Chương 2:
 1. Module `adder_sub_ovf_gen #(parameter WIDTH = 4, parameter SUPPORT_SUB = 1)` dùng `generate for` nhân bản `WIDTH` tầng `full_adder_1bit`, xuất cờ nhớ `o_cout` và cờ **tràn số có dấu bù 2** `o_ovf = w_carry[WIDTH] ^ w_carry[WIDTH-1]`.
 2. Module `alu_param_gen` dùng `localparam OP_W = $clog2(NUM_OPS);` và `generate case` để chọn chế độ sinh mạch.
 
@@ -487,7 +487,7 @@ KET LUAN: Vi du 4.3 PASS (0 loi).
 > [!NOTE]
 > **Ô Tự Kiểm Tra 4.5:**
 > 1. Tại sao biến đếm trong vòng lặp `generate for` bắt buộc phải khai báo bằng kiểu `genvar` mà không được dùng `integer`?
-> 2. Điều gì sẽ xảy ra nếu ta quên đặt nhãn khối `begin : <nhan_khoi>` trong vòng lặp `generate for`?
+> 2. Điều gì sẽ xảy ra nếu quên đặt nhãn khối `begin : <nhan_khoi>` trong vòng lặp `generate for`?
 > 
 > *Đáp án gợi ý:*
 > 1. Vì `genvar` là biến tĩnh đặc thù chỉ tồn tại trong giai đoạn Elaboration để chỉ đạo trình biên dịch nhân bản phần cứng; nó biến mất hoàn toàn khi mạch bước vào mô phỏng hoặc tổng hợp.
@@ -497,12 +497,12 @@ KET LUAN: Vi du 4.3 PASS (0 loi).
 
 ## 4.6. Đối chiếu Kiến trúc Tổ hợp & Dự án Lõi MCU ALU hiển thị LED 7 đoạn
 
-> **Mục tiêu mục 4.6:** So sánh kiến trúc chuỗi nối tiếp $O(W)$ với cây cân bằng $O(\log_2 W)$ khai triển bằng `generate`; phân biệt rõ vai trò mô hình hóa (Gate-level vs Dataflow) với cấu trúc khai triển; làm chủ kiến trúc tầng thực thi (Execution Core) của vi điều khiển kết hợp hiển thị kết quả.
+> **Mục tiêu mục 4.6:** So sánh kiến trúc chuỗi nối tiếp $O(W)$ với cây cân bằng $O(\log_2 W)$ khai triển bằng `generate`; phân biệt rõ vai trò mô hình hóa (Gate-level vs Dataflow) với cấu trúc khai triển; áp dụng kiến trúc tầng thực thi (Execution Core) của vi điều khiển kết hợp hiển thị kết quả.
 
 ### 4.6.1. Đối chiếu Gate-level vs Dataflow và Kiến trúc Chuỗi XOR $O(W)$ vs Cây XOR $O(\log_2 W)$
 Cần phân biệt rõ: **Gate-level** và **Dataflow** là hai phong cách mô hình hóa mạch tổ hợp, còn **`generate`** không phải là một phong cách mô hình hóa độc lập mà là **cấu trúc khai triển phần cứng tĩnh** cho phép nhân bản có quy luật các cổng nguyên thủy hoặc biểu thức Dataflow theo tham số `WIDTH`.
 
-Trong `ex04_style_compare_and_mcu_alu_7seg.v`, ta đối chiếu trực tiếp hai khía cạnh:
+Trong `ex04_style_compare_and_mcu_alu_7seg.v`, đối chiếu trực tiếp hai khía cạnh:
 1. **Gate-level vs Dataflow** trên mạch chuyển mã `bin2gray` và bộ giải mã `dec2to4`: cả hai cho kết quả hoàn toàn tương đương (`16/16` và `8/8`), trong đó Dataflow rút gọn mã nguồn tối đa còn Gate-level ánh xạ tường minh từng cổng vật lý.
 2. **Kiến trúc Chuỗi XOR (`parity_xor_chain`) vs Cây XOR cân bằng (`parity_xor_tree`)** cùng được khai triển bằng `generate for` cho bus $W = 8$ bit:
    - **Chuỗi XOR nối tiếp:** Có độ sâu logic tuyến tính $O(W) = W - 1 = 7$ tầng cổng XOR liên tiếp — đường truyền tín hiệu dài, giới hạn tốc độ hoạt động khi $W$ lớn.
@@ -513,7 +513,7 @@ Cả hai kiến trúc đều đạt chuẩn khớp tuyệt đối `256/256` tổ
 ### 4.6.2. Dự án Tổ hợp: Lõi MCU ALU 4-bit Tích hợp Hiển thị LED 7 đoạn Kép
 Trong kiến trúc máy tính, khối **ALU (Arithmetic Logic Unit)** là trung tâm thực thi mọi phép toán số học và logic của vi xử lý.
 
-Ta xây dựng hệ thống hoàn chỉnh `mcu_alu_display_top`:
+Xây dựng hệ thống hoàn chỉnh `mcu_alu_display_top`:
 - **Khối tính toán `mcu_alu_4b_core`:** Nhận hai toán hạng 4-bit `i_a`, `i_b` và mã lệnh 3-bit `i_op` thực hiện 8 phép toán: `ADD`, `SUB`, `MUL`, `DIV` (bảo vệ chia cho 0), `AND`, `OR`, `XOR`, `XNOR`. Xuất kết quả 8-bit `o_res` cùng **5 cờ trạng thái độc lập**:
   - `o_zero` (`Z`): kết quả bằng `8'h00` (không có lỗi chia 0).
   - `o_neg_borrow` (`N`): phép trừ có mượn ($A < B$).
@@ -523,7 +523,7 @@ Ta xây dựng hệ thống hoàn chỉnh `mcu_alu_display_top`:
 - **Khối hiển thị:** Hai bộ giải mã Hex sang LED 7 đoạn `hex_to_7seg_cc` giải mã 4 bit cao (`o_res[7:4]`) và 4 bit thấp (`o_res[3:0]`) xuất ra hai LED 7 đoạn hiển thị từ `00` đến `FF`.
 
 <p align="center"><img src="assets/ch04/fig04_mcu_alu_dual7seg_arch.png" alt="Kiến trúc Mini-Project Chương 4: Lõi MCU ALU 4-bit và hiển thị kép 7 đoạn" width="780"/></p>
-<p align="center"><em>Hình 4.9: Kiến trúc hệ thống <code>mcu_alu_display_top</code>: lõi ALU 4-bit thuần tổ hợp xuất 5 cờ trạng thái độc lập cùng kết quả 8-bit giải mã ra 2 LED 7 đoạn (00..FF).</em></p>
+<p align="center"><em>Kiến trúc hệ thống <code>mcu_alu_display_top</code>: lõi ALU 4-bit thuần tổ hợp xuất 5 cờ trạng thái độc lập cùng kết quả 8-bit giải mã ra 2 LED 7 đoạn (00..FF).</em></p>
 
 #### Ví dụ 4.4: Đối chiếu Chuỗi/Cây XOR và Thiết kế Hệ thống Lõi MCU ALU 4-bit Hiển thị LED 7 đoạn Kép
 Testbench `tb_ex04_mcu_alu_7seg.v` kiểm chứng vét cạn `256/256` tổ hợp cho `parity_xor_chain` vs `parity_xor_tree`, cùng toàn bộ $8 \times 16 \times 16 = 2048$ tổ hợp ngõ vào cho hệ thống ALU + 7-Segment trên ModelSim (`0 Errors, 0 Warnings`). Lưu ý hai dòng mẫu `7 + 1` (`C=0, V=1`) và `15 + 1` (`C=1, V=0`) minh họa trực quan sự khác biệt giữa cờ nhớ không dấu `C` và cờ tràn có dấu `V`:
@@ -581,7 +581,7 @@ KET QUA CHUNG: ALL PASSED (0 Errors)
       <td align="center">2</td>
       <td align="justify">Đưa chỉ thị trễ thời gian ảo <code>#5</code> vào mã thiết kế RTL tổng hợp.</td>
       <td align="justify">Trình mô phỏng trễ 5 ns nhưng công cụ tổng hợp phần cứng bỏ qua hoàn toàn, gây sai lệch định thời trên chip thật.</td>
-      <td align="justify">Tuyệt đối không dùng <code>#...</code> trong mã RTL; định thời và đồng bộ bằng thanh ghi xung nhịp clock.</td>
+      <td align="justify">Không nên dùng <code>#...</code> trong mã RTL; định thời và đồng bộ bằng thanh ghi xung nhịp clock.</td>
     </tr>
     <tr>
       <td align="center">3</td>
@@ -618,7 +618,7 @@ KET QUA CHUNG: ALL PASSED (0 Errors)
 
 ### 4.8.1. Các Khái niệm Cốt lõi Cần Ghi nhớ
 1. **Mức cổng (Gate-level):** Ánh xạ trực tiếp xuống cổng nguyên thủy; chú ý thứ tự tham số vào/ra và tính chất triệt tiêu giá trị bất định của cổng logic.
-2. **Kỷ luật Tristate:** Tuyệt đối dùng MUX trong lõi chip; chỉ dùng `bufif` tại biên chân I/O Pad.
+2. **Kỷ luật Tristate:** Nên dùng MUX trong lõi chip; chỉ dùng `bufif` tại biên chân I/O Pad.
 3. **Mô hình Luồng dữ liệu (Dataflow):** Sử dụng `assign` kết hợp `?:` là phương pháp mô tả mạch tổ hợp tối ưu và gọn gàng nhất.
 4. **Tham số hóa & Generate:** Sử dụng `parameter`, `localparam`, `$clog2` và `generate for/if/case` để xây dựng thư viện IP mở rộng linh hoạt lúc Elaboration.
 5. **Kỷ luật kiểm chứng:** Luôn biên dịch với cờ `-vlog01compat -lint` và tự động hóa kiểm tra bằng Testbench có biến đếm lỗi.

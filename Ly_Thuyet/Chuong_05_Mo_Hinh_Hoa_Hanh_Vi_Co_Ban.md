@@ -1,11 +1,11 @@
 # CHƯƠNG 5. MÔ HÌNH HÓA HÀNH VI CƠ BẢN: KHỐI THỦ TỤC, RẼ NHÁNH & VÒNG LẶP
 
 ## Mục tiêu chương
-Sau khi hoàn thành chương này, ta đạt được các chuẩn đầu ra:
-- Nắm vững bản chất của **Mô hình hóa Hành vi (*Behavioral Modeling*)**; phân biệt rõ sự khác nhau giữa khối thủ tục chạy một lần **`initial`** và khối lặp liên tục **`always`**.
-- Làm chủ quy tắc sử dụng **`always @(*)`** cho mạch tổ hợp, quy ước sử dụng phép gán chặn (**Blocking `=`**), và hiểu rõ cơ chế phòng ngừa phát sinh chốt (**Latch**) ngoài ý muốn.
+Sau khi hoàn thành chương này, người học có thể đạt được các chuẩn đầu ra:
+- Giải thích và vận dụng bản chất của **Mô hình hóa Hành vi (*Behavioral Modeling*)**; phân biệt rõ sự khác nhau giữa khối thủ tục chạy một lần **`initial`** và khối lặp liên tục **`always`**.
+- Áp dụng thành công quy tắc sử dụng **`always @(*)`** cho mạch tổ hợp, quy ước sử dụng phép gán chặn (**Blocking `=`**), và hiểu rõ cơ chế phòng ngừa phát sinh chốt (**Latch**) ngoài ý muốn.
 - Phân biệt cơ chế điều phối thời gian giữa khối tuần tự **`begin ... end`** (cộng dồn thời gian) và khối song song **`fork ... join`** (rào đồng bộ); áp dụng khối đặt tên (**Named Block**) với lệnh ngắt **`disable`** để chống treo Testbench.
-- Nắm vững cấu trúc rẽ nhánh **`if - else if - else`** (tổng hợp thành chuỗi bộ dồn kênh ưu tiên **Priority MUX**), **`case`** với nhãn loại trừ lẫn nhau (tổng hợp thành **Parallel MUX** cân bằng trễ), và **`casez`** cho bảng mã ưu tiên; hiểu chính xác hành vi của `casez` và `casex` với các giá trị `x` và `z`.
+- Giải thích và vận dụng cấu trúc rẽ nhánh **`if - else if - else`** (tổng hợp thành chuỗi bộ dồn kênh ưu tiên **Priority MUX**), **`case`** với nhãn loại trừ lẫn nhau (tổng hợp thành **Parallel MUX** cân bằng trễ), và **`casez`** cho bảng mã ưu tiên; hiểu chính xác hành vi của `casez` và `casex` với các giá trị `x` và `z`.
 - Phân định ranh giới giữa vòng lặp **`for`** trải phẳng phần cứng tĩnh (**Loop Unrolling**) trong thiết kế RTL và các vòng lặp điều khiển thời gian mô phỏng (**`repeat`**, **`while`**, **`forever`**) trong Testbench.
 - Ứng dụng thuật toán **Double Dabble (Shift-and-Add-3)** chuyển đổi nhị phân sang BCD không dùng toán tử chia `/`, đánh giá đánh đổi diện tích–độ trễ và nâng cấp hệ thống **MCU ALU** hiển thị trên 3 LED 7 đoạn.
 
@@ -15,7 +15,7 @@ Sau khi hoàn thành chương này, ta đạt được các chuẩn đầu ra:
 
 ## 5.1. Bản chất Mô hình hóa Hành vi & Khối khởi tạo một lần (`initial`)
 
-> **Mục tiêu mục 5.1:** Hiểu rõ bản chất cấp độ trừu tượng Behavioral; nắm vững cú pháp, đặc tính và phạm vi áp dụng chuyên biệt của khối `initial` trong môi trường kiểm chứng.
+> **Mục tiêu mục 5.1:** Hiểu rõ bản chất cấp độ trừu tượng Behavioral; giải thích và vận dụng cú pháp, đặc tính và phạm vi áp dụng chuyên biệt của khối `initial` trong môi trường kiểm chứng.
 
 Ở Chương 4, mô hình luồng dữ liệu (**Dataflow**) với phép gán `assign` đòi hỏi mọi quan hệ logic phải được nén gọn trong một biểu thức Boole. Khi mạch số có nhiều tầng điều kiện phức tạp, bảng giải mã nhiều ngõ vào hoặc cần thực hiện thuật toán lặp đi lặp lại, cách viết `assign` trở nên cồng kềnh. **Mô hình hóa Hành vi (*Behavioral Modeling*)** khắc phục giới hạn này bằng cách cho phép diễn đạt thuật toán xử lý dữ liệu thông qua các khối lệnh thủ tục (**Procedural Blocks**) tương tự như phong cách lập trình phần mềm.
 
@@ -34,9 +34,9 @@ end
 ```
 
 Các đặc tính quan trọng của khối `initial`:
-- Nếu một module chứa nhiều khối `initial`, tất cả đều được trình mô phỏng kích hoạt **đồng thời tại $t = 0$** và chạy độc lập với nhau.
+- Nếu một module chứa nhiều khối `initial`, tất cả đều được trình mô phỏng kích hoạt **đồng thời** tại $t = 0$ và chạy độc lập với nhau.
 - Không được đặt khối `initial` lồng vào bên trong một khối thủ tục khác.
-- Mọi biến nhận giá trị gán ở vế trái bên trong khối `initial` **bắt buộc phải là biến kiểu thủ tục (`reg`, `integer`, `time`)**, tuyệt đối không được là kiểu đường dây `wire`.
+- Mọi biến nhận giá trị gán ở vế trái bên trong khối `initial` **bắt buộc phải là biến kiểu thủ tục (`reg`, `integer`, `time`)**, không nên là kiểu đường dây `wire`.
 
 <p align="center"><img src="assets/ch05/fig05_01_initial_vs_always.png" alt="So sánh cơ chế thực thi giữa khối initial chạy một lần và khối always lặp theo sự kiện" width="760"/></p>
 <p align="center"><em>Hình 5.1: So sánh dòng thực thi của khối <code>initial</code> (chỉ mô phỏng) và khối <code>always</code> (tổng hợp mạch tổ hợp và tuần tự).</em></p>
@@ -49,7 +49,7 @@ Trong công nghiệp vi mạch:
 
 > [!WARNING]
 > **Góc Vi Mạch:**
-> Tuyệt đối không dùng khối `initial` trong module RTL để thay thế cho tín hiệu Reset thật. Đoạn mã có `initial` có thể chạy mô phỏng rất đẹp trên ModelSim, nhưng khi chế tạo thành chip ASIC thật, mạch sẽ không thể khởi động về trạng thái mong muốn và dẫn đến lỗi hệ thống nghiêm trọng.
+> Không nên dùng khối `initial` trong module RTL để thay thế cho tín hiệu Reset thật. Đoạn mã có `initial` có thể chạy mô phỏng rất đẹp trên ModelSim, nhưng khi chế tạo thành chip ASIC thật, mạch sẽ không thể khởi động về trạng thái mong muốn và dẫn đến lỗi hệ thống nghiêm trọng.
 
 > [!NOTE]
 > **Ô Tự Kiểm Tra 5.1:**
@@ -58,13 +58,13 @@ Trong công nghiệp vi mạch:
 > 
 > *Đáp án gợi ý:*
 > 1. Vì mỗi khối `initial` đại diện cho một luồng tiến trình mô phỏng độc lập; trình mô phỏng khởi chạy song song tất cả các khối `initial` tại thời điểm $t = 0$.
-> 2. Các biến kiểu dữ liệu thủ tục như `reg`, `integer`, `time`, `real`; tuyệt đối không được gán lên đường dây `wire`.
+> 2. Các biến kiểu dữ liệu thủ tục như `reg`, `integer`, `time`, `real`; không nên gán lên đường dây `wire`.
 
 ---
 
 ## 5.2. Khối thủ tục lặp liên tục (`always`) & Danh sách độ nhạy (`Sensitivity List`)
 
-> **Mục tiêu mục 5.2:** Nắm vững cơ chế kích hoạt của khối `always`; hiểu rõ quy tắc danh sách độ nhạy tự động `@(*)`; thiết kế mạch tổ hợp chuẩn mực bằng phép gán chặn `=`.
+> **Mục tiêu mục 5.2:** Giải thích và vận dụng cơ chế kích hoạt của khối `always`; hiểu rõ quy tắc danh sách độ nhạy tự động `@(*)`; thiết kế mạch tổ hợp chuẩn mực bằng phép gán chặn `=`.
 
 ### 5.2.1. Cú pháp và Danh sách Độ nhạy
 Khác với `initial`, khối **`always`** là một tiến trình lặp vô hạn xuyên suốt toàn bộ thời gian mô phỏng. Ngay khi thực thi xong câu lệnh cuối cùng, khối tự động quay lại trạng thái chờ sự kiện kích hoạt tiếp theo được khai báo trong **danh sách độ nhạy (*Sensitivity List*)** sau ký hiệu **`@(...)`**:
@@ -80,7 +80,7 @@ Tùy theo cấu trúc của danh sách độ nhạy, công cụ tổng hợp s�
 1. **Khối `always` cho Mạch Tổ hợp (`always @(*)`):**
    - Ký hiệu đại diện **`@(*)`** (hoặc `@*`) trong chuẩn Verilog-2001 chỉ thị trình mô phỏng tự động đưa **tất cả các tín hiệu được đọc trực tiếp** ở vế phải hoặc trong các điều kiện rẽ nhánh vào danh sách kích hoạt. Bất kỳ khi nào một ngõ vào thay đổi, khối lập tức tính toán lại ngõ ra mà không phụ thuộc xung clock.
    - *Lưu ý giới hạn của `@(*)` trong Verilog-2001:* Nếu khối `always @(*)` gọi một `function` hoặc `task` mà bên trong hàm/tác vụ đó đọc trực tiếp tín hiệu toàn cục của module (không truyền qua tham số đầu vào), `@(*)` **sẽ không tự động đưa tín hiệu đó vào danh sách độ nhạy**. Sang **SystemVerilog (Chương 9)**, từ khóa **`always_comb`** khắc phục triệt để hạn chế này.
-   - Thay thế hoàn toàn cách viết liệt kê thủ công cũ kiểu `always @(a or b or c)` vì rất dễ bỏ sót tín hiệu gây sai lệch giữa mô phỏng và phần cứng thật.
+   - Thay thế cách viết liệt kê thủ công cũ kiểu `always @(a or b or c)` vì rất dễ bỏ sót tín hiệu gây sai lệch giữa mô phỏng và phần cứng thật.
    - Trong khối tổ hợp `always @(*)`, **bắt buộc sử dụng phép gán chặn (*Blocking Assignment* `=`)**.
 
 2. **Khối `always` cho Mạch Tuần tự (`always @(posedge clk ...)`):**
@@ -151,7 +151,7 @@ endmodule
 > 2. Phép gán chặn (Blocking `=`) hay không chặn (Non-blocking `<=`) là chuẩn mực bắt buộc khi mô tả mạch tổ hợp trong khối `always @(*)`?
 > 
 > *Đáp án gợi ý:*
-> 1. Vì ký hiệu `@(*)` tự động nhận diện 100% các tín hiệu ngõ vào được đọc; loại bỏ hoàn toàn nguy cơ viết sót tín hiệu gây sai lệch giữa mô phỏng và phần cứng thật.
+> 1. Vì ký hiệu `@(*)` tự động đưa các tín hiệu được đọc trực tiếp trong khối vào danh sách độ nhạy nên giảm đáng kể nguy cơ thiếu tín hiệu gây sai lệch mô phỏng–tổng hợp; tuy nhiên cần lưu ý `@(*)` không bao quát tín hiệu chỉ đọc gián tiếp bên trong `function`/`task` (khắc phục bởi `always_comb` trong SystemVerilog).
 > 2. Phép gán chặn (Blocking `=`) là quy tắc bắt buộc để đảm bảo các bước tính toán trung gian cập nhật tức thời theo đúng bản chất lan truyền điện thế của mạch tổ hợp.
 
 ---
@@ -217,7 +217,7 @@ KET LUAN: Vi du 5.1 PASS (0 loi).
 
 > [!WARNING]
 > **Góc Vi Mạch:**
-> Khối `fork ... join` và các lệnh `force/release` là công cụ độc quyền của môi trường mô phỏng kiểm chứng. Tuyệt đối không đưa các cấu trúc này vào module thiết kế RTL vì công cụ tổng hợp phần cứng không thể ánh xạ chúng thành mạch điện thật.
+> Khối `fork ... join` và các lệnh `force/release` là công cụ độc quyền của môi trường mô phỏng kiểm chứng. Không nên đưa các cấu trúc này vào module thiết kế RTL vì công cụ tổng hợp phần cứng không thể ánh xạ chúng thành mạch điện thật.
 
 > [!NOTE]
 > **Ô Tự Kiểm Tra 5.3:**
@@ -232,7 +232,7 @@ KET LUAN: Vi du 5.1 PASS (0 loi).
 
 ## 5.4. Câu lệnh Rẽ nhánh có điều kiện (`if`, `if-else`, `if-else if-else`)
 
-> **Mục tiêu mục 5.4:** Nắm vững cấu trúc rẽ nhánh `if-else`; hiểu rõ cơ chế ánh xạ phần cứng thành chuỗi MUX ưu tiên; thực hành quy tắc gán đủ mọi nhánh để chống sinh Latch.
+> **Mục tiêu mục 5.4:** Giải thích và vận dụng cấu trúc rẽ nhánh `if-else`; hiểu rõ cơ chế ánh xạ phần cứng thành chuỗi MUX ưu tiên; thực hành quy tắc gán đủ mọi nhánh để chống sinh Latch.
 
 ### 5.4.1. Cú pháp và Quy tắc Đánh giá Điều kiện 4 Trạng thái
 Cấu trúc rẽ nhánh tổng quát:
@@ -288,7 +288,7 @@ end
 > [!NOTE]
 > **Ô Tự Kiểm Tra 5.4:**
 > 1. Tại sao cấu trúc `if - else if - else` dài hàng chục nhánh có thể gây bất lợi cho đường găng định thời (Critical Path) của mạch?
-> 2. Cách viết nào giúp đảm bảo 100% không phát sinh Latch ngoài ý muốn khi dùng khối rẽ nhánh trong mạch tổ hợp?
+> 2. Cách viết nào giúp tránh phát sinh Latch ngoài ý muốn khi dùng khối rẽ nhánh trong mạch tổ hợp?
 > 
 > *Đáp án gợi ý:*
 > 1. Vì công cụ tổng hợp dịch thành chuỗi MUX nối tầng; các nhánh ở cuối chuỗi phải truyền qua nhiều tầng MUX liên tiếp, làm tăng tổng thời gian trễ lan truyền logic.
@@ -298,7 +298,7 @@ end
 
 ## 5.5. Câu lệnh Đa nhánh (`case`, `casez`, `casex`) & Bộ dồn kênh song song
 
-> **Mục tiêu mục 5.5:** Làm chủ cú pháp `case`; hiểu rõ cấu trúc MUX song song; phân biệt cơ chế so sánh Don't-Care giữa `casez` an toàn và `casex` tiềm ẩn rủi ro.
+> **Mục tiêu mục 5.5:** Áp dụng thành công cú pháp `case`; hiểu rõ cấu trúc MUX song song; phân biệt cơ chế so sánh Don't-Care giữa `casez` an toàn và `casex` tiềm ẩn rủi ro.
 
 ### 5.5.1. Cú pháp `case` và Bộ dồn kênh Song song (Parallel MUX)
 Khi cần so sánh một biểu thức điều khiển duy nhất với nhiều giá trị hằng số ngang hàng, cấu trúc `case` mang lại mã nguồn trực quan và tối ưu hơn:
@@ -331,7 +331,7 @@ Khác với chuỗi MUX nối tầng của `if-else`, khi các giá trị nhánh
     </tr>
     <tr>
       <td align="left"><strong>Phần cứng suy diễn</strong></td>
-      <td align="justify"><strong>Priority MUX</strong> (chuỗi MUX có mức ưu tiên từ trên xuống).</td>
+      <td align="justify"><strong>Priority MUX</strong> (ngữ nghĩa ưu tiên từ trên xuống). <em>Lưu ý: cấu trúc mạch cụ thể sau tối ưu hóa do công cụ tổng hợp quyết định; khi các điều kiện loại trừ nhau, công cụ có thể sinh mạch tương đương với <code>case</code>.</em></td>
       <td align="justify"><strong>Parallel MUX</strong> (cân bằng trễ) <em>khi các nhãn loại trừ lẫn nhau</em>; nếu dùng <code>casez</code> có nhãn chồng lấn (bộ mã hóa ưu tiên), công cụ vẫn suy diễn ra logic ưu tiên.</td>
     </tr>
     <tr>
@@ -345,7 +345,7 @@ Khác với chuỗi MUX nối tầng của `if-else`, khi các giá trị nhánh
 <p align="center"><em>Bảng 5.2: Hướng dẫn lựa chọn giữa cấu trúc <code>if-else</code> và <code>case</code> trong thiết kế RTL.</em></p>
 
 ### 5.5.2. So sánh Don't-Care: Hành vi chính xác của `casez` và Lý do cấm `casex`
-Trong các bộ mã hóa ưu tiên hoặc bộ giải mã địa chỉ, ta thường muốn bỏ qua (*Don't-Care*) một số bit trọng số thấp bằng ký tự `?`:
+Trong các bộ mã hóa ưu tiên hoặc bộ giải mã địa chỉ, thường muốn bỏ qua (*Don't-Care*) một số bit trọng số thấp bằng ký tự `?`:
 - **`casez`:** Coi ký tự **`?`** và giá trị **`z`** (ở cả nhãn nhánh lẫn **tín hiệu ngõ vào**) là bit không quan tâm (*Don't-Care*). Đối với giá trị **`x`** ở ngõ vào:
   - Nếu bit `x` nằm tại vị trí mà nhãn so sánh cứng với `0` hoặc `1` (ví dụ `i_req = 8'bx000_0000` so với `8'b1???_????`, `8'b01??_????`...), không nhánh nào khớp và mạch rơi về nhánh `default` (`o_valid = 0`).
   - Nếu bit `x` chỉ nằm tại vị trí dấu `?` (ví dụ `i_req = 8'b1xxx_xxxx`), nhánh `8'b1???_????` **vẫn khớp bình thường** (`o_code = 7, o_valid = 1`) vì dấu `?` bỏ qua các bit đó.
@@ -354,7 +354,7 @@ Trong các bộ mã hóa ưu tiên hoặc bộ giải mã địa chỉ, ta thư�
 
 > [!WARNING]
 > **Góc Vi Mạch:**
-> **Tuyệt đối cấm sử dụng `casex` trong thiết kế RTL chuyên nghiệp.** Nếu một đường bus bị lỗi mang giá trị bất định `x` tại chính bit so sánh cứng (như `8'bx000_0000` do chưa reset hoặc xung đột nguồn lái), `casex` sẽ coi bit `x` là *Don't-Care* và tự động khớp luôn nhánh đầu tiên `8'b1???_????`, **che giấu lỗi hệ thống trong mô phỏng trong khi mạch phần cứng thật chạy sai**. Ngược lại, `casez` không bỏ qua `x` ở các vị trí so sánh `0`/`1`, giúp phát hiện sự cố sớm hơn; đồng thời ta luôn đảm bảo ngõ vào không thả nổi `z`.
+> **Không nên sử dụng `casex` trong thiết kế RTL.** Vì `casex` coi giá trị bất định `x` ở đầu vào là *Don't-Care* (ví dụ `8'bx000_0000` do chưa reset hoặc xung đột nguồn lái sẽ khớp ngay nhánh `8'b1???_????`), nhánh khớp có thể **che mất giá trị chưa xác định trong mô phỏng và dẫn tới kết quả khác với tổng hợp**. Nên dùng **`casez`** kèm ký tự **`?`** khi cần *Don't-Care*, đồng thời bảo đảm ngõ vào không thả nổi `z`.
 
 <p align="center"><img src="assets/ch05/fig05_05_casez_vs_casex.png" alt="So sánh cơ chế đối sánh bit don't-care giữa casez và casex khi gặp X" width="760"/></p>
 <p align="center"><em>Hình 5.5: So sánh đối sánh bit Don't-Care: <code>casez</code> không bỏ qua bit <code>x</code> ở vị trí so sánh <code>0/1</code>, trong khi <code>casex</code> bỏ qua mọi bit <code>x</code> gây rủi ro che giấu lỗi.</em></p>
@@ -418,7 +418,7 @@ Khác biệt lớn nhất giữa lập trình phần mềm và thiết kế vi m
 
 Thay vào đó, công cụ thực hiện cơ chế **khai triển tĩnh (*Loop Unrolling*)**: nhân bản và ghép nối tiếp các tầng mạch tổ hợp bằng đúng số lần lặp trong không gian chip!
 
-Vì lý do vật lý này, một vòng lặp `for` muốn tổng hợp được trong RTL **bắt buộc phải có cận lặp là hằng số tĩnh xác định lúc biên dịch** (`parameter` hoặc `localparam`, ví dụ: `k < WIDTH`). Tuyệt đối không được dùng một tín hiệu ngõ vào biến thiên lúc chạy làm điều kiện dừng (như `k < i_n`).
+Vì lý do vật lý này, một vòng lặp `for` muốn tổng hợp được trong RTL **bắt buộc phải có cận lặp là hằng số tĩnh xác định lúc biên dịch** (`parameter` hoặc `localparam`, ví dụ: `k < WIDTH`). Không nên dùng một tín hiệu ngõ vào biến thiên lúc chạy làm điều kiện dừng (như `k < i_n`).
 
 <p align="center"><img src="assets/ch05/fig05_06_for_loop_unrolling.png" alt="Cơ chế Loop Unrolling biến vòng lặp for thành chuỗi mạch tổ hợp" width="760"/></p>
 <p align="center"><em>Hình 5.6: Cơ chế trải phẳng vòng lặp <code>for</code> tĩnh trong RTL (Loop Unrolling) thành chuỗi phần cứng tổ hợp liên tiếp.</em></p>
@@ -453,7 +453,7 @@ Mã nguồn trong `ex03_four_loops_and_bcd.v` hiện thực thuật toán này b
 
 ## 5.7. Các cấu trúc Vòng lặp Điều khiển Thời gian trong Testbench (`repeat`, `while`, `forever`)
 
-> **Mục tiêu mục 5.7:** Làm chủ `forever` và `repeat` để tạo xung nhịp và nhả Reset an toàn (chuẩn bị trực tiếp cho Chương 6); nắm cơ bản vòng lặp `while` chờ điều kiện động trong Testbench *(các kỹ thuật Watchdog, BFM và Scoreboard nâng cao được gom chuyên sâu tại Chương 8)*.
+> **Mục tiêu mục 5.7:** Áp dụng thành công `forever` và `repeat` để tạo xung nhịp và nhả Reset an toàn (chuẩn bị trực tiếp cho Chương 6); nắm cơ bản vòng lặp `while` chờ điều kiện động trong Testbench *(các kỹ thuật Watchdog, BFM và Scoreboard nâng cao được gom chuyên sâu tại Chương 8)*.
 
 Ngoài vòng lặp `for`, Verilog cung cấp ba cấu trúc vòng lặp chuyên dụng cho môi trường kiểm chứng mô phỏng:
 
@@ -501,7 +501,7 @@ end
     <tr>
       <td align="center"><code>for</code></td>
       <td align="center"><strong>Có</strong> (tổ hợp)</td>
-      <td align="justify">Cận lặp bắt buộc là hằng số tĩnh, không chứa <code>#delay</code>.</td>
+      <td align="justify">Số lần lặp cần xác định được lúc biên dịch (cận tĩnh), không chứa <code>#delay</code>.</td>
       <td align="justify">RTL: Popcount, Double Dabble (Binary sang BCD). Testbench: Quét vector thử nghiệm.</td>
     </tr>
     <tr>
@@ -573,7 +573,7 @@ Kế thừa khối `bin8_to_bcd_beh` từ Ví dụ 5.3, hệ thống được m�
 - Khi `i_bcd_mode = 1`: Tự động chuyển đổi kết quả sang **Thập phân 3 chữ số (`000..255`)** bằng thuật toán Double Dabble, cho phép hiển thị trọn vẹn kết quả phép nhân lớn nhất $15 \times 15 = 225$ mà không bị lỗi tràn như hệ thống 2 LED cũ.
 
 <p align="center"><img src="assets/ch05/fig05_mcu_alu_3digit_bcd_arch.png" alt="Kiến trúc nâng cấp Chương 5: MCU ALU Behavioral và bộ giải mã Double Dabble 3 LED 7 đoạn" width="780"/></p>
-<p align="center"><em>Hình 5.7: Kiến trúc nâng cấp <code>mcu_alu_display_3digit_top</code>: chuyển đổi linh hoạt giữa chế độ Hex 2 LED (<code>i_bcd_mode = 0</code>) và thập phân BCD 3 LED qua thuật toán Double Dabble (<code>i_bcd_mode = 1</code>).</em></p>
+<p align="center"><em>Kiến trúc nâng cấp <code>mcu_alu_display_3digit_top</code>: chuyển đổi linh hoạt giữa chế độ Hex 2 LED (<code>i_bcd_mode = 0</code>) và thập phân BCD 3 LED qua thuật toán Double Dabble (<code>i_bcd_mode = 1</code>).</em></p>
 
 #### Ví dụ 5.4: Thiết kế hệ thống lõi ALU vi điều khiển 4-bit Behavioral tích hợp hiển thị 3 LED 7 đoạn
 Testbench `tb_ex04_mcu_alu_bcd.v` biên dịch chéo cùng tệp Chương 4, quét vét cạn 2048 tổ hợp ở chế độ Hex (đối chiếu từng bit với bản Dataflow Chương 4) và quét tiếp 2048 tổ hợp ở chế độ BCD trên ModelSim:
@@ -621,14 +621,14 @@ KET LUAN: Vi du 5.4 PASS (0 loi).
     <tr>
       <td align="center">1</td>
       <td align="justify">Liệt kê thiếu tín hiệu trong danh sách độ nhạy (ví dụ: <code>always @(a) y = a &amp; b;</code>).</td>
-      <td align="justify">Mô phỏng bỏ qua khi <code>b</code> thay đổi, nhưng tổng hợp vẫn ra cổng AND; gây sai lệch chết người giữa mô phỏng và chip thật.</td>
+      <td align="justify">Mô phỏng bỏ qua khi <code>b</code> thay đổi, nhưng tổng hợp vẫn ra cổng AND; gây sai lệch nghiêm trọng giữa mô phỏng và chip thật.</td>
       <td align="justify">Luôn sử dụng <code>always @(*)</code> cho mọi khối mạch tổ hợp.</td>
     </tr>
     <tr>
       <td align="center">2</td>
       <td align="justify">Viết khối <code>always</code> không có danh sách độ nhạy và không chứa <code>#delay</code>.</td>
       <td align="justify">Trình mô phỏng kẹt trong vòng lặp vô tận tại <code>t = 0</code>, phần mềm bị treo cứng.</td>
-      <td align="justify">Mọi khối <code>always</code> trong RTL phải có <code>@(*)</code> hoặc <code>@(posedge clk)</code>; trong Testbench phải có <code>#delay</code>.</td>
+      <td align="justify">Mọi khối <code>always</code> trong RTL phải có danh sách nhạy phù hợp: <code>@(*)</code> cho mạch tổ hợp, hoặc cạnh xung nhịp (có thể kèm <code>or negedge i_rst_n</code>) cho mạch tuần tự; trong Testbench phải có điều khiển thời gian.</td>
     </tr>
     <tr>
       <td align="center">3</td>

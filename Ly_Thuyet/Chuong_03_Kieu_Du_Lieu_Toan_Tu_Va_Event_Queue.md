@@ -1,6 +1,6 @@
 # Chương 3. Kiểu Dữ liệu, Hệ thống Toán tử & Mô hình Sự kiện Mô phỏng
 
-> **Mục tiêu Chương 3:** Sau khi hoàn thành chương này, ta nắm vững:
+> **Mục tiêu Chương 3:** Sau khi hoàn thành chương này, người học có thể:
 > 1. Quy tắc từ vựng, tính phân biệt chữ hoa/chữ thường (*case-sensitivity*) và kỷ luật an toàn với chỉ thị `` `default_nettype none `` trong thiết kế vi mạch (**IC** — *Integrated Circuit*).
 > 2. Bản chất hệ logic bốn trạng thái (`0`, `1`, `x`, `z`), quy tắc viết hằng số không lỗi cắt bit, phân biệt rạch ròi nhóm đường dây (`wire`, `wor`, `wand`) với nhóm biến (`reg`, `integer`, `real`, `time`), chuỗi **ASCII** và mảng đa chiều chuẩn Verilog-2001.
 > 3. Toàn bộ hệ thống toán tử RTL (*Register Transfer Level*) gồm toán tử rút gọn (*Reduction*), dịch bit số học/logic, phép ghép–lặp chuỗi, thứ tự ưu tiên và phương pháp phòng tránh hai lỗi vi mạch kinh điển: lệch độ rộng biểu thức tự xác định và mất dấu khi trộn `signed`/`unsigned`.
@@ -12,7 +12,7 @@
 
 ## 3.1. Cú pháp Cơ sở & Kỷ luật Khai báo An toàn
 
-> **Mục tiêu mục 3.1:** Nắm vững quy tắc đặt tên định danh, từ khóa và sử dụng thành thạo chỉ thị `` `default_nettype none `` để chặn lỗi sinh dây ngầm định.
+> **Mục tiêu mục 3.1:** Giải thích và vận dụng quy tắc đặt tên định danh, từ khóa và sử dụng vận dụng chỉ thị `` `default_nettype none `` để chặn lỗi sinh dây ngầm định.
 
 ### 3.1.1. Định danh (`Identifier`) và Tính phân biệt chữ hoa/chữ thường
 **Định danh** là tên do người thiết kế đặt cho `module`, cổng giao tiếp, dây dẫn, biến, tham số hoặc nhãn khối. Trong chuẩn **IEEE 1364**, định danh tuân theo bốn quy tắc cú pháp:
@@ -21,7 +21,7 @@
 3. Không được chứa khoảng trắng và không được trùng với từ khóa dành riêng của ngôn ngữ (như `module`, `wire`, `reg`, `input`).
 4. **Verilog phân biệt chặt chẽ chữ hoa và chữ thường (*case-sensitive*):** Ba định danh `clk`, `Clk` và `CLK` là **ba tín hiệu hoàn toàn khác nhau**; các từ khóa bắt buộc viết chữ thường (`module`, `endmodule`, `begin`, `end`). Các từ khóa viết hoa chữ cái đầu như `Endmodule`, `End` đều bị trình biên dịch chuẩn báo lỗi cú pháp ngay lập tức.
 
-> **Lưu ý về định danh thoát (*Escaped Identifier*):** Khi cần đặt tên chứa ký tự đặc biệt (như `-`, `.`, `*`, thường sinh ra tự động trong tệp **Netlist** sau tổng hợp), chuẩn Verilog cho phép bắt đầu bằng dấu gạch chéo ngược `\` và kết thúc bằng một khoảng trắng (ví dụ `\bus_a+b `). Trong mã RTL tự viết, ta không dùng dạng này để đảm bảo tính rõ ràng.
+> **Lưu ý về định danh thoát (*Escaped Identifier*):** Khi cần đặt tên chứa ký tự đặc biệt (như `-`, `.`, `*`, thường sinh ra tự động trong tệp **Netlist** sau tổng hợp), chuẩn Verilog cho phép bắt đầu bằng dấu gạch chéo ngược `\` và kết thúc bằng một khoảng trắng (ví dụ `\bus_a+b `). Trong mã RTL tự viết, không dùng dạng này để đảm bảo tính rõ ràng.
 
 <table align="center">
   <thead>
@@ -131,7 +131,7 @@ endmodule
 
 ## 3.2. Hệ Logic Bốn Giá trị & Biểu diễn Hằng số
 
-> **Mục tiêu mục 3.2:** Hiểu bản chất vật lý của bốn giá trị logic và nắm vững cú pháp biểu diễn hằng số có kích thước, số âm bù 2 và cách mở rộng bit an toàn.
+> **Mục tiêu mục 3.2:** Hiểu bản chất vật lý của bốn giá trị logic và giải thích và vận dụng cú pháp biểu diễn hằng số có kích thước, số âm bù 2 và cách mở rộng bit an toàn.
 
 ### 3.2.1. Bản chất phần cứng của 0, 1, X (Unknown) và Z (High-Z)
 Trong mạch điện tử số và môi trường mô phỏng vi mạch, mỗi bit mang một trong bốn trạng thái logic:
@@ -153,7 +153,7 @@ Trong mạch điện tử số và môi trường mô phỏng vi mạch, mỗi b
 <p align="center"><em>Hình 3.3: Minh họa dạng sóng của bốn trạng thái logic <code>0</code>, <code>1</code>, <code>X</code> và <code>Z</code> trong trình mô phỏng.</em></p>
 
 > [!WARNING]
-> **Cảnh báo Vật lý Vi mạch về trạng thái Z:** Trong mô phỏng, một cổng `input` chưa được nối có thể nhận giá trị `z`. Tuy nhiên, trên **phần cứng silicon CMOS thực tế**, tuyệt đối không bao giờ để chân vào ở trạng thái thả nổi (*floating*). Cực cổng MOSFET thả nổi tích lũy điện tích tĩnh trôi dạt vào vùng điện áp ngưỡng ($V_{th}$), kích dẫn đồng thời cả transistor PMOS và NMOS, sinh dòng rò xuyên qua lớn làm nóng và có thể phá hủy chip.
+> **Cảnh báo Vật lý Vi mạch về trạng thái Z:** Trong mô phỏng, một cổng `input` chưa được nối có thể nhận giá trị `z`. Tuy nhiên, trên **phần cứng silicon CMOS thực tế**, không nên bao giờ để chân vào ở trạng thái thả nổi (*floating*). Cực cổng MOSFET thả nổi tích lũy điện tích tĩnh trôi dạt vào vùng điện áp ngưỡng ($V_{th}$), kích dẫn đồng thời cả transistor PMOS và NMOS, sinh dòng rò xuyên qua lớn làm nóng và có thể phá hủy chip.
 
 ### 3.2.2. Biểu diễn hằng số (`Integer Constants` / `Literals`)
 Cú pháp chuẩn của một hằng số nguyên trong Verilog-2001:
@@ -170,13 +170,13 @@ Dấu gạch dưới `_` được phép chèn tùy ý giữa các chữ số đ�
 1. **Hằng số có kích thước (*Sized*):** Trình biên dịch tạo chính xác số bit quy định bởi `kích_thước`. Nếu giá trị viết vượt quá kích thước, các bit cao bên trái bị cắt bỏ:
    - `4'd9` → `4'b1001` (đủ 4 bit).
    - `4'd19` → giá trị 19 là `5'b10011`, bị cắt mất bit cao còn `4'b0011` (tương đương 3).
-2. **Hằng số không có kích thước (*Unsized*):** Bỏ trống phần kích thước (như `1`, `'b1`, `'hA0`), chuẩn Verilog mặc định gán **32 bit**:
-   - `1` (số nguyên trần không có nháy `'`) là số **32 bit có dấu (`signed`)**.
-   - `'b1` là số **32 bit không dấu (`unsigned`)**.
+2. **Hằng số không có kích thước (*Unsized*):** Bỏ trống phần kích thước (như `1`, `'b1`, `'hA0`), chuẩn IEEE 1364 quy định độ rộng **tối thiểu 32 bit** (thường là 32 bit, tùy trình biên dịch):
+   - `1` (số nguyên trần không có nháy `'`) là số có dấu (`signed`), rộng tối thiểu 32 bit.
+   - `'b1` là số không dấu (`unsigned`), rộng tối thiểu 32 bit.
 3. **Quy tắc điền bit mở rộng bên trái:** Khi số lượng bit biểu diễn ít hơn kích thước khai báo, bit cao nhất bên trái (**MSB**) quyết định giá trị điền:
    - Nếu MSB là `0` hoặc `1`: điền số `0` bên trái (`8'b101` → `8'b0000_0101`).
    - Nếu MSB là `x` hoặc `z`: điền tương ứng `x` hoặc `z` (`4'bx1` → `4'bxxx1`; `8'bz1` → `8'bzzzz_zzz1`; `8'hz` → `8'bzzzz_zzzz`).
-4. **Hằng số có dấu âm:** Đặt dấu trừ `-` ở phía trước kích thước (`-6'sd9`) hoặc biểu diễn mã bù 2 có ký tự `'s` (`6'sb11_0111 = -9`). Tuyệt đối không đặt dấu trừ sau dấu nháy như `8'd-4` (sai cú pháp).
+4. **Hằng số có dấu âm:** Đặt dấu trừ `-` ở phía trước kích thước (`-6'sd9`) hoặc biểu diễn mã bù 2 có ký tự `'s` (`6'sb11_0111 = -9`). Không nên đặt dấu trừ sau dấu nháy như `8'd-4` (sai cú pháp).
 
 ```verilog
 reg        [3:0] r_baud_cnt;
@@ -210,7 +210,7 @@ assign w_freeze_alarm = (r_temp_c < -8'sd5);
 ### 3.3.1. Nhóm đường dây (`Net`: `wire`, `wor`, `wand`)
 Đường dây **không có khả năng lưu trữ trạng thái**. Giá trị trên đường dây luôn phản ánh liên tục trạng thái được điều khiển từ nguồn lái (*driver*):
 - `wire`: Kiểu kết nối tiêu chuẩn trong vi mạch ASIC/FPGA. Một đường dây có thể được lái bởi cổng logic nguyên thủy, lệnh gán liên tục `assign`, hoặc nối từ cổng `output` của module con.
-- `wor` (*Wired-OR*) và `wand` (*Wired-AND*): Dùng để mô hình hóa đường dây đấu chung kiểu cực thu hở / cực máng hở (*open-collector* / *open-drain*) nơi phần cứng tự thực hiện phép OR hoặc AND vật lý khi nhiều nguồn cùng lái. Trong thiết kế RTL hiện đại, các kiểu này ít dùng; ta dùng cổng logic `|` hoặc `&` tường minh.
+- `wor` (*Wired-OR*) và `wand` (*Wired-AND*): Dùng để mô hình hóa đường dây đấu chung kiểu cực thu hở / cực máng hở (*open-collector* / *open-drain*) nơi phần cứng tự thực hiện phép OR hoặc AND vật lý khi nhiều nguồn cùng lái. Trong thiết kế RTL hiện đại, các kiểu này ít dùng; sử dụng cổng logic `|` hoặc `&` tường minh.
 
 <p align="center"><img src="assets/ch03/fig03_04_net_interconnect.png" alt="Mô hình đường dây net liên kết giữa các phần tử logic" width="440"/></p>
 <p align="center"><em>Hình 3.5: Đường dây kiểu <code>net</code> đóng vai trò liên kết vật lý truyền dẫn liên tục giữa các khối logic.</em></p>
@@ -272,7 +272,7 @@ Biến thủ tục **giữ nguyên giá trị được gán** bên trong các kh
 
 ## 3.4. Cấu trúc Dữ liệu Phức hợp: Vector, Mảng & Khởi tạo Bộ nhớ
 
-> **Mục tiêu mục 3.4:** Thành thạo khai báo vector, trích lát bit trượt, tổ chức mảng 1D/2D chuẩn Verilog-2001 và phân biệt `parameter` với `localparam`.
+> **Mục tiêu mục 3.4:** Áp dụng khai báo vector, trích lát bit trượt, tổ chức mảng 1D/2D chuẩn Verilog-2001 và phân biệt `parameter` với `localparam`.
 
 ### 3.4.1. Vô hướng (`Scalar`), Vector và Cắt lát bit chỉ số trượt (`Indexed Part-Select`)
 - **Tín hiệu 1-bit** là vô hướng (`wire w_en;`). Nhóm nhiều bit cùng tên là **vector**:
@@ -379,10 +379,10 @@ KET LUAN: Vi du 3.1 PASS (0 loi).
 
 ## 3.5. Hệ thống Toán tử RTL & Kỷ luật Tính toán Số học
 
-> **Mục tiêu mục 3.5:** Nắm vững từng nhóm toán tử tổng hợp, phân biệt `==` với `===`, thành thạo toán tử rút gọn, dịch số học `>>>` và triệt tiêu hai lỗi tính toán vi mạch: mất bit tràn và sai dấu.
+> **Mục tiêu mục 3.5:** Giải thích và vận dụng từng nhóm toán tử tổng hợp, phân biệt `==` với `===`, vận dụng toán tử rút gọn, dịch số học `>>>` và triệt tiêu hai lỗi tính toán vi mạch: mất bit tràn và sai dấu.
 
 ### 3.5.1. Toán tử Số học, Quan hệ & So sánh bằng (`==` vs `===`)
-1. **Số học (`+`, `-`, `*`, `/`, `%`, `**`):** `+`, `-`, `*` tổng hợp trực tiếp thành bộ cộng, trừ, nhân phần cứng. Phép chia `/`, chia dư `%` và lũy thừa `**` **chỉ nên dùng với số chia là lũy thừa của 2** ($2^k$) hoặc dùng với hằng số tham số biên dịch để tránh suy diễn ra khối chia tổ hợp khổng lồ kéo dài đường tới hạn (*Critical Path*).
+1. **Số học (`+`, `-`, `*`, `/`, `%`, `**`):** `+`, `-`, `*` tổng hợp trực tiếp thành bộ cộng, trừ, nhân phần cứng. Phép chia `/`, chia dư `%` và lũy thừa `**` **chỉ nên dùng với số chia là lũy thừa của 2** ($2^k$) hoặc dùng với hằng số tham số biên dịch để tránh suy diễn ra khối chia tổ hợp rất lớn kéo dài đường tới hạn (*Critical Path*).
 2. **Quan hệ (`<`, `>`, `<=`, `>=`):** So sánh độ lớn hai toán hạng, trả về 1 bit (`1` hoặc `0`).
 3. **So sánh bằng Logic (`==`, `!=`) vs So sánh Tuyệt đối (`===`, `!==`):**
    - **`==` và `!=` (Synthesizable):** Tổng hợp thành bộ so sánh tổ hợp phần cứng. Nếu một trong hai toán hạng chứa bit `x` hoặc `z`, kết quả trả về **`x`** (trong lệnh điều kiện `if`, trạng thái `x` bị xử lý như sai).
@@ -437,7 +437,7 @@ assign o_div4 = i_adc_raw >>> 2;     // Cho -4 (8'b1111_1100). Nếu dùng >> s�
 ### 3.5.5. Ghép chuỗi (`{}`), Lặp chuỗi (`{{}}`) & Mở rộng Dấu tường minh
 - **Ghép chuỗi (`{A, B, C}`):** Nối các vector lại theo thứ tự từ trái sang phải.
 - **Lặp chuỗi (`{N{A}}`):** Nhân bản tín hiệu `A` đúng `N` lần.
-- Kỹ thuật **Mở rộng dấu (*Sign Extension*)**: Để cộng/trừ an toàn giữa các số có độ rộng khác nhau, ta mở rộng MSB của số ngắn bằng phép lặp:
+- Kỹ thuật **Mở rộng dấu (*Sign Extension*)**: Để cộng/trừ an toàn giữa các số có độ rộng khác nhau, mở rộng MSB của số ngắn bằng phép lặp:
 
 ```verilog
 wire signed [3:0]  w_val4;          // Số có dấu 4 bit
@@ -542,7 +542,7 @@ KET LUAN: Vi du 3.2 PASS (0 loi).
 
 ## 3.6. Chỉ thị Biên dịch (`Compiler Directives`)
 
-> **Mục tiêu mục 3.6:** Nắm vững chức năng và cách sử dụng các chỉ thị tiền xử lý quan trọng: `` `timescale ``, `` `define ``, `` `ifdef `` và `` `include ``.
+> **Mục tiêu mục 3.6:** Giải thích và vận dụng chức năng và cách sử dụng các chỉ thị tiền xử lý quan trọng: `` `timescale ``, `` `define ``, `` `ifdef `` và `` `include ``.
 
 Mọi dòng lệnh bắt đầu bằng dấu nháy huyền (`` ` ``) là chỉ thị tiền xử lý cho trình biên dịch, không kết thúc bằng dấu chấm phẩy `;`:
 
@@ -573,7 +573,7 @@ Mọi dòng lệnh bắt đầu bằng dấu nháy huyền (`` ` ``) là chỉ t
     <tr>
       <td align="center"><code>`include</code></td>
       <td align="center"><code>`include "params.vh"</code></td>
-      <td align="justify">Chèn nội dung tệp tiêu đề chứa tham số chung (đuôi <code>.vh</code>). Tuyệt đối không dùng <code>`include</code> để chèn cả tệp chứa khai báo module.</td>
+      <td align="justify">Chèn nội dung tệp tiêu đề chứa tham số chung (đuôi <code>.vh</code>). Không nên dùng <code>`include</code> để chèn cả tệp chứa khai báo module.</td>
     </tr>
   </tbody>
 </table>
@@ -584,13 +584,16 @@ Mọi dòng lệnh bắt đầu bằng dấu nháy huyền (`` ` ``) là chỉ t
 
 ## 3.7. Mô hình Hàng đợi Sự kiện Phân tầng (`Stratified Event Queue` — Xem trước cho Chương 6)
 
+> [!NOTE]
+> **Nội dung xem trước nâng cao:** Mục này giới thiệu cơ chế nền tảng của trình mô phỏng để giải thích `$display` so với `$strobe`; người học **khuyến nghị đọc lại mục này song hành khi học Chương 6** (cơ chế `=` vs `<=` và *Race Condition*).
+
 > **Mục tiêu mục 3.7:** Giới thiệu cơ chế phần mềm mô phỏng xử lý tính đồng thời của phần cứng qua bốn vùng sự kiện; kiến thức này sẽ được khai thác trực tiếp để chứng minh cơ chế `=` vs `<=` và Race Condition ở đầu **Chương 6**.
 
 ### 3.7.1. Bốn vùng sự kiện chuẩn IEEE 1364
-Để xử lý hàng nghìn khối logic phần cứng chạy song song trong cùng một bước thời gian mô phỏng $t$, trình mô phỏng (**Simulator**) chia thời gian $t$ thành **bốn vùng sự kiện tuần tự** *(Lưu ý thuật ngữ: chuẩn Verilog `IEEE 1364` gọi vùng thứ tư là **Monitor Events**, còn tên gọi **Postponed** là thuật ngữ tương đương được mở rộng trong SystemVerilog `IEEE 1800`)*:
+Để xử lý hàng nghìn khối logic phần cứng chạy song song trong cùng một bước thời gian mô phỏng $t$, trình mô phỏng (**Simulator**) chia thời gian $t$ thành **bốn vùng sự kiện tuần tự** *(Lưu ý thuật ngữ: chuẩn Verilog `IEEE 1364` gọi vùng thứ tư là **Monitor Events**, còn tên gọi **Postponed** là thuật ngữ tương đương được mở rộng trong SystemVerilog `IEEE 1800`; đồng thời cần nhớ **thứ tự thực thi giữa các tiến trình nằm cùng trong vùng Active không được chuẩn IEEE 1364 quy định**, phụ thuộc từng trình mô phỏng)*:
 
 <p align="center"><img src="assets/ch03/fig03_event_queue_4regions.png" alt="Mô hình Hàng đợi Sự kiện Phân tầng 4 vùng chuẩn IEEE 1364" width="780"/></p>
-<p align="center"><em>Hình 3.9: Sơ đồ 4 vùng sự kiện trong Stratified Event Queue (IEEE 1364) cùng vòng lặp phản hồi Active ↔ NBA trong cùng mốc thời gian mô phỏng <code>t</code>.</em></p>
+<p align="center"><em>Sơ đồ 4 vùng sự kiện trong Stratified Event Queue (IEEE 1364) cùng vòng lặp phản hồi Active ↔ NBA trong cùng mốc thời gian mô phỏng <code>t</code>.</em></p>
 
 - **Vùng 1 (`Active`):** Thực thi lệnh gán liên tục `assign`, đánh giá vế phải (**RHS**) của các phép gán, thực thi phép gán chặn (`=`), và in kết quả bằng `$display`.
 - **Vùng 2 (`Inactive`):** Xử lý các sự kiện có trễ `#0` (chỉ dùng quan sát kiểm thử, không viết trong RTL).
@@ -600,7 +603,7 @@ Mọi dòng lệnh bắt đầu bằng dấu nháy huyền (`` ` ``) là chỉ t
 > [!TIP]
 > **Điểm kết nối kiến thức quan trọng:** 
 > - Cơ chế tách rời giữa việc tính vế phải (Vùng 1) và cập nhật vế trái (Vùng 3) của toán tử `<=` chính là nền tảng giúp mạch tuần tự ở **Chương 6** triệt tiêu hiện tượng tranh chấp thời gian (*Race Condition*) giữa các Flip-Flop.
-> - Trong Testbench ở **Chương 8**, ta dùng `$display` để xem giá trị tức thời ở Vùng 1 và dùng `$strobe` để xem giá trị chốt ổn định ở Vùng 4.
+> - Trong Testbench ở **Chương 8**, sử dụng `$display` để xem giá trị tức thời ở Vùng 1 và dùng `$strobe` để xem giá trị chốt ổn định ở Vùng 4.
 
 #### Ví dụ 3.3 (Xem trước cho Chương 6): Mạch dịch 2 tầng Flip-Flop và thứ tự cập nhật qua 4 vùng Event Queue
 Mô-đun `pipe2_and_demo` (`ex03_event_queue_demo.v`) gồm 2 tầng Flip-Flop nối tiếp:
@@ -632,7 +635,7 @@ endmodule
 `default_nettype wire
 ```
 
-Trong `tb_ex03_event_queue.v`, Testbench cấp `i_din = 1'b1` tại **cạnh xuống `t = 10 ns`** (trước cạnh lên `5 ns` để tránh hoàn toàn *Race Condition* theo quy chuẩn Mục 2.7.3). Khi đến cạnh lên xung clock `t = 15 ns`, Testbench gọi đồng thời `$display` (Vùng 1), `#0 $display` (Vùng 2) và `$strobe` (Vùng 4):
+Trong `tb_ex03_event_queue.v`, Testbench cấp `i_din = 1'b1` tại **cạnh xuống `t = 10 ns`** (trước cạnh lên `5 ns` để tránh *Race Condition* theo quy chuẩn Mục 2.7.3). Khi đến cạnh lên xung clock `t = 15 ns`, Testbench gọi đồng thời `$display` (Vùng 1), `#0 $display` (Vùng 2 — chỉ dùng minh họa hàng đợi, không dùng `#0` trong mã RTL hay Testbench sản xuất) và `$strobe` (Vùng 4):
 
 ```text
 === KIEM CHUNG VI DU 3.3: STRATIFIED EVENT QUEUE ===
@@ -645,7 +648,7 @@ KET LUAN: Vi du 3.3 PASS (0 loi).
 ```
 
 <p align="center"><img src="assets/ch03/fig03_11_event_queue_timeline.png" alt="Dạng sóng pipe2_and_demo và diễn biến 4 vùng hàng đợi sự kiện tại t = 15 ns" width="680"/></p>
-<p align="center"><em>Hình 3.10: Dạng sóng <code>pipe2_and_demo</code> và thứ tự cập nhật tín hiệu qua bốn vùng hàng đợi sự kiện tại mốc <code>t = 15 ns</code> (<code>i_din</code> đã ổn định từ cạnh xuống <code>10 ns</code>).</em></p>
+<p align="center"><em>Hình 3.9: Dạng sóng <code>pipe2_and_demo</code> và thứ tự cập nhật tín hiệu qua bốn vùng hàng đợi sự kiện tại mốc <code>t = 15 ns</code> (<code>i_din</code> đã ổn định từ cạnh xuống <code>10 ns</code>).</em></p>
 
 Tại `t = 15 ns`, Vùng 1 chỉ mới đánh giá vế phải nên `$display` thấy `q1 = 0`. Sau khi Vùng 3 (`NBA`) cập nhật `o_q1 <= 1` (và ở mốc `25 ns` cập nhật `o_q2 <= 1`), trình mô phỏng quay lại **vòng Active thứ hai** để tính lại dây tổ hợp `assign o_and = o_q1 & o_q2;`, nhờ vậy `$strobe` ở Vùng 4 đọc được trạng thái cuối cùng đã ổn định (`q1=1, q2=1, y_and=1`).
 
@@ -688,7 +691,7 @@ Mô phỏng vét cạn toàn bộ 16 tổ hợp trên ModelSim qua `tb_ex04_code
 ## 3.8. Góc Thiết kế Vi Mạch: 6 Lỗi Dữ liệu & Toán tử Cần Tránh
 
 1. **Quên `` `default_nettype none ``:** Làm lỗi đánh máy ở vế trái `assign` hoặc cổng module con biến thành đường dây ngầm 1-bit cắt cụt bus đa bit mà không có lỗi biên dịch.
-2. **Dùng hằng số không kích thước trong phép cộng thanh ghi (`cnt <= cnt + 1;`):** Hằng nguyên trần `1` mặc định rộng 32 bit nên công cụ kiểm tra tĩnh (`-lint`) sẽ phát cảnh báo lệch độ rộng (*width mismatch*). Trong thiết kế có độ rộng tham số hóa `WIDTH`, thay vì cố định `4'd1` (sẽ sai nếu `WIDTH` thay đổi), ta dùng `1'b1` (ví dụ `cnt <= cnt + {{(WIDTH-1){1'b0}}, 1'b1};` hoặc `cnt <= cnt + 1'b1;`) để vừa sạch `-lint` vừa linh hoạt độ rộng.
+2. **Dùng hằng số không kích thước trong phép cộng thanh ghi (`cnt <= cnt + 1;`):** Hằng nguyên trần `1` mặc định rộng 32 bit nên công cụ kiểm tra tĩnh (`-lint`) sẽ phát cảnh báo lệch độ rộng (*width mismatch*). Trong thiết kế có độ rộng tham số hóa `WIDTH`, thay vì cố định `4'd1` (sẽ sai nếu `WIDTH` thay đổi), sử dụng `1'b1` (ví dụ `cnt <= cnt + {{(WIDTH-1){1'b0}}, 1'b1};` hoặc `cnt <= cnt + 1'b1;`) để vừa sạch `-lint` vừa linh hoạt độ rộng.
 3. **Khai báo sai cú pháp `integer [N-1:0]`:** Kiểu `integer` luôn cố định 32-bit có dấu. Muốn định nghĩa thanh ghi $N$-bit có dấu, bắt buộc dùng `reg signed [N-1:0]`.
 4. **Dùng toán tử `==` để bắt lỗi `x`/`z` trong Testbench:** Phép `==` gặp bit `x`/`z` sẽ trả về `x` (khiến nhánh `if` bị bỏ qua). Bắt buộc dùng toán tử case equality `===` hoặc `!==`.
 5. **Trộn lẫn số có dấu và không dấu:** Chỉ cần 1 toán hạng không có dấu (như `-8'd5` thiếu `'s` hoặc biến `unsigned`), Verilog sẽ tính toàn bộ biểu thức theo kiểu không dấu, làm sai hoàn toàn các phép so sánh số âm.

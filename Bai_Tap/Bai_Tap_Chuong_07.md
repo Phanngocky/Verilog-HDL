@@ -9,7 +9,7 @@
 
 ### Quy định chung
 Mọi bài tập dưới đây tiếp tục **gắn tham số theo 3 chữ số cuối của Mã số cá nhân (MSSV)**:
-- Gọi 3 chữ số cuối MSSV lần lượt là $D_2, D_1, D_0$ (ví dụ MSSV `2210437` thì $D_2 = 4, D_1 = 3, D_0 = 7$).
+- Gọi 3 chữ số cuối MSSV lần lượt là $D_2, D_1, D_0$ (ví dụ MSSV mẫu giả định `2000123` thì $D_2 = 1, D_1 = 2, D_0 = 3$).
 - Chuỗi định danh bắt buộc in ngay đầu phiên mô phỏng trong mọi Testbench: `ID_TAG = "<MSSV>_<HoTenKhongDau>"`.
 - Mọi tệp thiết kế RTL và Testbench **bắt buộc bọc bởi `` `default_nettype none `` ở đầu tệp và `` `default_nettype wire `` ở cuối tệp**, biên dịch bằng `vlog -vlog01compat -lint` đạt `Errors: 0, Warnings: 0`, Testbench chuẩn hóa dùng `$timeformat(-9, 0, " ns", 7);` theo quy ước tại **Phụ lục C** và tự kiểm tra bằng biến `err_cnt` với toán tử `!==`.
 
@@ -17,10 +17,10 @@ Mọi bài tập dưới đây tiếp tục **gắn tham số theo 3 chữ số 
 
 ### Phần A: Bài tập Cốt lõi (Bắt buộc)
 
-#### Bài 7.1: Hiệu đính FSM chuẩn 3-Always và Triệt tiêu Latch
-Cho đoạn mã FSM phát hiện chuỗi có **5 lỗi tổng hợp và cú pháp** sau:
+#### Bài 7.1: Hiệu đính FSM chuẩn 3-Always và Loại bỏ Latch *(Bắt buộc — 30 phút)*
+Cho đoạn mã `bai7_1_bug.v` mô tả FSM phát hiện chuỗi bit `"101"` (cho phép gối đầu) có **5 lỗi tổng hợp và cú pháp** sau:
 ```verilog
-module bai7_1_bad_fsm(input clk, I-rst_n, i_in, output reg out);
+module bai7_1_bug(input clk, I-rst_n, i_in, output reg out);
     parameter S0 = 2'b00, S1 = 2'b01, S2 = 2'b10;
     reg [1:0] state, next_state;
     always @(posedge clk or negedge rstn) begin
@@ -39,7 +39,7 @@ module bai7_1_bad_fsm(input clk, I-rst_n, i_in, output reg out);
     end
 endmodule
 ```
-1. **Làm trên giấy A4:** Khoanh tròn và giải thích chính xác 5 lỗi trong đoạn mã phát hiện chuỗi bit **`"101"` (cho phép gối đầu)** trên: (1) tên cổng sai `I-rst_n` và dùng biến chưa khai báo (`rstn`, `in`); (2) dùng phép gán `=` ở nhánh Reset khối tuần tự; (3) nhánh `S0` thiếu `else` sinh Latch cho `next_state`; (4) thiếu nhánh `default:` trong `case`; (5) khối `always @(*)` của `out` thiếu giá trị mặc định gây Latch cho ngõ ra.
+1. **Làm trên giấy A4:** Tìm, khoanh tròn và giải thích chính xác **5 lỗi** trong đoạn mã phát hiện chuỗi bit `"101"` trên (thuộc các nhóm: tên cổng & khai báo tín hiệu, phép gán trong khối tuần tự, nhánh thiếu sinh Latch cho `next_state`, thiếu `default:` trong `case`, và thiếu giá trị mặc định cho ngõ ra).
 2. **Kiểm chứng ModelSim (`<MSSV>_bai7_1.v` + `<MSSV>_tb_bai7_1.v`):** Viết lại hoàn chỉnh bộ phát hiện chuỗi `"101"` (gối đầu) theo chuẩn `3-Always`, kiểm thử trên chuỗi 12-bit cá nhân `{D_2[3:0], D_1[3:0], D_0[3:0]}`, xác nhận `0 Errors, 0 Warnings`.
 
 #### Bài 7.2: Thiết kế FSM Phát hiện Chuỗi bit theo Mô hình Mealy và Moore
@@ -48,7 +48,7 @@ Kế thừa `ex01_fsm_mealy_moore_101.v`:
 2. **Kiểm chứng ModelSim (`<MSSV>_bai7_2.v` + `<MSSV>_tb_bai7_2.v`):** Cài đặt cả hai phiên bản (và bản Registered Output), chạy trên chuỗi 16 bit kiểm thử có chèn xung nhiễu ngắn giữa chu kỳ trên `i_in`, chụp ảnh dạng sóng chứng minh ngõ ra Moore/Registered Output trễ hơn Mealy đúng 1 chu kỳ nhưng chặn được xung nhiễu ngõ vào giữa hai cạnh xung nhịp.
 
 #### Bài 7.3: Thiết kế Safe FSM Mã hóa Gray Code 6 Trạng thái (Chu trình Khép kín Hamming-1)
-*(Lưu ý toán học: chu trình Gray khép kín chỉ tồn tại cho số trạng thái chẵn, nên ta dùng 6 trạng thái để cả vòng lặp `S0 → S1 → S2 → S3 → S4 → S5 → S0` đều chỉ lật đúng 1 bit mỗi bước.)*
+*(Lưu ý toán học: chu trình Gray khép kín chỉ tồn tại cho số trạng thái chẵn, nên sử dụng 6 trạng thái để cả vòng lặp `S0 → S1 → S2 → S3 → S4 → S5 → S0` đều chỉ lật đúng 1 bit mỗi bước.)*
 1. Thiết kế FSM **6 trạng thái** (`S0..S5`) mã hóa theo chuẩn **Gray Code 3-bit** (`000 → 001 → 011 → 010 → 110 → 100 → 000`) tuần tự lặp vòng, hoặc cắt ngang quay về `S0` khi `i_abort = 1` *(lưu ý riêng đường rẽ tắt `i_abort` có thể đổi nhiều hơn 1 bit)*.
 2. Dùng kỹ thuật `force` / `release` trong Testbench ép thanh ghi trạng thái lần lượt vào tất cả **2 trạng thái thừa** (`111`, `101`), kiểm chứng nhánh `default:` đưa FSM trở về `S0` sau đúng 1 cạnh `posedge i_clk` (`PASS`), đồng thời ghi chú cần bật thuộc tính Safe FSM của công cụ tổng hợp (Mục 7.4) khi chạy lên FPGA thật.
 
@@ -93,23 +93,24 @@ Kế thừa trực tiếp `mcu_batch_fifo_fsmd_top` trong `ex04_fsmd_mul_and_mcu
 
 ### Chuỗi Bài tập Điều khiển Đường ống (Nối tiếp Chuỗi MCU ALU — Mục 7.8)
 
-#### Bài 7.11 (P1): Đường ống MCU ALU + Cắt tầng Double Dabble (3–4 tầng) và Phân tích $f_{\max}$
+#### Bài 7.11 (P1 — Nâng cao / Tùy chọn · 60 phút): Đường ống MCU ALU + Cắt tầng Double Dabble (3–4 tầng) và Phân tích $f_{\max}$
+*(Điều kiện tiên quyết: hoàn thành Mục 7.8; người học cần mã nền có thể dùng khung tham chiếu do giảng viên cung cấp cho chuỗi P1–P4).*
 Kế thừa `mcu_alu_4b_beh` và `bin8_to_bcd_beh` (Double Dabble 8 vòng lặp ở Chương 5 — ví dụ lý tưởng để cắt đường tổ hợp dài thành đường ống):
 1. **Làm trên giấy A4:** Cho độ trễ tổ hợp từng khối là $T_{\text{load}} = 2.0\text{ ns}$, $T_{\text{alu}} = (4.5 + 0.5 \cdot (D_0 \bmod 4))\text{ ns}$, toàn bộ 8 bước Double Dabble là $T_{\text{bcd,8}} = 6.4\text{ ns}$ (mỗi bước $0.8\text{ ns}$), và $T_{\text{cq}} + T_{\text{setup}} = 1.0\text{ ns}$. Tính tay $f_{\max}$ cho 3 cấu hình: (a) 1 tầng gộp thuần tổ hợp, (b) 3 tầng (*Nạp toán hạng → ALU → Double Dabble 8 bước*), và (c) 4 tầng (*Nạp → ALU → Double Dabble 4 bước đầu → Double Dabble 4 bước sau*), cùng tổng số chu kỳ xử lý lô $N = 20$ gói.
 2. **Kiểm chứng ModelSim (`<MSSV>_bai7_11.v` + `<MSSV>_tb_bai7_11.v`):** Thiết kế đường ống 4 tầng (cắt 8 vòng lặp Double Dabble thành 2 tầng × 4 bước) chỉ Reset bit `valid` (không Reset thanh ghi dữ liệu), kèm tín hiệu sideband `i_bcd_mode` đi song song. Nạp 16 gói liên tiếp, đo độ trễ ($L = 4$ chu kỳ) và thông lượng trạng thái ổn định ($1$ gói/chu kỳ).
 
-#### Bài 7.12 (P2): Nâng cấp Global Stall sang Bắt tay `valid`/`ready` nối Phía nhận Chậm `ST_HOLD`
+#### Bài 7.12 (P2 — Nâng cao / Tùy chọn · 60 phút): Nâng cấp Global Stall sang Bắt tay `valid`/`ready` nối Phía nhận Chậm `ST_HOLD`
 1. Bổ sung trước tiên tín hiệu `i_global_en` (Global Stall) cho đường ống 3 tầng ở Bài 7.11, sau đó nâng cấp sang giao thức bắt tay `valid`/`ready` dùng module `pipe_stage` (Mục 7.8.3).
 2. Ghép ngõ ra của đường ống vào khối phía nhận chậm mô phỏng trạng thái `ST_HOLD` (chỉ bật `i_ready = 1` mỗi $H = 2 + (D_1 \bmod 3)$ chu kỳ một lần).
 3. Chứng minh trên dạng sóng ModelSim rằng phiên bản `valid`/`ready` tự động nén bỏ *Bubble* hiệu quả hơn Global Stall và giữ dữ liệu ngõ ra bất biến khi `o_valid == 1, i_ready == 0`.
 
-#### Bài 7.13 (P3): Chèn `skid_buffer` và Kiểm chứng bằng Scoreboard với Back-Pressure Ngẫu nhiên
+#### Bài 7.13 (P3 — Nâng cao / Tùy chọn · 60 phút): Chèn `skid_buffer` và Kiểm chứng bằng Scoreboard với Back-Pressure Ngẫu nhiên
 Kế thừa `ex05_pipeline_control.v`:
 1. Thay tầng cuối của đường ống 3 tầng bằng `skid_buffer` (2 ô nhớ, `o_ready = ~r_skid_valid`) để ngắt hoàn toàn đường tổ hợp `ready`.
 2. Xây dựng Testbench `<MSSV>_tb_bai7_13.v` chứa **Scoreboard hàng đợi FIFO** với seed cá nhân `32'h<MSSV>`, sinh ngẫu nhiên cả `i_valid` lẫn `i_ready` trong tối thiểu 200 chu kỳ (tối thiểu 80 giao dịch).
 3. Kiểm chứng tự động 3 tiêu chí: (a) không mất gói (`tx == rx`), (b) không trùng gói và đúng thứ tự, (c) bất biến ổn định `o_valid`/`o_data` trong mọi chu kỳ bị nghẽn (`err_cnt == 0`).
 
-#### Bài 7.14 (P4): Xóa Đường ống Có chọn lọc (*Flush*) tại Tầng Cá nhân hóa theo MSSV
+#### Bài 7.14 (P4 — Nâng cao / Tùy chọn · 45 phút): Xóa Đường ống Có chọn lọc (*Flush*) tại Tầng Cá nhân hóa theo MSSV
 1. Xác định vị trí tầng kích hoạt Flush cá nhân: $S_{\text{fl}} = 1 + (D_2 \bmod 3) \in \{1, 2, 3\}$ (khi `i_flush = 1`, chỉ xóa các tầng từ tầng $1$ đến tầng $S_{\text{fl}}$, giữ nguyên các gói đã đi qua tầng $S_{\text{fl}}$ để hoàn tất ra ngõ ra — mô phỏng cơ chế xóa lệnh rẽ nhánh sai của CPU mà không hủy lệnh cũ hơn).
 2. Cài đặt và viết Testbench kiểm chứng ít nhất 3 đợt `i_flush` xảy ra khi đường ống đang đầy và khi đang bị nghẽn `i_ready = 0`, bảo đảm chỉ đúng các gói ở tầng $\le S_{\text{fl}}$ bị xóa sạch.
 
@@ -122,7 +123,7 @@ Kế thừa `ex05_pipeline_control.v`:
 
 ### Phần C: Câu hỏi Phân tích mã nguồn và Suy luận Dạng sóng
 
-#### Bài 7.16: Phân tích Kỹ thuật Registered Output và Cô lập Đường tới hạn
+#### Câu C7.1: Phân tích Kỹ thuật Registered Output và Cô lập Đường tới hạn *(Bắt buộc — 25 phút)*
 Cho đoạn mã FSM sau:
 ```verilog
 module fsm_timing_analysis (
@@ -159,7 +160,7 @@ endmodule
 2. Chỉ ra rủi ro về xung nhiễu (Glitch) và tần số hoạt động cực đại $F_{\max}$.
 3. Viết lại khối logic ngõ ra theo kỹ thuật **Registered Output FSM** để tách đường định thời của khối phía sau khỏi bộ nhân; đồng thời giải thích vì sao Flip-Flop ngõ ra chỉ tách đường phía sau nó chứ **chưa làm giảm độ trễ nội bộ `i_data → bộ nhân → FF`**, và cần áp dụng kỹ thuật gì (liên hệ Mục 7.8) nếu muốn tăng $f_{\max}$ của chính bộ nhân này.
 
-#### Bài 7.17: Suy luận Giản đồ thời gian Con trỏ FIFO khi Quay vòng
+#### Câu C7.2: Suy luận Giản đồ thời gian Con trỏ FIFO khi Quay vòng *(Bắt buộc — 25 phút)*
 Xét một bộ đệm Synchronous FIFO sâu 4 ngăn ($W = 2$, con trỏ 3 bit `[2:0]`). Ban đầu hệ thống vừa Reset, `r_wr_ptr = 3'b000`, `r_rd_ptr = 3'b000`.
 1. Lập bảng theo dõi giá trị của `r_wr_ptr`, `r_rd_ptr`, `o_empty`, `o_full`, và `o_count` qua chuỗi 8 thao tác liên tiếp:
    - Thao tác 1–3: Ghi liên tiếp 3 phần tử `D0, D1, D2`.
@@ -169,7 +170,7 @@ Xét một bộ đệm Synchronous FIFO sâu 4 ngăn ($W = 2$, con trỏ 3 bit `
    - Thao tác 8: Đọc liên tiếp 4 phần tử cho đến khi rỗng.
 2. Giải thích cơ chế phép trừ **số học không dấu modulo** $2^{W+1}$ (với $W = 2 \Rightarrow \bmod 8$) khi con trỏ ghi chuyển từ `3'b011` sang `3'b100` (vượt ngưỡng quay vòng) mà biểu thức `o_count = r_wr_ptr - r_rd_ptr` vẫn cho kết quả chính xác số phần tử trong hàng đợi.
 
-#### Bài 7.18: Phân tích Giản đồ Bắt tay `valid`/`ready`, Phát hiện Vi phạm Giao thức và Tính Thông lượng
+#### Câu C7.3: Phân tích Giản đồ Bắt tay `valid`/`ready`, Phát hiện Vi phạm Giao thức và Tính Thông lượng *(Nâng cao — 30 phút)*
 Xét chuỗi quan sát tại cạnh lên xung nhịp từ chu kỳ $C_1$ đến $C_8$ trên một giao diện `valid`/`ready` 8-bit:
 
 | Chu kỳ | $C_1$ | $C_2$ | $C_3$ | $C_4$ | $C_5$ | $C_6$ | $C_7$ | $C_8$ |

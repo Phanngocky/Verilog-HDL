@@ -9,7 +9,7 @@
 
 > Các bài tập dưới đây áp dụng cơ chế tham số hóa cá nhân theo 3 chữ số cuối của Mã số cá nhân (MSSV, ký hiệu $D_2, D_1, D_0$) và chuỗi nhận diện `ID_TAG` theo đúng quy định tại **Phụ lục C**. Hãy đối chiếu giá trị cá nhân trước khi thực hiện.
 
-### PHẦN A: BÀI TẬP CỐT LÕI (Bắt buộc hoàn thành)
+### Phần A: BÀI TẬP CỐT LÕI (Bắt buộc hoàn thành)
 
 #### Bài 5.1: Bắt lỗi cú pháp Mô hình Hành vi Cơ bản
 Cho đoạn mã sau chứa cố ý **7 lỗi kỹ thuật điển hình**:
@@ -41,7 +41,7 @@ module bai5_1_bug (
 endmodule
 ```
 
-1. Phân tích chi tiết nguyên nhân sai của đúng **7 lỗi kỹ thuật** trên: (1) dùng từ khóa `bit` của SystemVerilog không hợp lệ trong Verilog-2001; (2) thiếu tín hiệu `i_b` trong danh sách độ nhạy; (3) trộn phép gán `<=` và `=` trong khối mạch tổ hợp; (4) thiếu nhánh `else` (và không gán mặc định) sinh Latch cho `o_y`; (5) khối `always` thứ hai không có độ nhạy và không có `#delay` gây treo tại $t = 0$; (6) dùng vòng lặp động `while` trong mã RTL; (7) biến `r_tmp` bị hai khối `always` độc lập cùng lái (*multi-driver*).
+1. Tìm, khoanh tròn và phân tích cơ chế gây sai của đúng **7 lỗi kỹ thuật** trong đoạn mã `bai5_1_bug` trên (thuộc các nhóm: từ khóa chuẩn Verilog-2001/2005, danh sách độ nhạy, trộn toán tử gán, suy diễn Latch, vòng lặp vô tận không có độ nhạy, vòng lặp không tổng hợp được, và đa nguồn lái).
 2. Viết lại thành module sạch `<MSSV>_bai5_1_clean` trong tệp `<MSSV>_bai5_1.v` sử dụng `always @(*)` kết hợp `case (i_sel)` thực hiện đủ 4 phép toán tổ hợp theo $D_0$:
    - Nếu $D_0$ chẵn: `AND`, `OR`, `XOR`, `NOT A`.
    - Nếu $D_0$ lẻ: `NAND`, `NOR`, `XNOR`, `NOT B`.
@@ -62,8 +62,8 @@ endmodule
 
 #### Bài 5.4: Thiết kế Bộ mã hóa ưu tiên `Priority Encoder 8→3` an toàn với `casez`
 1. Thiết kế module `<MSSV>_penc8to3_beh` nhận ngõ vào 8-bit `i_req[7:0]`, xuất mã 3-bit `o_code[2:0]` và cờ hợp lệ `o_valid`:
-   - Nếu $D_0$ chẵn: Ưu tiên bit cao nhất (`i_req[7] > ... > i_req[0]`).
-   - Nếu $D_0$ lẻ: Ưu tiên bit thấp nhất (`i_req[0] > ... > i_req[7]`).
+   - Nếu $D_0$ chẵn: **bit 7 ưu tiên cao nhất**, giảm dần về **bit 0 ưu tiên thấp nhất** (`i_req[7]` → `i_req[6]` → … → `i_req[0]`).
+   - Nếu $D_0$ lẻ: **bit 0 ưu tiên cao nhất**, giảm dần về **bit 7 ưu tiên thấp nhất** (`i_req[0]` → `i_req[1]` → … → `i_req[7]`).
 2. Hiện thực bằng `always @(*)` kết hợp cấu trúc **`casez`** với ký tự đại diện `?` và nhánh `default` an toàn.
 3. Viết Testbench quét vét cạn 256 tổ hợp ngõ vào và kiểm chứng tường minh 2 ca đặc biệt chứa bit `x`:
    - Đặt `x` ở vị trí bit so sánh cứng cao nhất (`8'bx000_0000` nếu $D_0$ chẵn; `8'b0000_000x` nếu $D_0$ lẻ) → xác nhận rơi vào `default` (`o_valid = 0, o_code = 0`).
@@ -78,17 +78,17 @@ endmodule
 
 ---
 
-### PHẦN B: BÀI TẬP NÂNG CAO & ỨNG DỤNG (Khuyến khích)
+### Phần B: BÀI TẬP NÂNG CAO & ỨNG DỤNG (Khuyến khích)
 
 #### Bài 5.6: Bộ tìm vị trí bit 1 đầu tiên (`Find First Set`) bằng `for` và cờ nhớ
 1. Thiết kế module `<MSSV>_ffs8` nhận `i_vec[7:0]`, xuất chỉ số vị trí `o_idx[2:0]` và cờ `o_found`:
-   - Sử dụng vòng lặp `for` và biến cờ nhớ cục bộ `v_hit` (tuyệt đối không dùng lệnh `break` của C).
+   - Sử dụng vòng lặp `for` và biến cờ nhớ cục bộ `v_hit` (không nên dùng lệnh `break` của C).
    - Nếu $D_2$ chẵn: Quét tìm từ LSB lên MSB.
    - Nếu $D_2$ lẻ: Quét tìm từ MSB xuống LSB.
 2. Viết Testbench quét vét cạn toàn bộ 256 trường hợp trên ModelSim.
 
 #### Bài 5.7: So sánh Cấu trúc & Tài nguyên Bộ giải mã 7 đoạn Dataflow (`assign`) vs Behavioral (`case`)
-Thay vì viết lặp lại Bài 4.6, ta kế thừa trực tiếp hai biến thể `hex_to_7seg_cc` (Dataflow `?:`, Chương 4) và `hex_to_7seg_beh` (Behavioral `case`, Chương 5):
+Thay vì viết lặp lại Bài 4.6, kế thừa trực tiếp hai biến thể `hex_to_7seg_cc` (Dataflow `?:`, Chương 4) và `hex_to_7seg_beh` (Behavioral `case`, Chương 5):
 1. Bổ sung cho cả hai phiên bản ngõ vào chọn cực tính `i_active_low` (`0`: Common Cathode, `1`: Common Anode) và kiểm chứng tương đương tuyệt đối 32/32 tổ hợp `(i_active_low, i_hex)` trên cùng một Testbench (`!==`, `err_cnt == 0`).
 2. Phân tích trên giấy (và đối chiếu lại bằng báo cáo tổng hợp LUT/độ trễ khi học Chương 9): so sánh sự khác biệt về độ sâu chuỗi điều kiện (chuỗi `?:` nối tầng so với bảng tra `case` song song), khả năng tối ưu của công cụ tổng hợp FPGA (LUT 4-ngõ vào), và tính dễ bảo trì của mã nguồn.
 
@@ -96,8 +96,8 @@ Thay vì viết lặp lại Bài 4.6, ta kế thừa trực tiếp hai biến th
 1. Thiết kế module `<MSSV>_bin2bcd #(parameter BIN_W = 8, parameter DIGITS = 3)` nhận `input wire [BIN_W-1:0] i_bin` và xuất bus BCD đóng gói `output reg [4*DIGITS-1:0] o_bcd` (mỗi nhóm 4-bit ứng với một chữ số thập phân) bằng thuật toán Double Dabble có hai vòng lặp `for` lồng nhau với cận tĩnh (`BIN_W` bước dịch, `DIGITS` nhóm 4-bit dùng cắt bit `+: 4`).
 2. Chọn cấu hình cá nhân: `(BIN_W=8, DIGITS=3)` nếu $D_0$ chẵn, hoặc `(BIN_W=10, DIGITS=4)` nếu $D_0$ lẻ. Viết Testbench quét vét cạn toàn bộ $2^W$ giá trị (với `W = BIN_W`, tức 256 hoặc 1024 giá trị), tự đối chiếu từng chữ số thập phân (`err_cnt == 0`).
 
-#### Bài 5.9: Thực nghiệm Testbench 4 Vòng lặp + Mô hình Phản hồi `req`/`ack` & Watchdog `disable`
-*(Tiền đề tự nhiên cho giao thức `valid`/`ready` ở Chương 7 và kiến trúc Testbench nâng cao ở Chương 8.)*
+#### Bài 5.9: Thực nghiệm Testbench 4 Vòng lặp + Mô hình Phản hồi `req`/`ack` & Watchdog `disable` *(Nâng cao — Tùy chọn · 60 phút)*
+*(Lưu ý: nội dung giao thức bắt tay và Testbench nâng cao được trình bày đầy đủ ở **Chương 7 và Chương 8**; khuyến nghị thực hiện sau khi giải thích và vận dụng phần tự học Mục 5.3).*
 1. Trong `<MSSV>_bai5_9.v`, viết trước một module đáp ứng đơn giản `<MSSV>_req_ack_slave` (dùng 1 bộ đếm chu kỳ): khi nhận `i_req = 1` và `i_resp_en = 1`, sau đúng $L = 2 + (D_1 \bmod 4)$ chu kỳ sẽ dựng `o_ack = 1` trong 1 chu kỳ; khi `i_resp_en = 0`, giữ `o_ack = 0` để giả lập thiết bị treo.
 2. Trong `<MSSV>_tb_bai5_9.v`, vận hành đủ cả 4 cấu trúc vòng lặp kiểm chứng module trên:
    - `forever`: Sinh xung clock chu kỳ $T = 10 + 2 \cdot (D_0 \bmod 4)$ ns.
@@ -105,8 +105,8 @@ Thay vì viết lặp lại Bài 4.6, ta kế thừa trực tiếp hai biến th
    - `for`: Bơm tuần tự 8 giao dịch khi `i_resp_en = 1` và 1 giao dịch khi `i_resp_en = 0`.
    - `while` kết hợp `fork : wait_guard ... join` và `disable`: Chờ `o_ack`, xác nhận 8 giao dịch đầu hoàn tất đúng độ trễ $L$ và giao dịch thứ 9 được Watchdog ngắt an toàn sau 50 chu kỳ.
 
-#### Bài 5.10: Hiển thị 3 LED 7 đoạn có tính năng xóa số 0 vô nghĩa (Leading-Zero Blanking)
-1. Kế thừa khối `bin8_to_bcd_beh` và `hex_to_7seg_beh` qua kịch bản biên dịch đa tệp.
+#### Bài 5.10: Hiển thị 3 LED 7 đoạn có tính năng xóa số 0 vô nghĩa (Leading-Zero Blanking) *(Nâng cao — 45 phút)*
+1. Kế thừa khối `bin8_to_bcd_beh` (Double Dabble — Ví dụ 5.3) và `hex_to_7seg_beh` (Ví dụ 5.4 trong giáo trình); biên dịch tệp các mô-đun con trước khi biên dịch tệp tầng trên và Testbench.
 2. Thiết kế module `<MSSV>_bcd_3seg_blank` nhận `i_bin[7:0]` và chân điều khiển `i_blank_en`:
    - Khi `i_blank_en = 1`: Tự động tắt LED hàng trăm nếu bằng 0; tắt cả LED hàng chục nếu cả trăm và chục đều bằng 0 (chữ số hàng đơn vị luôn sáng).
    - Khi `i_blank_en = 0`: Hiển thị đầy đủ 3 chữ số (ví dụ `007`).
@@ -114,7 +114,7 @@ Thay vì viết lặp lại Bài 4.6, ta kế thừa trực tiếp hai biến th
 
 ---
 
-### PHẦN C: CÂU HỎI PHÂN TÍCH MÃ & DỰ ĐOÁN DẠNG SÓNG
+### Phần C: CÂU HỎI PHÂN TÍCH MÃ & DỰ ĐOÁN DẠNG SÓNG
 
 #### Câu C5.1: Phân tích Sự cố Sinh Latch Ngoài ý muốn
 Xét đoạn mã Verilog mô tả bộ giải mã chức năng sau:

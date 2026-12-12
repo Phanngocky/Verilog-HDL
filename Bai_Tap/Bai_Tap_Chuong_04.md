@@ -9,7 +9,7 @@
 
 > Các bài tập dưới đây áp dụng cơ chế tham số hóa cá nhân theo 3 chữ số cuối của Mã số cá nhân (MSSV, ký hiệu $D_2, D_1, D_0$) và chuỗi nhận diện `ID_TAG` theo đúng quy định tại **Phụ lục C**. Hãy đối chiếu giá trị cá nhân trước khi thực hiện.
 
-### PHẦN A: BÀI TẬP CỐT LÕI (Bắt buộc hoàn thành)
+### Phần A: BÀI TẬP CỐT LÕI (Bắt buộc hoàn thành)
 
 #### Bài 4.1: Bắt lỗi cú pháp Mức cổng & Luồng dữ liệu
 Cho đoạn mã sau chứa cố ý **6 lỗi kỹ thuật điển hình** (biên dịch dưới `` `default_nettype none ``):
@@ -40,13 +40,7 @@ module bai4_1_bug #(parameter W = 4) (
 endmodule
 ```
 
-1. Chỉ ra và phân tích bản chất của đúng **6 lỗi kỹ thuật** trong đoạn mã trên:
-   - (a) Sai thứ tự chân cổng `bufif0` (chân ngõ ra `o_tri` phải đứng đầu);
-   - (b) Dây `w_offset_err` chưa khai báo (bị chặn dưới `` `default_nettype none ``);
-   - (c) Xung đột nhiều nguồn lái (*multi-driver*) trên cùng một đường dây `wire o_sum` (hai câu lệnh `assign` đồng thời lái `o_sum`);
-   - (d) Dùng phép gán liên tục thủ tục `assign` bên trong `always @(*)` cho biến `o_logic` (không dùng được cho RTL tổng hợp);
-   - (e) Vi phạm quy ước đặt nhãn khối tường minh `begin : <label>` trong `generate for`;
-   - (f) Đưa chỉ thị trễ ảo `#5` vào mã RTL tổng hợp.
+1. Chỉ ra và phân tích bản chất của đúng **6 lỗi kỹ thuật** trong đoạn mã trên (thuộc các nhóm: thứ tự chân cổng nguyên thủy, khai báo dây dẫn, xung đột đa nguồn lái, phép gán thủ tục trong `always`, quy ước đặt nhãn khối `generate`, và chỉ thị trễ mô phỏng).
 2. Sửa lại thành module sạch `<MSSV>_bai4_1_clean` trong tệp `<MSSV>_bai4_1.v` (có `` `timescale 1ns/1ps `` và `` `default_nettype none ``), giữ các cổng `o_sum` (xuất tổng `i_a + i_b`), `o_tri` (đệm `bufif0` đúng thứ tự chân) và cá nhân hóa ngõ ra tổ hợp `o_logic` theo $M = (D_1 + D_0) \bmod 4$:
    - $M = 0$: `o_logic = i_en ? (i_a ^ i_b) : (i_a & i_b)`.
    - $M = 1$: `o_logic = i_en ? (i_a | i_b) : ~(i_a ^ i_b)`.
@@ -61,8 +55,8 @@ endmodule
    - `dec_n_gen #(parameter N = 3)`: Dùng vòng lặp tăng dần `generate for (m = 0; m < (1 << N); m = m + 1) begin : gen_dec` khai triển tường minh từng đường ngõ ra one-hot `o_y[m]`.
 3. Viết Testbench `<MSSV>_tb_bai4_2.v` quét vét cạn toàn bộ $2 \times 2^N$ tổ hợp `(i_en, i_sel)`, đối chiếu hai ngõ ra bằng toán tử `!==` (`err_cnt == 0`).
 
-#### Bài 4.3: Tham số hóa Bộ Cộng/Trừ $W$-bit có Cờ nhớ & Cờ tràn bằng `generate for` (Kế thừa Bài 2.9)
-Kế thừa trực tiếp kiến trúc bộ cộng/trừ 4-bit ở **Bài 2.9** và module `full_adder_1bit` (Chương 2, dùng chung `src/lib/half_adder.v`):
+#### Bài 4.3: Tham số hóa Bộ Cộng/Trừ $W$-bit có Cờ nhớ & Cờ tràn bằng `generate for` *(Bắt buộc — 60 phút · Kế thừa Bài 2.9)*
+Kế thừa trực tiếp kiến trúc bộ cộng/trừ 4-bit ở **Bài 2.9** và mô-đun `full_adder_1bit` đã trình bày ở **Chương 2** (hoặc khung mã tham chiếu do giảng viên cung cấp):
 1. Xác định độ rộng bus dữ liệu cá nhân: $W = 5 + (D_1 \bmod 4) \in \{5, 6, 7, 8\}$ và tham số cấu hình `SUPPORT_SUB = 1`.
 2. Trong `<MSSV>_bai4_3.v`, thiết kế module `<MSSV>_add_sub_gen #(parameter WIDTH = 6, parameter SUPPORT_SUB = 1)`:
    - Dùng `generate if (SUPPORT_SUB == 1)` để sinh khối đảo bit `i_b ^ {WIDTH{i_sub}}` khi hỗ trợ trừ, hoặc lược bỏ hoàn toàn khi `SUPPORT_SUB = 0`.
@@ -87,7 +81,7 @@ Kế thừa trực tiếp kiến trúc bộ cộng/trừ 4-bit ở **Bài 2.9** 
 
 ---
 
-### PHẦN B: BÀI TẬP NÂNG CAO & ỨNG DỤNG (Khuyến khích)
+### Phần B: BÀI TẬP NÂNG CAO & ỨNG DỤNG (Khuyến khích)
 
 #### Bài 4.6: Bộ giải mã LED 7 đoạn mở rộng `0..9, A..F` có chế độ Test
 1. Thiết kế module `<MSSV>_seg7_hex` nhận `i_en`, `i_test_mode`, `i_hex[3:0]`, xuất `o_seg[6:0]` (`{g, f, e, d, c, b, a}`):
@@ -124,11 +118,11 @@ Nâng cấp từ Dự án ở Ví dụ 4.4 (`ex04_style_compare_and_mcu_alu_7seg
 1. Thiết kế module đỉnh `<MSSV>_mcu_alu_system` gồm lõi 8 phép toán kết hợp hiển thị:
    - Bổ sung chân chuyển chế độ hiển thị `i_bcd_mode`: khi `i_bcd_mode = 0`, hiển thị 2 chữ số Hex (`00..FF`); khi `i_bcd_mode = 1` và kết quả $\le 99$, hiển thị số thập phân 2 chữ số (`o_res / 10` và `o_res % 10`). Nếu kết quả $> 99$ ở chế độ BCD, hiển thị ký tự cảnh báo lỗi `"Er"`.
    - Bổ sung tham số `parameter EN_MUL_DIV = 1` và dùng `generate if` để khi `EN_MUL_DIV = 0`, mạch tự động loại bỏ phần cứng nhân/chia nhằm tiết kiệm diện tích.
-2. Viết Testbench quét vét cạn 2048 tổ hợp ngõ vào, xác nhận cờ báo và trạng thái LED 7 đoạn hoạt động chính xác tuyệt đối.
+2. Viết Testbench quét vét cạn 2048 tổ hợp ngõ vào, xác nhận cờ báo và trạng thái LED 7 đoạn hoạt động chính xác.
 
 ---
 
-### PHẦN C: CÂU HỎI PHÂN TÍCH MÃ & DỰ ĐOÁN DẠNG SÓNG
+### Phần C: CÂU HỎI PHÂN TÍCH MÃ & DỰ ĐOÁN DẠNG SÓNG
 
 #### Câu C4.1: Phân tích Xung đột Nguồn lái trên Bus Ba trạng thái
 Xét đoạn mã mô tả bus dùng chung sau:
@@ -177,4 +171,4 @@ endmodule
 **Yêu cầu:**
 1. Vẽ sơ đồ phần cứng chi tiết tương ứng với cấu trúc mạch được sinh ra khi tham số `WIDTH = 4` (ghi rõ chỉ số bit `o_y[3..0]` và `i_x[3..0]`).
 2. Mạch trên thực hiện chức năng chuyển đổi mã gì trong kỹ thuật số? Tại sao đoạn mã phải dùng biến đếm tăng `k = 0..WIDTH-2` kết hợp `WIDTH - 2 - k` thay vì viết trực tiếp `for (j = WIDTH - 2; j >= 0; j = j - 1)`?
-3. Nếu trong Testbench (`tb_top`) khởi tạo thực thể này với tên `u_dut`, muốn quan sát dây trung gian `w_xor_out` của bước lặp `k = 2` (ứng với bit ngõ ra `o_y[0]`), ta phải viết Tên đường dẫn phân cấp (Hierarchical Name) như thế nào?
+3. Nếu trong Testbench (`tb_top`) khởi tạo thực thể này với tên `u_dut`, muốn quan sát dây trung gian `w_xor_out` của bước lặp `k = 2` (ứng với bit ngõ ra `o_y[0]`), cần viết Tên đường dẫn phân cấp (Hierarchical Name) như thế nào?

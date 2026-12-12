@@ -1,158 +1,180 @@
-# Bài tập Chương 1. Làm quen Thiết kế Mạch số, Proteus và Mô phỏng ModelSim
+# Bài tập Chương 1. Tổng quan về quy trình thiết kế vi mạch và ngôn ngữ Verilog
 
 > **Tài liệu lý thuyết tương ứng:** [Chương 1 (`Ly_Thuyet/Chuong_01_Tong_Quan_Vi_Mach_Va_Verilog.md`)](../Ly_Thuyet/Chuong_01_Tong_Quan_Vi_Mach_Va_Verilog.md)  
 > **Tra cứu nhanh:** [Phụ lục A — Cú pháp Verilog-2001/2005](../Ly_Thuyet/Phu_Luc_A_Bang_Tra_Cuu_Nhanh_Verilog_2001.md) · [Phụ lục C — Hướng dẫn ModelSim](../Ly_Thuyet/Phu_Luc_C_Huong_Dan_ModelSim_Va_Danh_Muc_Ma_Nguon.md)
 
 ---
 
-> **Định hướng Chương 1:** Ở tuần học đầu tiên, sinh viên chưa học sâu cú pháp lập trình Verilog nên trọng tâm bài tập là **tư duy thiết kế sơ đồ khối**, **lắp mạch IC số trên Proteus**, **rút gọn logic bằng bìa Karnaugh (Các-nô)** và **chạy thử một số bài ví dụ đơn giản có sẵn trên ModelSim** để làm quen quy trình mô phỏng.
+## 1.8. Câu hỏi ôn tập và Bài tập thực hành
 
----
+> Các bài tập dưới đây áp dụng cơ chế tham số hóa cá nhân mật độ cao theo 3 chữ số cuối của Mã số cá nhân (MSSV, ký hiệu $D_2, D_1, D_0$), chỉ số phân nhóm $M = (D_1 + D_0) \bmod 4 \in \{0, 1, 2, 3\}$ và chuỗi nhận diện `ID_TAG` theo quy định tại **Phụ lục C**. Mọi tệp mã nguồn bài nộp phải mở đầu bằng `` `timescale 1ns/1ps `` và `` `default_nettype none `` (kết thúc bằng `` `default_nettype wire ``), biên dịch `vlog -vlog01compat -lint` đạt `0 Errors, 0 Warnings`.
 
-### PHẦN A: THIẾT KẾ SƠ ĐỒ KHỐI, MẠCH IC SỐ (PROTEUS) VÀ BÌA KARNAUGH
+### Phần A: BÀI TẬP CỐT LÕI (Bắt buộc hoàn thành)
 
-#### Bài 1.1: Luồng thiết kế vi mạch số & So sánh bản chất C vs Verilog
-1. Vẽ lại sơ đồ luồng thiết kế số tổng quát từ Đặc tả kỹ thuật đến Chip vật lý (theo Hình 1.1 & 1.2 của Chương 1), phân biệt rõ các bước mô phỏng kiểm chứng chức năng trước tổng hợp và sau đặt dây.
-2. Quan sát hai đoạn mã minh họa:
-   - Trong ngôn ngữ C: `y = a + b; z = y * c;`
+#### Bài 1.1: Luồng thiết kế vi mạch & So sánh bản chất thực thi C vs Verilog
+1. Vẽ lại sơ đồ luồng thiết kế số tổng quát từ Đặc tả kỹ thuật đến Chip vật lý, phân định rõ chặng nào chung cho cả hai hướng và chặng nào rẽ nhánh riêng cho FPGA / ASIC. Đánh dấu đúng thứ tự các bước kiểm chứng: Pre-synthesis Functional Sim, Pre-layout STA, Place & Route, Trích xuất ký sinh RC, Sign-off STA + Post-layout Sim (SDF) và DRC/LVS.
+2. Cho đoạn mã tính toán:
+   - Trong C: `y = a + b; z = y * c;`
    - Trong Verilog: `assign y = a + b; assign z = y * c;`
    
-   Trình bày ngắn gọn sự khác nhau về bản chất thực thi: vi điều khiển/CPU chạy tuần tự từng lệnh như thế nào, còn mạch phần cứng từ Verilog lan truyền tín hiệu song song qua dây dẫn và cổng logic ra sao?
+   Phân tích chi tiết sự khác nhau về cơ chế hoạt động bên trong: CPU thực thi đoạn mã C như thế nào (thanh ghi lệnh, ALU, chu kỳ máy) và mạch phần cứng Verilog vận hành ra sao (cổng logic, dây dẫn lan truyền tín hiệu).
+
+#### Bài 1.2: Xây dựng cổng logic cơ bản từ Cổng phổ quát NAND2 / NOR2 *(Bắt buộc — 45 phút)*
+Tính $M = (D_1 + D_0) \bmod 4$ và độ rộng vector $W = 1 + (D_2 \bmod 2)$ bit ($1$-bit hoặc $2$-bit) trong tệp `<MSSV>_bai1_2.v`. Bộ 3 hàm logic và loại cổng phổ quát được quy định theo bảng sau:
+
+| Chỉ số $M$ | Loại cổng phổ quát | 3 hàm logic cần hiện thực |
+| :---: | :---: | :--- |
+| $M = 0$ | Chỉ dùng `nand` | `NOT`, `AND2`, `OR2` |
+| $M = 1$ | Chỉ dùng `nor` | `NOT`, `AND2`, `OR2` |
+| $M = 2$ | Chỉ dùng `nand` | `NOT`, `OR2`, `XOR2` |
+| $M = 3$ | Chỉ dùng `nor` | `NOT`, `AND2`, `XNOR2` |
+
+1. **Module 1 (Dataflow):** Dùng phép gán liên tục `assign` hiện thực đúng 3 hàm logic tương ứng với chỉ số $M$ trong bảng trên (áp dụng từng bit nếu $W = 2$).
+2. **Module 2 (Universal Gate):** Chỉ sử dụng duy nhất loại cổng nguyên thủy (`nand` hoặc `nor`) theo bảng trên để ghép lại đúng 3 hàm logic đó.
+3. Viết Testbench `<MSSV>_tb_bai1_2.v` quét vét cạn toàn bộ $2^{2W}$ tổ hợp ngõ vào bằng phép so sánh 4-trạng thái `!==`, in thông báo `PASS` lên Transcript.
+
+#### Bài 1.3: Hiện thực hàm logic 2 biến có chân cho phép theo 3 phong cách (8 biến thể)
+Xác định hàm mục tiêu theo $M = (D_1 + D_0) \bmod 4$ và cực tính chân cho phép `i_en` theo $D_2$:
+- Hàm mục tiêu:
+  - $M = 0$: **`XOR2`** ($y = a \oplus b$)
+  - $M = 1$: **`XNOR2`** ($y = \overline{a \oplus b}$)
+  - $M = 2$: **Hàm kéo theo ngược** ($y = a \cdot \overline{b}$)
+  - $M = 3$: **Hàm kéo theo** ($y = \overline{a} + b$)
+- Chân cho phép `i_en`: $D_2$ chẵn → tích cực mức cao (`i_en = 0` ép ngõ ra về `0`); $D_2$ lẻ → tích cực mức thấp (`i_en_n = 1` ép ngõ ra về `0`).
+
+Yêu cầu thực hiện trong `<MSSV>_bai1_3.v` bằng 3 module độc lập (Gate-level, Dataflow `assign`, Behavioral `always @(*)` với `if-else`) và viết Testbench đối chiếu song song cả 3 module trên đủ 8 tổ hợp ngõ vào.
+
+#### Bài 1.4: Thiết kế MUX 2:1 đa bit và Bộ giải mã 1-sang-2 có Enable (8 biến thể)
+Xác định $M = (D_1 + D_0) \bmod 4$ và độ rộng dữ liệu MUX $W = 1 + (D_2 \bmod 2)$ bit:
+1. **MUX 2:1 (`mux2_custom`, độ rộng** $W$ **bit):** Hiện thực theo 2 phong cách (Gate-level và Dataflow):
+   - $M \in \{0, 2\}$: `i_sel = 1` chọn `i_d1`, `i_sel = 0` chọn `i_d0`.
+   - $M \in \{1, 3\}$: `i_sel = 0` chọn `i_d1`, `i_sel = 1` chọn `i_d0`.
+2. **Bộ giải mã 1-sang-2 (`dec1to2_en`, ngõ vào `i_en`, `i_a`; ngõ ra `o_y[1:0]`):**
+   - $M = 0$: `i_en` tích cực mức cao, `o_y` tích cực mức cao (khi tắt: `2'b00`).
+   - $M = 1$: `i_en` tích cực mức cao, `o_y` tích cực mức thấp (khi tắt: `2'b11`).
+   - $M = 2$: `i_en` tích cực mức thấp (`i_en_n`), `o_y` tích cực mức cao (khi tắt: `2'b00`).
+   - $M = 3$: `i_en` tích cực mức thấp (`i_en_n`), `o_y` tích cực mức thấp (khi tắt: `2'b11`).
+3. Viết Testbench quét vét cạn toàn bộ trạng thái cho cả hai module trên ModelSim.
+
+#### Bài 1.5: Rút gọn Bìa Karnaugh cá nhân hóa không suy biến *(Bắt buộc — 45 phút)*
+1. Xét các hàm Boole 2 biến $f(a, b)$ có bảng chân trị 4-bit $N = (b_3 b_2 b_1 b_0)_2$. Loại bỏ toàn bộ 6 hàm suy biến ($N \in \{0, 15\}$ là hàm hằng; $N \in \{3, 5, 10, 12\}$ chỉ phụ thuộc 1 biến $a$ hoặc $b$), tập 10 giá trị hợp lệ là:
+
+$$
+\mathcal{S} = \{1,\; 2,\; 4,\; 6,\; 7,\; 8,\; 9,\; 11,\; 13,\; 14\}
+$$
+
+2. Tính chỉ số $k = (D_2 \times 3 + D_1 \times 2 + D_0) \bmod 10$ (kết hợp cả 3 chữ số cuối MSSV) và chọn $N_{\text{dung}} = \mathcal{S}[k]$ (đánh chỉ số từ $0$ đến $9$); chọn dạng rút gọn chuẩn theo $D_2$: $D_2$ chẵn rút gọn dạng **SOP** (*Sum of Products*), $D_2$ lẻ rút gọn dạng **POS** (*Product of Sums*) → tạo 20 biến thể.
+3. Biểu diễn $N_{\text{dung}}$ thành 4 bit $b_3 b_2 b_1 b_0$ và lập bảng chân trị $f(a, b)$ theo thứ tự:
+   - $(a=0, b=0) \rightarrow b_3$, $(a=0, b=1) \rightarrow b_2$, $(a=1, b=0) \rightarrow b_1$, $(a=1, b=1) \rightarrow b_0$.
+4. Lập bìa Karnaugh 2 biến, rút gọn biểu thức tối thiểu theo dạng đã chọn ở bước 2.
+5. Viết 2 module trong `<MSSV>_bai1_5.v`: một module dùng `assign` theo biểu thức rút gọn, một module lắp từ các cổng `and`, `or`, `not`. Viết Testbench kiểm chứng đối chiếu hai ngõ ra bằng `!==`.
 
 ---
 
-#### Bài 1.2: Thiết kế Sơ đồ khối Bộ đếm lên từ 00 đến 99
-Thiết kế sơ đồ khối tổng quát cho hệ thống **Bộ đếm thập phân 2 chữ số (đếm lên `00 → 01 → ... → 99 → 00`)** hiển thị trên 2 LED 7 thanh:
-1. **Phân rã hệ thống thành các khối chức năng rõ ràng:**
-   - **Khối tạo xung nhịp (`Clock Generator`):** Tạo xung vuông tần số $1\,\text{Hz}$ (chu kỳ $1\,\text{s}$).
-   - **Khối đếm BCD hàng đơn vị (`BCD Counter 0–9`):** Đếm từ `0` đến `9` theo xung nhịp; khi tràn từ `9` về `0` thì phát tín hiệu nhớ (`Carry / RCO`) sang tầng kế tiếp.
-   - **Khối đếm BCD hàng chục (`BCD Counter 0–9`):** Nhận xung nhớ từ hàng đơn vị để tăng từ `0` đến `9`.
-   - **Hai khối giải mã BCD sang LED 7 thanh (`BCD-to-7Seg Decoder`):** Chuyển mã nhị phân 4-bit ($D, C, B, A$) thành 7 tín hiệu điều khiển các thanh $a, b, c, d, e, f, g$.
-   - **Khối hiển thị:** 2 LED 7 thanh (hàng chục và hàng đơn vị).
-2. **Yêu cầu vẽ và chú thích:**
-   - Vẽ sơ đồ khối hoàn chỉnh, ghi rõ tên các tín hiệu và độ rộng bit giữa các khối (`CLK`, `RST`, `BCD_U[3:0]`, `BCD_T[3:0]`, `Carry`, `SEG_U[6:0]`, `SEG_T[6:0]`).
-   - Giải thích nguyên lý tại sao mạch đếm được đúng từ `00` đến `99` rồi tự động quay lại `00` mà không đếm lên `A–F`.
+### Phần B: BÀI TẬP NÂNG CAO & ỨNG DỤNG (Khuyến khích)
+
+#### Bài 1.6: Thí nghiệm đối chiếu Sai lệch Mô phỏng và Tổng hợp (4 biến thể chắc chắn lệch)
+Mở rộng từ Ví dụ 1.1 trong tệp phản mẫu `<MSSV>_bai1_6.v`, tính $M = (D_1 + D_0) \bmod 4$:
+1. Thiết kế module cố ý thiếu danh sách độ nhạy và kịch bản kích thích 4 bước (mỗi bước $10\text{ ns}$) tương ứng:
+   - $M = 0$: `always @(i_a) o_y = i_a | i_b;` (thiếu `i_b`) — Bước 1 `(0,0)` → Bước 2 `(0,1)` → Bước 3 `(1,1)` → Bước 4 `(0,1)`.
+   - $M = 1$: `always @(i_b) o_y = i_a & i_b;` (thiếu `i_a`) — Bước 1 `(1,1)` → Bước 2 `(0,1)` → Bước 3 `(0,0)` → Bước 4 `(0,1)`.
+   - $M = 2$: `always @(i_a) o_y = i_a ^ i_b;` (thiếu `i_b`) — Bước 1 `(0,0)` → Bước 2 `(0,1)` → Bước 3 `(1,0)` → Bước 4 `(0,0)`.
+   - $M = 3$: `always @(i_b) o_y = ~(i_a | i_b);` (thiếu `i_a`) — Bước 1 `(0,0)` → Bước 2 `(1,0)` → Bước 3 `(1,1)` → Bước 4 `(1,0)`.
+2. Chạy trên ModelSim, đặt cursor tại **Bước 2** để chỉ ra sự sai lệch giữa giá trị mô phỏng giữ lại và giá trị Boole thực tế của phần cứng sau tổng hợp.
+3. Sửa lại bằng `always @(*)` và chứng minh sai lệch biến mất hoàn toàn trên cả 4 bước.
+
+#### Bài 1.7: Bộ Cộng/Trừ bán phần kế thừa `half_adder_dataflow` (4 biến thể)
+Kế thừa trực tiếp module `half_adder_dataflow` của Ví dụ 1.2, tính $M = (D_1 + D_0) \bmod 4$:
+1. Thiết kế module `<MSSV>_half_add_sub` có 3 ngõ vào (`i_a`, `i_b`, `i_mode`) và 3 ngõ ra: `o_res` (Sum/Diff), `o_cb` (Carry/Borrow), và cờ so sánh `o_cmp`.
+2. Cực tính `i_mode`: $M \in \{0, 2\}$ thì `i_mode = 0` là Cộng ($a+b$), `i_mode = 1` là Trừ ($a-b$, $\text{Borrow} = \overline{a}\cdot b$); $M \in \{1, 3\}$ đảo ngược lại.
+3. Cờ so sánh `o_cmp`: $M = 0 \rightarrow (a == b)$; $M = 1 \rightarrow (a > b)$; $M = 2 \rightarrow (a < b)$; $M = 3 \rightarrow (a \ne b)$.
+4. Tận dụng ngõ ra của `half_adder_dataflow`, viết Testbench kiểm tra đủ 8 tổ hợp.
+
+#### Bài 1.8: Thiết kế mức chuyển mạch Switch-level CMOS (4 biến thể — Đọc thêm)
+Dựa trên `cmos_inv` và `cmos_nand2` của Ví dụ 1.2, tính $M = (D_1 + D_0) \bmod 4$:
+1. Xây dựng thêm cell `cmos_nor2` chỉ dùng `pmos`, `nmos`, `supply1`, `supply0` (2 PMOS nối tiếp kéo lên `vdd`, 2 NMOS song song kéo xuống `gnd`).
+2. Hiện thực mạch đích tương ứng: $M = 0 \rightarrow$ `OR2` từ `cmos_nor2` + `cmos_inv`; $M = 1 \rightarrow$ `AND2` từ `cmos_nand2` + `cmos_inv`; $M = 2 \rightarrow$ `XOR2` từ 4 `cmos_nand2`; $M = 3 \rightarrow$ `XNOR2` từ 4 `cmos_nand2` + `cmos_inv`.
+3. Chạy ModelSim với `add wave -r /*` và khảo sát các nút nội bộ `w_mid`.
+
+#### Bài 1.9: Mạch tạo và kiểm tra bit Chẵn - Lẻ (Parity Generator — 4 biến thể)
+Tính $M = (D_1 + D_0) \bmod 4$:
+1. Độ rộng dữ liệu $W = 3$ bit nếu $M \in \{0, 1\}$, $W = 4$ bit nếu $M \in \{2, 3\}$.
+2. Kiểu Parity: Even Parity nếu $M \in \{0, 2\}$, Odd Parity nếu $M \in \{1, 3\}$.
+3. Hiện thực đồng thời bằng 3 phong cách (Gate-level `xor`/`xnor`, Dataflow toán tử rút gọn `^`, Behavioral `always @(*)`) và viết Testbench quét vét cạn $2^W$ tổ hợp.
+
+#### Bài 1.10: Kế thừa RTL đồng bộ và Phân tích xung Reset giữa chu kỳ *(Nâng cao — 45 phút)*
+Kế thừa `half_adder_rtl_sync` từ Ví dụ 1.3, tính $M = (D_1 + D_0) \bmod 4$ và $P = D_2 \bmod 2$:
+1. Cạnh lấy mẫu clock: $P = 0 \rightarrow$ `posedge i_clk`; $P = 1 \rightarrow$ `negedge i_clk`.
+2. Tùy biến kiểu Reset theo $M$:
+   - $M = 0$: Reset bất đồng bộ mức thấp (`negedge i_rst_n`).
+   - $M = 1$: Reset đồng bộ mức thấp (`if (!i_rst_n)` trong khối `always @(posedge i_clk)` khi $P=0$ hoặc `always @(negedge i_clk)` khi $P=1$).
+   - $M = 2$: Reset bất đồng bộ mức cao (`posedge i_rst`).
+   - $M = 3$: Reset đồng bộ mức cao (`if (i_rst)` trong khối `always @(posedge i_clk)` khi $P=0$ hoặc `always @(negedge i_clk)` khi $P=1$).
+3. Thiết lập chu kỳ clock $10\text{ ns}$ (xem thêm hướng dẫn chi tiết tạo clock/reset trong Testbench tại Mục 2.7.3 Chương 2). Sau khi chốt ngõ ra lên mức `1`, tạo xung Reset ngắn rộng $2\text{ ns}$ nằm hoàn toàn giữa hai cạnh tích cực liên tiếp của clock và giải thích phản ứng của `o_sum`, `o_carry`.
 
 ---
 
-#### Bài 1.3: Lắp ráp và Chạy mô phỏng Bộ đếm 00 → 99 bằng IC số trên Proteus
-Từ sơ đồ khối đã phân tích ở **Bài 1.2**, sinh viên thiết kế sơ đồ nguyên lý chi tiết và chạy mô phỏng trên phần mềm **Proteus**:
+### Phần C: CÂU HỎI PHÂN TÍCH MÃ & DỰ ĐOÁN DẠNG SÓNG
 
-1. **Gợi ý lựa chọn IC số họ 74xx thông dụng:**
-   - **Tạo xung nhịp (`CLK`):**
-     - *Chế độ tự động:* Dùng nguồn xung `DCLOCK` (`1 Hz` để quan sát mắt thường hoặc `1 kHz` khi đo trên Logic Analyzer) hoặc mạch dao động `NE555`.
-     - *Chế độ bấm tay (bắt buộc thử nghiệm):* **Thay nguồn xung `1 Hz / 1 kHz` bằng nút nhấn `BUTTON`** kết hợp điện trở kéo (`10 kΩ`) để cấp từng xung `CLK` thủ công, kết hợp công tắc/nút nhấn cho chân **`EN`** (cho phép đếm, dùng chân `ENT/ENP` của `74LS160` hoặc qua cổng `AND` với `CLK`) và nút nhấn **`RST`** (xóa về `00`).
-   - **IC đếm BCD (`0–9`):**
-     - *Gợi ý 1:* **`74LS90`** (IC đếm thập phân bất đồng bộ, cấu hình chia 10 bằng cách nối `QA` vào `CLKB`, dùng cặp chân `R0(1), R0(2)` để Reset về `0`; nối ngõ ra `QD` của hàng đơn vị sang `CLKA` của hàng chục).
-     - *Gợi ý 2:* **`74LS192`** hoặc **`74LS160`** (IC đếm BCD đồng bộ; nối chân `TCU` / `RCO` của hàng đơn vị sang xung đếm lên `CPU` / `CLK` của hàng chục).
-   - **IC giải mã BCD sang LED 7 thanh:**
-     - Nếu dùng **LED 7 thanh Anode chung (`7SEG-COM-ANODE`)**: chọn IC **`74LS47`** (ngõ ra tích cực mức thấp, nối chân chung LED lên `VCC +5V`).
-     - Nếu dùng **LED 7 thanh Cathode chung (`7SEG-COM-CATHODE`)**: chọn IC **`74LS48`** (ngõ ra tích cực mức cao, nối chân chung LED xuống `GND`).
-   - **Linh kiện phụ trợ:** Điện trở hạn dòng $220\,\Omega\text{–}330\,\Omega$ (hoặc thanh điện trở `RESPACK-7`), nút nhấn `BUTTON` + điện trở kéo để tạo `CLK`, `EN`, `RST`, và cổng logic (`74LS08` AND2 / `74LS00` NAND2 + `74LS32` OR2) cho mạch tự động xóa.
-   - **Tự động Reset về `00` khi đếm đến `81` (bộ đếm Mod-81: `00 → 80 → 00`):**
-     - Phân tích mã BCD của số `81`: hàng chục là `8` (`1000`, có `QD_T = 1`) và hàng đơn vị là `1` (`0001`, có `QA_U = 1`).
-     - Vì `81` là trạng thái đầu tiên xuất hiện đồng thời `QD_T = 1` và `QA_U = 1`, sinh viên dùng cổng **`AND2` (`74LS08`)** nối `QD_T` với `QA_U` (hoặc **`NAND2` `74LS00`** nếu IC đếm xóa tích cực mức thấp như `74LS160`), rồi kết hợp với nút nhấn `RST` đưa vào chân xóa của cả 2 IC đếm để ngay khi vừa nhảy tới `81` mạch lập tức xóa về `00`.
-2. **Yêu cầu kiểm chứng và vẽ lại dạng sóng trên Proteus:**
-   - Chụp ảnh sơ đồ mạch hoàn chỉnh trên Proteus (cả chế độ xung tự động và chế độ thay xung bằng nút nhấn).
-   - Chạy mô phỏng ở chế độ tự động và chế độ bấm nút từng xung `CLK`; xác nhận mạch đếm `00 → 01 → ... → 80` rồi tự động xóa về `00` ngay tại trạng thái `81`; kiểm tra khi `EN = 0` mạch dừng đếm và khi nhấn `RST` cả 2 LED lập tức về `00`.
-   - Dùng **Logic Analyzer / Oscilloscope** trong Proteus để quan sát và **vẽ lại giản đồ dạng sóng** của các chân: **`CLK`**, **`EN`**, **`RST`**, ngõ ra BCD hàng đơn vị (**`BCD_U` / `QA..QD`**), xung nhớ **`Carry / RCO`**, ngõ ra BCD hàng chục (**`BCD_T`**) và tín hiệu tự động xóa tại `81`, đặc biệt tại các mốc chuyển `09 → 10` và `80 → (81) → 00`.
-
----
-
-#### Bài 1.4: Thiết kế Bộ giải mã BCD sang LED 7 thanh bằng Bìa Karnaugh (Các-nô)
-Thay vì dùng IC `74LS47/48` có sẵn, hãy tự thiết kế mạch logic cổng cơ bản cho khối **Giải mã BCD sang LED 7 thanh** (loại **Cathode chung**, thanh LED sáng khi ngõ ra bằng `1`):
-
-1. **Phân tích logic & Lập bảng chân trị:**
-   - Ngõ vào là mã BCD 4 bit $D, C, B, A$ (trong đó $D$ là MSB, $A$ là LSB), biểu diễn các số thập phân từ `0` (`0000`) đến `9` (`1001`).
-   - Các tổ hợp từ `10` (`1010`) đến `15` (`1111`) không xuất hiện trong mã BCD hợp lệ nên được xem là **trạng thái không quan tâm (Don't-care, ký hiệu `X`)**.
-   - Lập bảng chân trị đầy đủ cho 7 ngõ ra tương ứng 7 thanh $a, b, c, d, e, f, g$ (lưu ý quy ước vị trí thanh $a$ ở trên cùng, đi theo chiều kim đồng hồ đến $f$, và thanh $g$ ở giữa).
-2. **Rút gọn bằng Bìa Karnaugh 4 biến:**
-   - Lập bìa Karnaugh 4 biến ($D, C, B, A$) cho từng đoạn $a, b, c, d, e, f, g$.
-   - Khoanh nhóm tối đa ($8, 4, 2$ ô) có tận dụng các ô Don't-care `X` để rút ra **biểu thức SOP (Sum of Products) tối thiểu** cho cả 7 đoạn.
-3. **Vẽ mạch logic & Kiểm chứng:**
-   - Từ các biểu thức rút gọn, vẽ sơ đồ mạch bằng cổng logic cơ bản (`AND`, `OR`, `NOT`) cho ít nhất **2 đoạn** (ví dụ đoạn `a` và đoạn `g`) — khuyến khích vẽ đủ 7 đoạn trên Proteus và gắn `LOGICSTATE` (4 bit `D, C, B, A`) + `7SEG-COM-CATHODE` để kiểm tra hiển thị đúng đủ 10 số `0–9`.
-
----
-
-### PHẦN B: LÀM QUEN MÔ PHỎNG TRÊN MODELSIM (CHẠY VÍ DỤ ĐƠN GIẢN)
-
-> Ở phần này, sinh viên **chưa phải tự viết các thiết kế phức tạp**, mà thực hành biên dịch và chạy mô phỏng lại các ví dụ đơn giản có sẵn theo đúng quy trình tại **Phụ lục C** (`vlib work` → `vlog` → `vsim` → `add wave -r /*` → `run -all`).
-
-#### Bài 1.5: Chạy mô phỏng các mạch tổ hợp đơn giản trên ModelSim
-Thực hành biên dịch và quan sát dạng sóng trên ModelSim cho 2 mạch ví dụ cơ bản:
-1. **Ví dụ mạch cổng cơ bản (`half_adder` và `mux2_gate`):**
-   - Lấy mã nguồn Ví dụ 1.2 (`half_adder`) và Ví dụ 1.4 (`mux2_gate`) trong Chương 1.
-   - Chạy mô phỏng trên ModelSim, mở cửa sổ **Wave** (`add wave -r /*`), kiểm tra tất cả tổ hợp ngõ vào và đối chiếu với bảng chân trị.
-2. **Mô phỏng Bộ giải mã BCD sang LED 7 thanh đơn giản trên ModelSim:**
-   - Gõ hoặc mở tệp mẫu `bcd_to_7seg_demo.v` và Testbench `tb_bcd_to_7seg_demo.v` dưới đây:
+#### Câu C1.1: Phân tích danh sách độ nhạy và Dự đoán dạng sóng
+Xét đoạn mã Verilog sau mô tả một mạch tổ hợp:
 
 ```verilog
 `timescale 1ns/1ps
 `default_nettype none
 
-// Module mau: Giai ma BCD (4-bit) sang LED 7 thanh Cathode chung {a,b,c,d,e,f,g}
-module bcd_to_7seg_demo (
-    input  wire [3:0] i_bcd,
-    output reg  [6:0] o_seg
+module mystery_comb (
+    input  wire in_a,
+    input  wire in_b,
+    output reg  out_y
 );
-    always @(*) begin
-        case (i_bcd)
-            4'd0: o_seg = 7'b1111110; // So 0
-            4'd1: o_seg = 7'b0110000; // So 1
-            4'd2: o_seg = 7'b1101101; // So 2
-            4'd3: o_seg = 7'b1111001; // So 3
-            4'd4: o_seg = 7'b0110011; // So 4
-            4'd5: o_seg = 7'b1011011; // So 5
-            4'd6: o_seg = 7'b1011111; // So 6
-            4'd7: o_seg = 7'b1110000; // So 7
-            4'd8: o_seg = 7'b1111111; // So 8
-            4'd9: o_seg = 7'b1111011; // So 9
-            default: o_seg = 7'b0000000; // Tat LED neu ngoai 0..9
-        endcase
-    end
-endmodule
-
-module tb_bcd_to_7seg_demo;
-    reg  [3:0] r_bcd;
-    wire [6:0] w_seg;
-    integer    i;
-
-    bcd_to_7seg_demo u_dut (.i_bcd(r_bcd), .o_seg(w_seg));
-
-    initial begin
-        r_bcd = 4'd0;
-        for (i = 0; i < 12; i = i + 1) begin
-            r_bcd = i[3:0];
-            #10;
-            $display("t=%0t ns | BCD=%2d (%4b) -> SEG(abcdefg)=%7b", $time, r_bcd, r_bcd, w_seg);
-        end
-        $finish;
+    always @(in_a) begin
+        out_y = in_a & in_b;
     end
 endmodule
 
 `default_nettype wire
 ```
 
-   - **Yêu cầu:**
-     1. Biên dịch bằng lệnh `vlog -vlog01compat -lint bcd_to_7seg_demo.v` đảm bảo `0 Errors, 0 Warnings`.
-     2. Chạy mô phỏng `vsim -voptargs=+acc work.tb_bcd_to_7seg_demo`, chụp ảnh cửa sổ **Transcript** và **Wave** hiển thị `r_bcd` (chọn Radix `Unsigned`) và `w_seg` (chọn Radix `Binary`).
-     3. Đối chiếu giá trị từng bit `a, b, c, d, e, f, g` trên sóng ModelSim với bảng chân trị bạn đã lập ở **Bài 1.4**.
-     4. *(Mở rộng nhỏ):* Thử sửa dòng `o_seg` cho các chữ số khi đổi sang LED **Anode chung** (đảo bit `0 ↔ 1`) và chạy lại mô phỏng để kiểm chứng.
+Giả sử tại thời điểm $t = 0\text{ ns}$, Testbench thực hiện phép gán khởi tạo `in_a = 1'b0; in_b = 1'b0;` (làm `in_a` chuyển từ `x` sang `0` nên khối `always @(in_a)` kích hoạt lần đầu và gán `out_y = 0`). Tiến trình kích thích tiếp theo diễn ra như sau:
+- Tại $t = 10\text{ ns}$: `in_b` chuyển từ `0` lên `1`, `in_a` giữ nguyên mức `0`.
+- Tại $t = 20\text{ ns}$: `in_a` chuyển từ `0` lên `1`, `in_b` giữ nguyên mức `1`.
+- Tại $t = 30\text{ ns}$: `in_b` chuyển từ `1` xuống `0`, `in_a` giữ nguyên mức `1`.
+- Tại $t = 40\text{ ns}$: `in_a` chuyển từ `1` xuống `0`, `in_b` giữ nguyên mức `0`.
 
----
+**Yêu cầu:**
+1. Vẽ dạng sóng của `out_y` theo thời gian mô phỏng (ModelSim). Nhận xét thêm: nếu trước $t = 0\text{ ns}$ khối `always @(in_a)` chưa từng được kích hoạt (không có sự kiện trên `in_a`), giá trị ban đầu của `out_y` là gì (`x`)?
+2. Vẽ dạng sóng của `out_y` trên mạch phần cứng thực tế sau khi đoạn mã trên được đưa qua công cụ tổng hợp logic (cổng AND 2 ngõ vào).
+3. Chứng minh rằng tại $10\text{–}20\text{ ns}$ kết quả mô phỏng chỉ *ngẫu nhiên trùng khớp* với mạch thật, còn khoảng sai lệch thực sự duy nhất xảy ra trong $30\text{ ns} \le t < 40\text{ ns}$ (mô phỏng giữ `1` trong khi phần cứng thật ra `0`), và giải thích nguyên nhân gốc rễ.
 
-#### Bài 1.6: Câu hỏi đọc hiểu & Dự đoán dạng sóng (Khởi đầu với Verilog)
-Quan sát đoạn mã đơn giản sau:
+#### Câu C1.2: Phân tích Phần cứng Suy diễn từ Phép gán
+Cho hai đoạn mã Verilog sau:
 
 ```verilog
-module and_demo (
-    input  wire i_a,
-    input  wire i_b,
-    output wire o_y
+// Đoạn mã 1:
+module code_opt1 (
+    input  wire       clk,
+    input  wire [3:0] in_a,
+    input  wire [3:0] in_b,
+    output wire [3:0] out_s
 );
-    assign o_y = i_a & i_b;
+    assign out_s = in_a + in_b;
+endmodule
+
+// Đoạn mã 2:
+module code_opt2 (
+    input  wire       clk,
+    input  wire [3:0] in_a,
+    input  wire [3:0] in_b,
+    output reg  [3:0] out_s
+);
+    always @(posedge clk) begin
+        out_s <= in_a + in_b;
+    end
 endmodule
 ```
 
-1. Nếu cấp `i_a = 1'b0, i_b = 1'b1` từ $t = 0$ đến $10\,\text{ns}$, sau đó nâng `i_a = 1'b1` tại $t = 10\,\text{ns}$ và hạ `i_b = 1'b0` tại $t = 20\,\text{ns}$, hãy vẽ phác thảo dạng sóng của `o_y` từ $0$ đến $30\,\text{ns}$.
-2. Trong bảng chân trị, nếu thay phép `&` bằng `|` hoặc `^`, mạch phần cứng tương ứng là cổng gì? Viết lại đúng 1 dòng `assign` cho cổng đó.
+**Yêu cầu:**
+1. Vẽ sơ đồ khối phần cứng tương ứng được sinh ra bởi công cụ tổng hợp cho Đoạn mã 1 và Đoạn mã 2. Chỉ rõ các khối tổ hợp và các phần tử nhớ nhị phân nếu có.
+2. Giả sử tần số xung clock `clk` là 100 MHz. Ở Đoạn mã 1, nếu ngõ vào `in_a` thay đổi ở giữa chu kỳ clock, ngõ ra `out_s` phản ứng như thế nào? Ở Đoạn mã 2, ngõ ra `out_s` phản ứng như thế nào?
+3. Trong hai đoạn mã trên, đoạn mã nào có khả năng chống lan truyền xung nhọn tạm thời (Glitch) sang tầng mạch tiếp theo tốt hơn? Tại sao?

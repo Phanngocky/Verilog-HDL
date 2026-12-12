@@ -9,7 +9,7 @@
 
 > Các bài tập dưới đây áp dụng cơ chế tham số hóa cá nhân mật độ cao theo 3 chữ số cuối của MSSV ($D_2, D_1, D_0$), chỉ số $M = (D_1 + D_0) \bmod 4 \in \{0,1,2,3\}$ và chuỗi `ID_TAG` theo **Phụ lục C**. Mọi tệp bài nộp phải mở đầu bằng `` `timescale 1ns/1ps `` và `` `default_nettype none `` (kết thúc bằng `` `default_nettype wire ``), đạt `0 Errors, 0 Warnings` ở **cả hai bước `vlog -lint` và `vsim`**.
 
-### PHẦN A: BÀI TẬP CỐT LÕI (Bắt buộc hoàn thành)
+### Phần A: BÀI TẬP CỐT LÕI (Bắt buộc hoàn thành)
 
 #### Bài 2.1: Bắt lỗi cú pháp cổng & Quy tắc kiểu dữ liệu `wire` / `reg` (4 biến thể)
 Cho đoạn mã sau chứa cố ý **đúng 5 nhóm lỗi kỹ thuật nghiêm trọng**:
@@ -74,15 +74,15 @@ Tính $M = (D_1 + D_0) \bmod 4$:
 
 ---
 
-### PHẦN B: BÀI TẬP NÂNG CAO & ỨNG DỤNG (Khuyến khích)
+### Phần B: BÀI TẬP NÂNG CAO & ỨNG DỤNG (Khuyến khích)
 
-#### Bài 2.6: Bộ Cộng/Trừ toàn phần 1-bit kế thừa `src/lib/half_adder.v` (4 biến thể)
-Kế thừa trực tiếp `half_adder_dataflow` từ thư viện lõi `src/lib/half_adder.v` qua `filelist.f`, tính $M = (D_1 + D_0) \bmod 4$:
+#### Bài 2.6: Bộ Cộng/Trừ toàn phần 1-bit kế thừa `half_adder_dataflow` *(Bắt buộc — 45 phút)*
+Tái sử dụng trực tiếp mô-đun `half_adder_dataflow` đã trình bày ở Chương 1 (Mục 1.5.2), tính $M = (D_1 + D_0) \bmod 4$:
 1. Trong `<MSSV>_bai2_6.v`, thiết kế `<MSSV>_full_add_sub_1bit` có 4 ngõ vào (`i_a`, `i_b`, `i_cin`, `i_sub`) và 2 ngõ ra (`o_res`, `o_cout`):
    - $M \in \{0, 2\}$: `i_sub = 0` thực hiện cộng ($a + b + c_{\text{in}}$); `i_sub = 1` thực hiện trừ ($a + \overline{b} + c_{\text{in}}$).
    - $M \in \{1, 3\}$: đảo cực tính `i_sub` (`1` cộng, `0` trừ).
    - Ngoài ra, nếu $M \in \{2, 3\}$, bổ sung thêm ngõ ra cờ lan truyền `o_prop = i_a ^ (i_b ^ sub_eff)` và cờ sinh nhớ `o_gen = i_a & (i_b ^ sub_eff)`.
-2. Bắt buộc ghép từ 2 thực thể `half_adder_dataflow`. Viết Testbench quét đủ 16 tổ hợp.
+2. Ghép từ 2 thực thể `half_adder_dataflow`. Viết Testbench quét đủ 16 tổ hợp.
 
 #### Bài 2.7: Tham số hóa Module nhiều tầng & Kiểm thử Ngẫu nhiên (4 biến thể, không trùng `WIDTH=4`)
 Kế thừa cấu trúc tham số hóa từ Ví dụ 2.3:
@@ -99,9 +99,10 @@ Kế thừa cấu trúc tham số hóa từ Ví dụ 2.3:
 2. Trong `<MSSV>_bai2_8.v`, dùng 2 thực thể `mux4to1_hier` ở tầng 1 và 1 thực thể `mux2_dataflow` ở tầng 2 lắp thành `<MSSV>_mux8to1_hier` chọn 1 trong 8 bit `i_d[7:0]` theo `i_sel[2:0]`.
 3. Viết Testbench quét đủ 8 kênh chọn với 32 mẫu dữ liệu `$random`, đối chiếu với `assign o_y = i_d[i_sel];`.
 
-#### Bài 2.9: Bộ Cộng/Trừ 4-bit phân cấp & Kiểm chứng Bắt buộc Cờ Tràn Số có dấu (Bài gốc kế thừa sang Chương 3 & 4)
+#### Bài 2.9: Bộ Cộng/Trừ 4-bit phân cấp & Kiểm chứng Bắt buộc Cờ Tràn Số có dấu *(Nâng cao — 60 phút · Bài gốc kế thừa sang Chương 3 & 4)*
+*(Lưu ý kế thừa: sau thời hạn nộp Bài 2.9, giảng viên sẽ cung cấp khung mã tham chiếu `<ref>_add_sub_4bit` cho người học cần đối chiếu trước khi thực hiện Bài 3.7 và Bài 4.3).*
 1. Kế thừa 4 thực thể `<MSSV>_full_add_sub_1bit` từ Bài 2.6 để ghép thành bộ cộng/trừ 4-bit `<MSSV>_add_sub_4bit` trong `<MSSV>_bai2_9.v`.
-2. Quy ước số học **bù 2 có dấu 4-bit** (dải biểu diễn từ **$-8$ đến $+7$**, tức `4'b1000` đến `4'b0111`):
+2. Quy ước số học **bù 2 có dấu 4-bit** (dải biểu diễn từ $-8$ đến $+7$, tức `4'b1000` đến `4'b0111`):
    - Phép trừ thực hiện bằng cộng bù 2: $A - B = A + \overline{B} + 1$ (nối `i_cin` của tầng 0 bằng mức tích cực của phép trừ).
    - **Lưu ý cờ nhớ phép trừ:** Khi hiểu không dấu, cờ `o_cout` trong phép trừ bù 2 bằng $\overline{\text{Borrow}}$ (`o_cout = 1` nghĩa là không mượn, `o_cout = 0` nghĩa là có mượn).
    - Xuất cờ báo tràn số có dấu **`o_overflow = w_c3 ^ o_cout`** (cờ này tương đương biểu thức theo bit dấu: `~(a3 ^ b_eff3) & (a3 ^ sum3)`).
@@ -120,7 +121,7 @@ Kế thừa trực tiếp module `adder_4bit` từ Ví dụ 2.2 mà không sửa
 
 ---
 
-### PHẦN C: CÂU HỎI PHÂN TÍCH MÃ & DỰ ĐOÁN DẠNG SÓNG
+### Phần C: CÂU HỎI PHÂN TÍCH MÃ & DỰ ĐOÁN DẠNG SÓNG
 
 #### Câu C2.1: Phân tích Xung đột Nguồn lái giữa `reg` và `output` trên ModelSim 20.1
 Một người viết mã khai báo Testbench như sau để kiểm tra module `adder_4bit`:

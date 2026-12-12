@@ -1,6 +1,6 @@
 # Chương 7. Máy Trạng thái Hữu hạn (FSM), Mô hình hóa Bộ nhớ và Kiến trúc FSMD
 
-> **Mục tiêu Chương 7:** Sau khi hoàn thành chương này, người học nắm vững:
+> **Mục tiêu Chương 7:** Sau khi hoàn thành chương này, người học có thể:
 > 1. Cấu trúc chuẩn tổng hợp của **Máy trạng thái hữu hạn (FSM — *Finite State Machine*)** theo phong cách **2-Always** và **3-Always** trong **Verilog-2001/2005**; tách bạch ba khối (*Thanh ghi trạng thái*, *Logic trạng thái kế tiếp*, *Logic ngõ ra*) và loại bỏ **Latch ngoài ý muốn**.
 > 2. Sự khác biệt về bản chất phần cứng và giản đồ thời gian giữa **Mealy FSM** và **Moore FSM**; kỹ thuật **Chốt ngõ ra qua thanh ghi (*Registered Output FSM*)** để chặn xung nhiễu (*Glitch*) giữa các cạnh clock và tách đường tới hạn ra khỏi khối phía sau.
 > 3. Ba phương án mã hóa trạng thái (**Binary**, **Gray Code**, **One-Hot**) cùng quy tắc thiết kế **Safe FSM** để tự động khôi phục khi rơi vào trạng thái không sử dụng (*Unreachable States*).
@@ -14,9 +14,9 @@
 
 ## 7.1. Kiến trúc FSM chuẩn Tổng hợp: Phân tích Ba khối Chức năng và Phong cách 2-Always vs 3-Always
 
-> **Mục tiêu:** Hiểu rõ cấu trúc 3 khối chức năng phần cứng của FSM và áp dụng thành thạo phong cách viết 2-Always và 3-Always chống sinh Latch ngoài ý muốn.
+> **Mục tiêu:** Hiểu rõ cấu trúc 3 khối chức năng phần cứng của FSM và áp dụng vận dụng phong cách viết 2-Always và 3-Always chống sinh Latch ngoài ý muốn.
 
-Ở Chương 6, ta đã làm quen với Flip-Flop, thanh ghi dịch và bộ đếm. Tuy nhiên, khi một hệ thống số phải thực hiện chuỗi bước điều khiển phức tạp (như giải mã giao thức truyền tin, điều phối đọc/ghi bộ nhớ hoặc phân chia thời gian chạy nhiều khối tính toán), ta cần đến **Máy trạng thái hữu hạn (FSM — *Finite State Machine*)**.
+Ở Chương 6, đã làm quen với Flip-Flop, thanh ghi dịch và bộ đếm. Tuy nhiên, khi một hệ thống số phải thực hiện chuỗi bước điều khiển phức tạp (như giải mã giao thức truyền tin, điều phối đọc/ghi bộ nhớ hoặc phân chia thời gian chạy nhiều khối tính toán), cần đến **Máy trạng thái hữu hạn (FSM — *Finite State Machine*)**.
 
 Một hệ thống FSM đồng bộ chuẩn tổng hợp gồm đúng **3 thành phần phần cứng**:
 1. **Khối Logic trạng thái kế tiếp (*Next-State Logic*):** Mạch tổ hợp (`always @(*)`, dùng phép gán `=`) căn cứ vào trạng thái hiện tại `r_state` và các tín hiệu đầu vào để tính trạng thái tiếp theo `r_next_state`.
@@ -24,30 +24,36 @@ Một hệ thống FSM đồng bộ chuẩn tổng hợp gồm đúng **3 thành
 3. **Khối Logic ngõ ra (*Output Logic*):** Mạch tổ hợp (`always @(*)`) hoặc mạch tuần tự có thanh ghi (*Registered Output*) tạo ra các tín hiệu điều khiển gửi ra ngoại vi hoặc gửi tới Datapath.
 
 <p align="center"><img src="assets/ch07/fig07_fsm_3block_arch.png" alt="Kiến trúc phần cứng 3 khối của Máy trạng thái hữu hạn (FSM)" width="780"/></p>
-<p align="center"><em>Hình 7.1: Sơ đồ cấu trúc phần cứng 3 khối của FSM đồng bộ chuẩn tổng hợp (phân biệt rõ nhánh ngõ ra Moore và đường tổ hợp trực tiếp của nhánh Mealy).</em></p>
+<p align="center"><em>Sơ đồ cấu trúc phần cứng 3 khối của FSM đồng bộ chuẩn tổng hợp (phân biệt rõ nhánh ngõ ra Moore và đường tổ hợp trực tiếp của nhánh Mealy).</em></p>
 
 <p align="center"><img src="assets/ch07/fig07_01_fsm_2always_3always_arch.png" alt="Kiến trúc phần cứng 3 khối của FSM và so sánh phong cách 2-Always với 3-Always" width="780"/></p>
-<p align="center"><em>Hình 7.2: Kiến trúc phần cứng 3 khối của FSM chuẩn tổng hợp và đối chiếu phong cách viết mã <code>2-Always</code> với <code>3-Always</code>.</em></p>
+<p align="center"><em>Hình 7.1: Kiến trúc phần cứng 3 khối của FSM chuẩn tổng hợp và đối chiếu phong cách viết mã <code>2-Always</code> với <code>3-Always</code>.</em></p>
 
 Trong thiết kế vi mạch, tồn tại hai phong cách viết mã chuẩn:
-- **Phong cách `3-Always Style` (Khuyên dùng cho thiết kế phức tạp):** Tách rời ba khối `always` riêng biệt đúng theo sơ đồ phần cứng (*Thanh ghi trạng thái*, *Logic trạng thái kế tiếp*, *Logic ngõ ra*). Khi cần nâng cấp ngõ ra lên dạng có Flip-Flop chốt đồng bộ (*Registered Output*), ta chuyển khối thứ 3 từ `always @(*)` sang `always @(posedge i_clk)` mà không đụng chạm tới logic chuyển trạng thái. *(Lưu ý thời điểm: nếu khối thứ 3 dùng `r_state` và chỉ đổi sang `posedge i_clk`, ngõ ra sẽ **trễ thêm 1 chu kỳ**; để giữ nguyên thời điểm xuất ngõ ra của Moore, khối thứ 3 phải giải mã trước từ **`r_next_state`** — kỹ thuật look-ahead registered output).*
+- **Phong cách `3-Always Style` (Khuyên dùng cho thiết kế phức tạp):** Tách rời ba khối `always` riêng biệt đúng theo sơ đồ phần cứng (*Thanh ghi trạng thái*, *Logic trạng thái kế tiếp*, *Logic ngõ ra*). Khi cần nâng cấp ngõ ra lên dạng có Flip-Flop chốt đồng bộ (*Registered Output*), chuyển khối thứ 3 từ `always @(*)` sang `always @(posedge i_clk)` mà không đụng chạm tới logic chuyển trạng thái. *(Lưu ý thời điểm: nếu khối thứ 3 dùng `r_state` và chỉ đổi sang `posedge i_clk`, ngõ ra sẽ **trễ thêm 1 chu kỳ**; để giữ nguyên thời điểm xuất ngõ ra của Moore, khối thứ 3 phải giải mã trước từ **`r_next_state`** — kỹ thuật look-ahead registered output).*
 - **Phong cách `2-Always Style`:** Giữ nguyên khối `always @(posedge i_clk ...)` cho thanh ghi trạng thái, đồng thời gộp *Next-State Logic* và *Output Logic* vào chung một khối `always @(*)`, hoặc dùng lệnh gán liên tục `assign` gọn nhẹ khi ngõ ra kiểu Moore chỉ kiểm tra một vài trạng thái đơn giản.
 
 | Tiêu chí so sánh | Phong cách `3-Always Style` | Phong cách `2-Always Style` |
 | :--- | :--- | :--- |
 | **Cấu trúc mã nguồn** | 3 khối riêng biệt: State Reg, Next-State, Output | 2 khối: State Reg và Next-State + Output |
-| **Độ rõ ràng phần cứng** | Ánh xạ trực tiếp 100% với 3 khối phần cứng | Ngắn gọn hơn với các FSM đơn giản |
+| **Độ rõ ràng phần cứng** | Ánh xạ trực tiếp với 3 khối phần cứng | Ngắn gọn hơn với các FSM đơn giản |
 | **Chuyển đổi Registered Output** | Dễ tách sang `posedge` (dùng `r_next_state` nếu cần giữ nguyên thời điểm Moore) | Phức tạp hơn khi phải tách lại các tín hiệu |
 | **Nguy cơ nhầm lẫn toán tử** | Thấp vì tách bạch rạch ròi tuần tự và tổ hợp | Dễ nhầm lẫn gán khi gộp chung nhiều logic |
 
+<p align="center"><em>Bảng 7.1: So sánh hai phong cách viết mã FSM tổng hợp (<code>3-Always</code> và <code>2-Always</code>).</em></p>
+
 > [!NOTE]
 > **Góc Vi Mạch:**
-> **Quy tắc bắt buộc chống Latch trong FSM:** Trước câu lệnh `case (r_state)` bên trong khối tổ hợp `always @(*)`, **luôn gán giá trị mặc định cho toàn bộ `r_next_state` và mọi tín hiệu ngõ ra tổ hợp** (ví dụ `r_next_state = S0_IDLE; o_det = 1'b0;`), kết hợp nhánh `default:` ở cuối `case`. Nhờ vậy, ngay cả khi một nhánh `if` không có `else`, công cụ tổng hợp không bao giờ suy diễn ra chốt mức Latch ngoài ý muốn.
+> **Quy ước chống Latch trong FSM:** Trước câu lệnh `case (r_state)` bên trong khối tổ hợp `always @(*)`, **luôn gán giá trị mặc định cho toàn bộ `r_next_state` và mọi tín hiệu ngõ ra tổ hợp** (ví dụ `r_next_state = S0_IDLE; o_det = 1'b0;`), kết hợp nhánh `default:` ở cuối `case`. Nhờ vậy, ngay cả khi một nhánh `if` không có `else`, công cụ tổng hợp không bao giờ suy diễn ra chốt mức Latch ngoài ý muốn.
 
 > [!TIP]
 > **Ô Tự Kiểm Tra 7.1:**
 > 1. Ba khối chức năng phần cứng cơ bản tạo nên một FSM đồng bộ là gì?
 > 2. Việc gán giá trị mặc định cho `r_next_state` ngay đầu khối `always @(*)` mang lại lợi ích gì trong quá trình tổng hợp mạch?
+>
+> *Đáp án gợi ý:*
+> 1. Ba khối gồm: **Thanh ghi trạng thái (*State Register*)**, **Logic trạng thái kế tiếp (*Next-State Logic*)** và **Logic ngõ ra (*Output Logic*)**.
+> 2. Đảm bảo `r_next_state` luôn nhận một giá trị xác định trên mọi nhánh điều khiển kể cả khi nhánh `if` thiếu `else`, từ đó ngăn công cụ tổng hợp suy diễn chốt mức **Latch ngoài ý muốn**.
 
 ---
 
@@ -62,7 +68,7 @@ Xét bài toán kinh điển: thiết kế mạch phát hiện chuỗi bit `"101
 Toàn bộ mã nguồn kiểm chứng nằm trong tệp `ex01_fsm_mealy_moore_101.v`.
 
 <p align="center"><img src="assets/ch07/fig07_02_mealy_vs_moore_101_wave.png" alt="Đối chiếu Mealy FSM với Moore FSM và Registered Output trên bộ phát hiện chuỗi 101" width="780"/></p>
-<p align="center"><em>Hình 7.3: Giản đồ trạng thái và dạng sóng đáp ứng của <code>fsm_101_mealy</code> (3 trạng thái), <code>fsm_101_moore</code> (4 trạng thái) và <code>fsm_101_mealy_reg_out</code>.</em></p>
+<p align="center"><em>Hình 7.2: Giản đồ trạng thái và dạng sóng đáp ứng của <code>fsm_101_mealy</code> (3 trạng thái), <code>fsm_101_moore</code> (4 trạng thái) và <code>fsm_101_mealy_reg_out</code>.</em></p>
 
 ### Bảng chuyển trạng thái của Mealy và Moore FSM
 
@@ -77,6 +83,8 @@ Toàn bộ mã nguồn kiểm chứng nằm trong tệp `ex01_fsm_mealy_moore_10
 | `S2_GOT10` (đã có `10`) | `0` | `S0_IDLE` | `0` |
 | `S2_GOT10` | `1` | `S1_GOT1` *(gối đầu)* | **`1`** |
 
+<p align="center"><em>Bảng 7.2: Bảng chuyển trạng thái Mealy FSM (3 trạng thái) phát hiện chuỗi "101" gối đầu.</em></p>
+
 **Moore FSM — 4 trạng thái, ngõ ra chỉ phụ thuộc `r_state`:**
 
 | Trạng thái hiện tại `r_state` | Ngõ vào `i_in` | Trạng thái kế tiếp `r_next_state` | Ngõ ra `o_det` |
@@ -89,6 +97,8 @@ Toàn bộ mã nguồn kiểm chứng nằm trong tệp `ex01_fsm_mealy_moore_10
 | `S2_GOT10` | `1` | `S3_GOT101` | `0` |
 | `S3_GOT101` *(trạng thái ngõ ra)* | `0` | `S2_GOT10` *(gối đầu)* | **`1`** |
 | `S3_GOT101` | `1` | `S1_GOT1` | **`1`** |
+
+<p align="center"><em>Bảng 7.3: Bảng chuyển trạng thái Moore FSM 4 trạng thái phát hiện chuỗi bit <code>101</code> có gối đầu.</em></p>
 
 ```verilog
 // (a) Mealy FSM 3 trạng thái: Ngõ ra phụ thuộc r_state VÀ i_in
@@ -130,6 +140,10 @@ endmodule
 > **Ô Tự Kiểm Tra 7.2:**
 > 1. Tại sao để nhận dạng cùng một chuỗi bit, máy trạng thái Mealy thường cần ít trạng thái hơn máy trạng thái Moore?
 > 2. Khi ngõ vào `i_in` có xung nhiễu tổ hợp xảy ra giữa chu kỳ xung nhịp, ngõ ra của mô hình FSM nào sẽ bị ảnh hưởng trực tiếp?
+>
+> *Đáp án gợi ý:*
+> 1. Vì ngõ ra của **Mealy** phụ thuộc đồng thời vào trạng thái hiện tại và ngõ vào tức thời `i_in`, nên có thể phát hiện bit cuối ngay trong cùng chu kỳ mà không cần thêm trạng thái kết thúc riêng như Moore.
+> 2. Mô hình **Mealy** (bản tổ hợp), vì tồn tại đường truyền tổ hợp trực tiếp từ `i_in` sang ngõ ra nên nhiễu trên `i_in` giữa chu kỳ có thể xuyên thẳng ra ngoài thành glitch.
 
 ---
 
@@ -137,7 +151,7 @@ endmodule
 
 > **Mục tiêu:** Áp dụng kỹ thuật chốt ngõ ra qua Flip-Flop để chặn xung nhiễu tổ hợp giữa các cạnh clock và tách đường định thời của khối sau khỏi logic giải mã ngõ ra.
 
-Ngõ ra Mealy phản ứng nhanh hơn Moore 1 chu kỳ xung nhịp nhưng nối thẳng ngõ vào `i_in` qua cổng logic ra `o_det` (đường nét đứt màu đỏ ở Hình 7.2). Nếu `i_in` có xung nhiễu tổ hợp giữa chu kỳ, nhiễu sẽ lọt thẳng ra ngoài và cộng dồn trễ vào đường tới hạn của khối kế tiếp. Ngược lại, Moore tuy không nối thẳng từ `i_in` nhưng vẫn còn logic tổ hợp giải mã từ `r_state` nên vẫn có thể phát sinh glitch giải mã và tốn nhiều trạng thái phụ khi số tổ hợp ngõ ra lớn.
+Ngõ ra Mealy phản ứng nhanh hơn Moore 1 chu kỳ xung nhịp nhưng nối thẳng ngõ vào `i_in` qua cổng logic ra `o_det` (đường nét đứt màu đỏ ở Hình 7.1). Nếu `i_in` có xung nhiễu tổ hợp giữa chu kỳ, nhiễu sẽ lọt thẳng ra ngoài và cộng dồn trễ vào đường tới hạn của khối kế tiếp. Ngược lại, Moore tuy không nối thẳng từ `i_in` nhưng vẫn còn logic tổ hợp giải mã từ `r_state` nên vẫn có thể phát sinh glitch giải mã và tốn nhiều trạng thái phụ khi số tổ hợp ngõ ra lớn.
 
 Giải pháp cân bằng chuẩn công nghiệp (**`fsm_101_mealy_reg_out`**) là giữ mô hình chuyển trạng thái gọn nhẹ của Mealy, đồng thời **đưa ngõ ra đi qua một tầng Flip-Flop chốt đồng bộ** theo `posedge i_clk`:
 - **Chặn xung nhiễu giữa hai cạnh xung nhịp:** Mọi xung nhiễu tổ hợp xuất hiện giữa hai cạnh `i_clk` (ngoài cửa sổ *Setup/Hold*) đều bị chặn đứng trước chân `D`; tuy nhiên cần lưu ý nếu xung nhiễu rơi đúng vào cửa sổ *Setup/Hold* thì Flip-Flop vẫn có thể chốt sai.
@@ -162,6 +176,8 @@ end
 | **Độ trễ phản hồi** | Ngay trong chu kỳ hiện tại | Sau cạnh lên `i_clk` tiếp theo | Đồng bộ cạnh lên `i_clk` tiếp theo |
 | **Độ sạch xung và Timing** | Dễ dính Glitch, kéo dài đường tới hạn | Sạch nhiễu ngõ vào, còn trễ giải mã ngõ ra | **Tối ưu cho SoC**: ngõ ra từ chân `Q`, sạch Glitch |
 
+<p align="center"><em>Bảng 7.4: So sánh kiến trúc Mealy FSM, Moore FSM và Registered Output FSM.</em></p>
+
 > [!NOTE]
 > **Góc Vi Mạch:**
 > Trong thiết kế vi mạch tích hợp cỡ lớn (SoC), quy chuẩn kiểm tra giao tiếp giữa các khối IP (Inter-module Interface Rule) luôn khuyến nghị mọi tín hiệu ngõ ra của một khối phải được lái trực tiếp từ chân `Q` của Flip-Flop (*Registered Output*). Điều này giúp các kỹ sư thiết kế vật lý dễ dàng đóng gói định thời (Timing Closure) mà không sợ trễ tổ hợp cộng dồn xuyên qua nhiều khối module.
@@ -170,12 +186,16 @@ end
 > **Ô Tự Kiểm Tra 7.3:**
 > 1. Tại sao kỹ thuật Registered Output FSM lại giúp công cụ tổng hợp đạt được tần số hoạt động cực đại $F_{\max}$ cao hơn?
 > 2. Sự khác biệt về thời điểm xuất hiện xung `o_det` giữa Mealy thông thường và Mealy có Registered Output là bao nhiêu chu kỳ xung nhịp?
+>
+> *Đáp án gợi ý:*
+> 1. Vì hàng Flip-Flop ở ngõ ra FSM **cô lập đường tổ hợp giải mã ngõ ra** khỏi mạch tổ hợp của khối phía sau, chia đường truyền dài thành hai đoạn Register-to-Register ngắn hơn.
+> 2. Bản **Mealy Registered Output** xuất xung `o_det` **trễ hơn 1 chu kỳ xung nhịp** so với Mealy tổ hợp (đổi lại ngõ ra sạch glitch giữa hai cạnh clock).
 
 ---
 
 ## 7.4. Các Phương pháp Mã hóa Trạng thái: Binary, Gray Code, One-Hot và Thiết kế Safe FSM
 
-> **Mục tiêu:** Nắm vững ưu nhược điểm của 3 phương pháp mã hóa trạng thái và áp dụng quy tắc Safe FSM chống treo hệ thống do hiện tượng lật bit ngẫu nhiên.
+> **Mục tiêu:** Giải thích và vận dụng ưu nhược điểm của 3 phương pháp mã hóa trạng thái và áp dụng quy tắc Safe FSM chống treo hệ thống do hiện tượng lật bit ngẫu nhiên.
 
 Khi FSM chuyển từ trạng thái này sang trạng thái khác, việc gán giá trị nhị phân cho từng trạng thái (`localparam`) ảnh hưởng trực tiếp đến số lượng Flip-Flop, tài nguyên bảng tra cứu (LUT), công suất tiêu thụ động và tần số cực đại $F_{\max}$.
 
@@ -202,7 +222,7 @@ endmodule
 ```
 
 <p align="center"><img src="assets/ch07/fig07_03_state_encoding_and_safe_fsm.png" alt="So sánh 3 phương pháp mã hóa trạng thái Binary, Gray, One-Hot và cơ chế Safe FSM" width="780"/></p>
-<p align="center"><em>Hình 7.4: Ba phương án mã hóa trạng thái phổ biến (Binary, Gray, One-Hot) và cơ chế khôi phục trạng thái lỗi trong Safe FSM.</em></p>
+<p align="center"><em>Hình 7.3: Ba phương án mã hóa trạng thái phổ biến (Binary, Gray, One-Hot) và cơ chế khôi phục trạng thái lỗi trong Safe FSM.</em></p>
 
 1. **Mã hóa Nhị phân (*Binary Encoding*):** Gán tuần tự $0, 1, 2, \dots, N-1$. Dùng ít Flip-Flop nhất ($\lceil \log_2 N \rceil$), nhưng khi chuyển giữa hai trạng thái liên tiếp có thể nhiều bit lật cùng lúc (ví dụ từ `2'b01` sang `2'b10` đổi đồng thời 2 bit), gây xung nhiễu chuyển tiếp nếu mạch phía sau giải mã tổ hợp.
 2. **Mã hóa Gray (*Gray Code Encoding*):** Sắp xếp sao cho hai trạng thái chuyển tiếp liền kề chỉ khác nhau đúng **1 bit** (**Khoảng cách Hamming** $= 1$, ví dụ `2'b00 → 2'b01 → 2'b11 → 2'b10`). Nhờ chỉ có 1 bit lật tại mỗi cạnh xung nhịp, mạch giảm thiểu nguy cơ nhiễu chuyển tiếp khi giải mã và giảm công suất chuyển mạch động. *(Lưu ý toán học: đồ thị mã Gray có khoảng cách Hamming bằng 1 là đồ thị hai phía nên chỉ tồn tại chu trình khép kín cho số trạng thái **chẵn** như 4, 6, 8 trạng thái.)*
@@ -212,11 +232,13 @@ endmodule
 | :--- | :---: | :--- | :--- | :--- |
 | **Binary** | $\lceil \log_2 N \rceil$ | Tốn ít Flip-Flop nhất | Logic giải mã phức tạp, nhiều bit lật cùng lúc | Mạch ASIC nhỏ, tiết kiệm diện tích silicon |
 | **Gray Code** | $\lceil \log_2 N \rceil$ | Chỉ 1 bit lật mỗi lần, giảm công suất | Khó áp dụng nếu rẽ nhánh nhiều hoặc chu trình độ dài lẻ | Bộ đếm con trỏ FIFO bất đồng bộ (CDC) |
-| **One-Hot** | $N$ | Logic giải mã cực nhanh, $F_{\max}$ cao nhất | Tốn nhiều Flip-Flop nhất | FSM tốc độ cao trên FPGA |
+| **One-Hot** | $N$ | Logic giải mã nhanh, $F_{\max}$ thường cao (đặc biệt trên FPGA) | Tốn nhiều Flip-Flop nhất | FSM tốc độ cao trên FPGA |
+
+<p align="center"><em>Bảng 7.5: Đối chiếu ba phương án mã hóa trạng thái FSM phổ biến (Binary, Gray Code và One-Hot).</em></p>
 
 ### Thiết kế *Safe FSM* chống treo khi có Trạng thái không dùng (*Unreachable States*)
 
-Nếu FSM có 3 trạng thái dùng mã hóa 2 bit (`2'b00`, `2'b01`, `2'b11`), tổ hợp `2'b10` là **trạng thái thừa**. Với mã hóa One-Hot 4 bit, trong $2^4 = 16$ giá trị có thể có, tới **12 tổ hợp không hợp lệ** (gồm mã toàn `0` và các mã có từ 2 bit `1` trở lên). Trong thực tế vận hành ngoài môi trường (nhiễu nguồn, bức xạ hạt gây hiện tượng *Single-Event Upset* — SEU), một Flip-Flop trạng thái có thể bị lật bất thường đưa FSM lọt vào trạng thái thừa.
+Nếu FSM có 3 trạng thái dùng mã hóa 2 bit (`2'b00`, `2'b01`, `2'b11`), tổ hợp `2'b10` là **trạng thái thừa** *(lưu ý: bộ 3 mã `00/01/11` này chỉ nhằm minh họa khái niệm trạng thái thừa, không phải mã Gray vì chuyển vòng `11 → 00` đổi 2 bit)*. Với mã hóa One-Hot 4 bit, trong $2^4 = 16$ giá trị có thể có, tới **12 tổ hợp không hợp lệ** (gồm mã toàn `0` và các mã có từ 2 bit `1` trở lên). Trong thực tế vận hành ngoài môi trường (nhiễu nguồn, bức xạ hạt gây hiện tượng *Single-Event Upset* — SEU), một Flip-Flop trạng thái có thể bị lật bất thường đưa FSM lọt vào trạng thái thừa.
 
 ```verilog
 // Mẫu viết nhánh default trong RTL cho Safe FSM:
@@ -234,13 +256,17 @@ end
 > [!WARNING]
 > **Góc Vi Mạch (Giới hạn của nhánh `default:` khi Tổng hợp Safe FSM):**
 > 1. **Trình tổng hợp có thể tối ưu xóa mất nhánh `default:`:** Khi bật chế độ tự mã hóa lại FSM (*FSM Auto Encoding*), công cụ tổng hợp (Quartus / Vivado) phân tích thấy các trạng thái thừa không thể đi tới được từ trạng thái Reset (*unreachable*) nên **tự động loại bỏ mạch khôi phục ở nhánh `default:`** để tiết kiệm diện tích. Với mã hóa One-Hot, nếu công cụ rút gọn giải mã chỉ xét từng bit đơn lẻ (`state[k]`), nhánh `default:` cũng không bắt được các mã nhiều bit bằng `1` trừ khi giữ nguyên cấu trúc so sánh đầy đủ.
-> 2. **Cách hiện thực Safe FSM thật sự trên phần cứng:** Ngoài việc viết nhánh `default:` rõ ràng trong RTL, kỹ sư **bắt buộc phải bật tùy chọn/thuộc tính Safe State Machine của từng công cụ tổng hợp** (ví dụ thuộc tính `(* syn_encoding = "safe" *)` trong Intel Quartus hoặc `(* fsm_safe_state = "reset_state" *)` trong AMD/Xilinx Vivado), đồng thời kiểm tra lại trên **báo cáo tổng hợp / Gate-level Netlist** vì **mô phỏng RTL không chứng minh được mạch khôi phục còn tồn tại sau tổng hợp**.
+> 2. **Cách hiện thực Safe FSM thật sự trên phần cứng:** Ngoài việc viết nhánh `default:` rõ ràng trong RTL, nên bật tùy chọn/thuộc tính *Safe State Machine* của từng công cụ tổng hợp (ví dụ thuộc tính `(* syn_encoding = "safe" *)` trong Intel Quartus Prime hoặc `(* fsm_safe_state = "reset_state" *)` trong AMD/Xilinx Vivado — tên và cú pháp chính xác kiểm tra theo tài liệu phiên bản công cụ đang dùng), đồng thời kiểm tra lại trên **báo cáo tổng hợp / Gate-level Netlist** vì **mô phỏng RTL không chứng minh được mạch khôi phục còn tồn tại sau tổng hợp**.
 > 3. Ngoài ra, khi không chỉ định mã hóa cụ thể, công cụ tổng hợp FPGA có thể tự chọn One-Hot hoặc phương án tối ưu khác tùy số trạng thái, cấu trúc LUT và mục tiêu định thời.
 
 > [!TIP]
 > **Ô Tự Kiểm Tra 7.4:**
 > 1. Khoảng cách Hamming giữa hai từ mã trạng thái kế tiếp trong mã hóa Gray Code bằng bao nhiêu?
 > 2. Mục đích chính của việc thiết kế Safe FSM là gì khi vận hành trong môi trường công nghiệp có nhiễu điện từ?
+>
+> *Đáp án gợi ý:*
+> 1. Bằng đúng **1 bit** (chỉ một Flip-Flop đổi trạng thái tại mỗi bước chuyển liền kề).
+> 2. Đảm bảo nếu nhiễu hoặc tia bức xạ làm lật bit đẩy FSM vào trạng thái thừa (*unreachable state*), mạch sẽ tự động phục hồi về trạng thái khởi đầu an toàn (ví dụ `S_IDLE`) thay vì bị treo vĩnh viễn.
 
 ---
 
@@ -249,11 +275,11 @@ end
 > **Mục tiêu:** Mô hình hóa bộ nhớ chỉ đọc ROM nạp từ tệp hex và bộ nhớ RAM hai cổng đơn giản (Simple Dual-Port RAM) chuẩn tổng hợp Block RAM.
 
 Khi thiết kế vi xử lý, bộ đệm truyền thông hoặc bộ lọc số, mảng thanh ghi rời rạc dùng Flip-Flop sẽ chiếm quá nhiều tài nguyên khi kích thước vượt vài trăm bit. Trên **FPGA**, công cụ tổng hợp cung cấp hai tài nguyên nhớ chính:
-- **Distributed LUT RAM:** Suy diễn từ các bảng tra cứu **LUT**, hỗ trợ **đọc bất đồng bộ (*Asynchronous Read*)** ngay trong chu kỳ hiện tại (`assign o_rdata = r_mem[i_raddr];`), phù hợp với các mảng nhỏ dưới $1\text{ Kbit}$.
-- **Block RAM (`BRAM`):** Khối bộ nhớ SRAM cứng tích hợp sẵn trên chip **FPGA**, dung lượng mỗi khối tùy theo hãng sản xuất (ví dụ **AMD/Xilinx** dùng khối $18\text{ Kbit}$ – $36\text{ Kbit}$ `RAMB18/RAMB36`, còn **Intel/Altera** như trên kit DE25 dùng khối **M20K** dung lượng $20\text{ Kbit}$), tiết kiệm hoàn toàn Flip-Flop và LUT nhưng **bắt buộc đọc đồng bộ (*Synchronous Read*)** theo cạnh xung nhịp `posedge i_clk` (ngõ ra trễ đúng 1 chu kỳ clock).
+- **Distributed LUT RAM:** Suy diễn từ các bảng tra cứu **LUT**, hỗ trợ **đọc bất đồng bộ (*Asynchronous Read*)** ngay trong chu kỳ hiện tại (`assign o_rdata = r_mem[i_raddr];`), phù hợp với các mảng nhỏ (khoảng vài trăm bit đến dưới $1\text{ Kbit}$, tùy dòng thiết bị).
+- **Block RAM (`BRAM`):** Khối bộ nhớ SRAM cứng tích hợp sẵn trên chip **FPGA**, dung lượng mỗi khối tùy theo hãng sản xuất (ví dụ **AMD/Xilinx** dùng khối $18\text{ Kbit}$ – $36\text{ Kbit}$ `RAMB18/RAMB36`, còn **Intel/Altera** dùng khối **M20K** dung lượng $20\text{ Kbit}$), tiết kiệm phần lớn Flip-Flop và LUT nhưng **cần đọc đồng bộ (*Synchronous Read*)** theo cạnh xung nhịp `posedge i_clk` (ngõ ra trễ đúng 1 chu kỳ clock).
 
 <p align="center"><img src="assets/ch07/fig07_04_memory_bram_and_sync_fifo.png" alt="So sánh đọc bất đồng bộ LUT RAM với đọc đồng bộ BRAM và cấu trúc Synchronous FIFO" width="780"/></p>
-<p align="center"><em>Hình 7.5: Quy chuẩn suy diễn phần cứng <code>LUT RAM</code> vs <code>BRAM</code> và cơ chế dùng bit mở rộng MSB phân biệt Rỗng/Đầy trong <code>Synchronous FIFO</code>.</em></p>
+<p align="center"><em>Hình 7.4: Quy chuẩn suy diễn phần cứng <code>LUT RAM</code> vs <code>BRAM</code> và cơ chế dùng bit mở rộng MSB phân biệt Rỗng/Đầy trong <code>Synchronous FIFO</code>.</em></p>
 
 #### Ví dụ 7.3: Mô hình hóa bộ nhớ ROM khởi tạo tệp hex, RAM hai cổng đồng bộ và bộ đệm FIFO con trỏ mở rộng MSB
 
@@ -324,12 +350,16 @@ endmodule
 > **Ô Tự Kiểm Tra 7.5:**
 > 1. Điểm khác biệt mấu chốt về thời gian đọc dữ liệu giữa Distributed LUT RAM và Block RAM (BRAM) là gì?
 > 2. Lệnh `$readmemh` trong khối `initial` khác nhau thế nào giữa luồng tổng hợp FPGA và luồng thiết kế ASIC?
+>
+> *Đáp án gợi ý:*
+> 1. **Distributed LUT RAM** hỗ trợ đọc bất đồng bộ (dữ liệu xuất ngay trong cùng chu kỳ theo địa chỉ), còn **Block RAM (BRAM)** yêu cầu đọc đồng bộ theo cạnh xung nhịp (`posedge i_clk`, độ trễ 1 chu kỳ).
+> 2. Trên **FPGA**, công cụ tổng hợp hỗ trợ nạp dữ liệu từ `$readmemh` vào tệp bitstream để khởi tạo sẵn ROM/BRAM; trên **ASIC**, khối `initial` và `$readmemh` không tổng hợp được nên cần dùng Mask ROM cứng hoặc nạp qua bus cấu hình sau khi cấp nguồn.
 
 ---
 
 ## 7.6. Thiết kế Bộ đệm FIFO Đồng bộ (Synchronous FIFO) với Kỹ thuật Con trỏ Mở rộng MSB
 
-> **Mục tiêu:** Cài đặt bộ đệm hàng đợi FIFO đồng bộ và áp dụng kỹ thuật mở rộng con trỏ thêm 1 bit MSB để phân biệt tuyệt đối trạng thái Rỗng và Đầy.
+> **Mục tiêu:** Cài đặt bộ đệm hàng đợi FIFO đồng bộ và áp dụng kỹ thuật mở rộng con trỏ thêm 1 bit MSB để phân biệt rạch ròi trạng thái Rỗng và Đầy.
 
 Bộ đệm **FIFO (*First-In, First-Out*)** là thành phần không thể thiếu để phối ghép tốc độ giữa các khối xử lý không đồng tốc. Trong FIFO đồng bộ sâu $2^W$ ngăn (với `W = ADDR_W`), hai con trỏ ghi `r_wr_ptr` và đọc `r_rd_ptr` quay vòng liên tục từ $0$ đến $2^W - 1$.
 
@@ -337,7 +367,7 @@ Vấn đề nan giải xuất hiện: Khi `r_wr_ptr == r_rd_ptr`, làm sao phân
 
 ### Kỹ thuật Con trỏ mở rộng $(W+1)$ bit
 
-Để giải quyết triệt để, ta **mở rộng mỗi con trỏ thêm 1 bit MSB** thành độ rộng $(W+1)$ bit (`[ADDR_W:0]`):
+Để giải quyết bài toán này, **mở rộng mỗi con trỏ thêm 1 bit MSB** thành độ rộng $(W+1)$ bit (`[ADDR_W:0]`):
 - Các bit thấp `[ADDR_W-1:0]` dùng làm địa chỉ truy xuất ô nhớ thực tế trong mảng RAM.
 - Bit cao nhất `MSB` (`[ADDR_W]`) đóng vai trò đếm số vòng quay (*Wrap-around bit*).
 
@@ -361,7 +391,7 @@ assign o_count    = r_wr_ptr - r_rd_ptr;
 ```
 
 <p align="center"><img src="assets/ch07/fig07_fifo_ptr_msb_logic.png" alt="Kỹ thuật con trỏ mở rộng (W+1) bit trong Synchronous FIFO" width="780"/></p>
-<p align="center"><em>Hình 7.6: Cấu trúc thanh ghi con trỏ mở rộng <code>(W+1)</code> bit tách bit MSB đếm vòng quay khỏi địa chỉ RAM thực để xác định chính xác cờ <code>o_empty</code>, <code>o_full</code> và <code>o_count</code>.</em></p>
+<p align="center"><em>Cấu trúc thanh ghi con trỏ mở rộng <code>(W+1)</code> bit tách bit MSB đếm vòng quay khỏi địa chỉ RAM thực để xác định chính xác cờ <code>o_empty</code>, <code>o_full</code> và <code>o_count</code>.</em></p>
 
 Nhờ phép trừ **số học không dấu modulo** $2^{W+1}$ (hai con trỏ là số nhị phân không dấu $(W+1)$ bit), biểu thức `r_wr_ptr - r_rd_ptr` luôn cho kết quả chính xác số phần tử đang nằm trong hàng đợi từ $0$ đến $2^W$ ngay cả khi con trỏ ghi vừa quay vòng vượt qua giá trị cực đại.
 
@@ -369,28 +399,32 @@ Nhờ phép trừ **số học không dấu modulo** $2^{W+1}$ (hai con trỏ l�
 
 > [!NOTE]
 > **Góc Vi Mạch:**
-> Trong thiết kế hàng đợi công nghiệp, việc bảo vệ an toàn (Safe Guarding) bằng hai tín hiệu nội bộ `w_wr_accept` và `w_rd_accept` là bắt buộc. Điều này bảo đảm nếu phía phát lỡ kích hoạt `i_wr_en` khi FIFO đang đầy, dữ liệu cũ trong bộ đệm vẫn được bảo toàn nguyên vẹn và con trỏ không bị sai lệch.
+> Trong thiết kế hàng đợi công nghiệp, nên bảo vệ an toàn (*Safe Guarding*) bằng hai tín hiệu nội bộ `w_wr_accept` và `w_rd_accept`. Điều này bảo đảm nếu phía phát kích hoạt `i_wr_en` khi FIFO đang đầy, dữ liệu cũ trong bộ đệm vẫn được bảo toàn nguyên vẹn và con trỏ không bị sai lệch.
 
 > [!TIP]
 > **Ô Tự Kiểm Tra 7.6:**
 > 1. Tại sao con trỏ ghi và đọc trong Synchronous FIFO lại cần mở rộng thêm 1 bit có trọng số cao nhất (MSB)?
 > 2. Khi con trỏ ghi là `4'b1010` và con trỏ đọc là `4'b0010` (với FIFO sâu 8 ngăn, $W = 3$), FIFO đang ở trạng thái nào và chứa bao nhiêu phần tử?
+>
+> *Đáp án gợi ý:*
+> 1. Vì khi chỉ dùng $W$ bit địa chỉ, trạng thái **rỗng** và **đầy** đều có `wr_addr == rd_addr`; thêm 1 bit MSB (bit đếm vòng quay) giúp phân biệt rạch ròi: cùng MSB là **rỗng**, khác MSB là **đầy**, tận dụng đủ cả $2^W$ ô nhớ.
+> 2. Hai con trỏ có 3 bit địa chỉ thấp giống nhau (`3'b010`) nhưng khác bit MSB (`1 != 0`) nên FIFO đang **ĐẦY (`o_full = 1`)** và chứa $4'\text{b}1010 - 4'\text{b}0010 = 8$ phần tử.
 
 ---
 
 ## 7.7. Kiến trúc Hệ thống FSMD: Phân tách Control Path và Datapath
 
-> **Mục tiêu:** Nắm vững mô hình kiến trúc chuẩn FSMD và nguyên tắc thiết kế phân tách giữa đường điều khiển (Control Path) và đường dữ liệu (Datapath).
+> **Mục tiêu:** Giải thích và vận dụng mô hình kiến trúc chuẩn FSMD và nguyên tắc thiết kế phân tách giữa đường điều khiển (Control Path) và đường dữ liệu (Datapath).
 
 Trong thiết kế hệ thống số thực thụ, ít khi chỉ có FSM thuần túy hoặc mạch tính toán thuần túy. Mô hình kinh điển cho nhiều bộ điều khiển ngoại vi và bộ tính toán tuần tự nhiều chu kỳ là **FSMD (*Finite State Machine with Datapath*)** *(trong khi các kiến trúc đường ống thông lượng cao — như trình bày ngay ở Mục 7.8 — sử dụng điều khiển phân tán theo từng tầng bằng giao thức `valid`/`ready`/`stall` thay vì một FSM tập trung duy nhất)*:
 - **Control Path (*Đường điều khiển*):** Là một FSM tiếp nhận yêu cầu từ bên ngoài và đọc các **cờ trạng thái (`sts_*`)** từ Datapath, sau đó phát ra tập **tín hiệu điều khiển (`ctrl_*`)** (nạp thanh ghi, chọn MUX, cho phép đếm, kích hoạt tính toán).
 - **Datapath (*Đường dữ liệu*):** Chứa toàn bộ phần tử xử lý dữ liệu (thanh ghi dữ liệu, ALU, bộ dịch, bộ đếm vòng lặp, mảng nhớ). Datapath **chỉ thực thi theo lệnh `ctrl_*`** mà không tự quyết định luồng điều khiển.
 
 <p align="center"><img src="assets/ch07/fig07_fsmd_cp_dp_model.png" alt="Kiến trúc FSMD phân tách Control Path (FSM) và Datapath" width="780"/></p>
-<p align="center"><em>Hình 7.7: Mô hình phân tách Control Path (FSM phát lệnh điều khiển <code>ctrl_*</code>) và Datapath (thực thi phép toán và phản hồi cờ trạng thái <code>sts_*</code>) trong kiến trúc FSMD.</em></p>
+<p align="center"><em>Mô hình phân tách Control Path (FSM phát lệnh điều khiển <code>ctrl_*</code>) và Datapath (thực thi phép toán và phản hồi cờ trạng thái <code>sts_*</code>) trong kiến trúc FSMD.</em></p>
 
 <p align="center"><img src="assets/ch07/fig07_05_fsmd_control_datapath_mcu.png" alt="Kiến trúc FSMD tách Control Path và Datapath cho hệ thống FIFO và MCU ALU Chương 7" width="780"/></p>
-<p align="center"><em>Hình 7.8: Kiến trúc FSMD (Control Path + Datapath) tích hợp FIFO lệnh 8 ngăn và lõi MCU ALU Tuần tự quét 3 LED 7 đoạn từ Chương 6.</em></p>
+<p align="center"><em>Hình 7.5: Kiến trúc FSMD (Control Path + Datapath) tích hợp FIFO lệnh 8 ngăn và lõi MCU ALU Tuần tự quét 3 LED 7 đoạn từ Chương 6.</em></p>
 
 ### Bộ nhân tuần tự Shift-and-Add (`seq_mul_fsmd`)
 
@@ -420,14 +454,18 @@ module seq_mul_fsmd #(
 > **Ô Tự Kiểm Tra 7.7:**
 > 1. Trong kiến trúc FSMD, tín hiệu nào đi từ Datapath sang Control Path và tín hiệu nào đi theo chiều ngược lại?
 > 2. Bộ nhân tuần tự Shift-and-Add đánh đổi thông số gì (diện tích vs thời gian) so với bộ nhân tổ hợp thuần túy?
+>
+> *Đáp án gợi ý:*
+> 1. Từ **Datapath → Control Path** là các **cờ trạng thái** (*Status Signals*, ví dụ `cnt == 0`, `bit_lsb`, `zero`); từ **Control Path → Datapath** là các **tín hiệu điều khiển** (*Control Signals*, ví dụ `load`, `shift_en`, `add_en`).
+> 2. Bộ nhân tuần tự tiết kiệm mạnh **diện tích silicon** (chỉ dùng 1 bộ cộng + thanh ghi dịch) để đánh đổi lấy **thời gian thực thi dài hơn** (cần $W$ chu kỳ xung nhịp thay vì 1 chu kỳ).
 
 ---
 
 ## 7.8. Điều khiển Đường ống (Pipeline Control: Valid/Ready, Stall, Skid Buffer và Flush)
 
-> **Mục tiêu:** Thiết kế được tầng đường ống có điều khiển lưu lượng chuẩn công nghiệp (`pipe_stage`, `skid_buffer`, `sideband_delay`); làm chủ giao thức bắt tay `valid`/`ready`, cơ chế xử lý áp ngược (*back-pressure*), xóa đường ống (*flush*) và hiểu cơ sở xung đột dữ liệu RAW.
+> **Mục tiêu:** Thiết kế được tầng đường ống có điều khiển lưu lượng chuẩn công nghiệp (`pipe_stage`, `skid_buffer`, `sideband_delay`); áp dụng giao thức bắt tay `valid`/`ready`, cơ chế xử lý áp ngược (*back-pressure*), xóa đường ống (*flush*) và hiểu cơ sở xung đột dữ liệu RAW.
 
-Khi đã có nền tảng FSM, bộ đệm FIFO và FSMD ở các mục trước, ta bước sang kỹ thuật cốt lõi giúp tăng tốc độ xử lý của vi mạch số hiện đại: **Đường ống (*Pipelining*) có cơ chế điều khiển lưu lượng**. Chèn thanh ghi giữa các khối tổ hợp chỉ mới là phần khung dữ liệu; để hệ thống hoạt động đúng khi phía phát ngừng gửi hoặc phía nhận bị nghẽn, ta bắt buộc phải xây dựng lớp **Điều khiển Đường ống (*Pipeline Control*)**.
+Khi đã có nền tảng FSM, bộ đệm FIFO và FSMD ở các mục trước, phần này trình bày kỹ thuật cốt lõi giúp tăng tốc độ xử lý của vi mạch số hiện đại: **Đường ống (*Pipelining*) có cơ chế điều khiển lưu lượng**. Chèn thanh ghi giữa các khối tổ hợp chỉ mới là phần khung dữ liệu; để hệ thống hoạt động đúng khi phía phát ngừng gửi hoặc phía nhận bị nghẽn, cần phải xây dựng lớp **Điều khiển Đường ống (*Pipeline Control*)**.
 
 ### 7.8.1. Thông số Cơ bản: Độ trễ (*Latency*), Thông lượng (*Throughput*) và Chênh lệch Tầng
 Xét một khối tính toán tổ hợp có tổng độ trễ $T_{\text{comb}}$ được chia thành $K$ tầng nối tiếp ngăn cách bởi thanh ghi đường ống, với độ trễ từng tầng là $T_1, T_2, \dots, T_K$:
@@ -495,14 +533,14 @@ endmodule
 
 Lưu ý biểu thức `assign o_ready = (~o_valid) | i_ready;`: nếu tầng hiện tại đang trống (`o_valid == 0`, tức đang chứa *Bubble*), nó vẫn mở `o_ready = 1` để nhận gói mới ngay cả khi phía sau đang nghẽn (`i_ready == 0`), giúp tự động nén bỏ các khoảng trống trong đường ống.
 
-### 7.8.4. Lan truyền Áp ngược (*Back-Pressure*) và Giải pháp Bộ đệm Trượt (*Skid Buffer*)
+### 7.8.4. Lan truyền Áp ngược (*Back-Pressure*) và Giải pháp Bộ đệm Trượt (*Skid Buffer*) *(Nâng cao — Đọc thêm)*
 Khi ghép nối tiếp $K$ tầng `pipe_stage`, đường dữ liệu và đường `valid` đã được cắt bởi Flip-Flop ở mỗi tầng, nhưng hãy nhìn đường phản hồi áp ngược (`ready`):
 
 $$
 \mathrm{ready}_1 = \overline{\mathrm{valid}_1} \lor \bigl(\overline{\mathrm{valid}_2} \lor (\dots \lor \mathrm{ready}_{\text{in}})\bigr)
 $$
 
-Tín hiệu `ready` đi **xuyên tổ hợp ngược qua toàn bộ $K$ tầng** trong cùng một chu kỳ! Khi $K$ lớn, chính chuỗi cổng OR của đường `ready` trở thành đường tới hạn mới bóp nghẹt $f_{\max}$.
+Tín hiệu `ready` đi **xuyên tổ hợp ngược qua toàn bộ** $K$ **tầng** trong cùng một chu kỳ! Khi $K$ lớn, chính chuỗi cổng OR của đường `ready` trở thành đường tới hạn mới bóp nghẹt $f_{\max}$.
 
 Giải pháp chuẩn công nghiệp là chèn một tầng **Bộ đệm Trượt (*Skid Buffer* — bộ đệm 2 ô nhớ)** tại các điểm cần cắt đường tổ hợp `ready`:
 - Gồm hai ô thanh ghi: **ô chính (`r_main_valid`, `r_main_data`)** nối thẳng ra `o_valid`/`o_data`, và **ô phụ trượt (`r_skid_valid`, `r_skid_data`)** làm vùng đệm dự phòng.
@@ -510,9 +548,9 @@ Giải pháp chuẩn công nghiệp là chèn một tầng **Bộ đệm Trượ
 - Khi phía sau đột ngột kéo `i_ready = 0` trong lúc `o_ready` vẫn đang bằng `1` (do đã chốt từ chu kỳ trước), gói dữ liệu đang trượt vào ở chu kỳ đó sẽ được hứng an toàn vào ô `r_skid`, đồng thời chu kỳ kế tiếp `o_ready` hạ xuống `0` để báo phía trước dừng lại. Khi phía sau mở `i_ready = 1` trở lại, ô `r_skid` được đẩy lên ô `r_main` đúng thứ tự mà không mất gói, không trùng gói và vẫn duy trì thông lượng 1 gói/chu kỳ.
 
 <p align="center"><img src="assets/ch07/fig07_pipeline_3stage_skid.png" alt="Kiến trúc đường ống 3 tầng mcu_alu_pipe3_ctrl có điều khiển Valid/Ready, Skid Buffer và Flush" width="780"/></p>
-<p align="center"><em>Hình 7.9: Kiến trúc đường ống 3 tầng <code>mcu_alu_pipe3_ctrl</code> (Ví dụ 7.5): đường dữ liệu xuôi qua 2 tầng <code>pipe_stage</code> + 1 tầng <code>skid_buffer</code> cắt đứt đường tổ hợp áp ngược <code>ready</code>, cùng đường điều khiển xóa đồng bộ <code>i_flush</code>.</em></p>
+<p align="center"><em>Kiến trúc đường ống 3 tầng <code>mcu_alu_pipe3_ctrl</code> (Ví dụ 7.5): đường dữ liệu xuôi qua 2 tầng <code>pipe_stage</code> + 1 tầng <code>skid_buffer</code> cắt đứt đường tổ hợp áp ngược <code>ready</code>, cùng đường điều khiển xóa đồng bộ <code>i_flush</code>.</em></p>
 
-### 7.8.5. Xóa Đường ống (*Flush*), Bong bóng (*Bubble*) và Căn thời gian Tín hiệu đi kèm (*Sideband Alignment*)
+### 7.8.5. Xóa Đường ống (*Flush*), Bong bóng (*Bubble*) và Căn thời gian Tín hiệu đi kèm (*Sideband Alignment*) *(Nâng cao — Đọc thêm)*
 - **Flush (*Xóa đường ống*):** Khi hệ thống cần hủy bỏ các phép tính đang bay trong đường ống (ví dụ CPU dự đoán sai nhánh rẽ hoặc có lệnh ngắt khẩn cấp), tín hiệu `i_flush = 1` lập tức xóa đồng bộ toàn bộ các bit `o_valid` (và `r_main_valid`/`r_skid_valid` trong `skid_buffer`) về `0` tại cạnh lên xung nhịp kế tiếp. Dữ liệu cũ tự động trở thành vô hiệu mà không cần xóa thanh ghi dữ liệu.
 - **Bubble (*Bong bóng*):** Là một tầng trống (`o_valid = 0`) xuất hiện tự nhiên khi nguồn phát tạm ngưng gửi dữ liệu (`i_valid = 0`) hoặc do chèn một nhịp nghỉ để giải quyết phụ thuộc dữ liệu.
 - **Căn thời gian Tín hiệu đi kèm (*Sideband Timing Alignment*):** Các tín hiệu phụ trợ không đi qua khối tính toán (như mã nhận diện gói `tag`, cờ chế độ `bcd_mode`, địa chỉ thanh ghi đích) phải được đưa qua đúng số tầng thanh ghi song song với Datapath (hoặc đóng gói chung vào bus `i_data` của `pipe_stage`, hoặc đi qua module `sideband_delay #(W, DEPTH)` dùng chung tín hiệu Enable/Stall) để tới ngõ ra khớp chính xác cùng một chu kỳ với kết quả tính toán.
@@ -527,9 +565,12 @@ Do lệnh 2 đọc `R1` trước khi lệnh 1 kịp ghi xong vào Register File,
 - **Chuyển tiếp dữ liệu (*Forwarding / Bypassing*):** Nối thẳng một đường dây tắt từ ngõ ra thanh ghi `EX/WB` quay ngược về bộ MUX chọn toán hạng ở đầu vào ALU của tầng `EX`. Lệnh 2 nhận ngay giá trị `R1` mới nhất mà không cần dừng đường ống, giữ nguyên thông lượng 1 lệnh/chu kỳ.
 
 #### Ví dụ 7.5: Kiểm chứng Đường ống 3 tầng MCU ALU có Valid/Ready, Skid Buffer và Flush bằng Scoreboard
+
+> **Kiến thức cần có trước:** Mô hình kiểm chứng **Scoreboard theo độ trễ** và **BFM Back-Pressure** trong Ví dụ 7.5 được trình bày chi tiết tại **Chương 8, Mục 8.6.1** (người học có thể đọc lướt ý tưởng tại đây và quay lại sau khi học Chương 8).
+
 Tệp `src/ch07/ex05_pipeline_control.v` cài đặt đầy đủ 4 khối `pipe_stage`, `skid_buffer`, `sideband_delay` và đường ống 3 tầng `mcu_alu_pipe3_ctrl`. Testbench `tb_ex05_pipeline_control.v` tích hợp **Scoreboard dạng hàng đợi FIFO tham chiếu**, phát ngẫu nhiên đồng thời cả `i_valid` lẫn áp ngược `i_ready` (~50% chu kỳ làm việc), tự động kiểm tra:
-- Bất biến ổn định khi bị nghẽn (`o_valid && !i_ready` thì chu kỳ sau `o_valid`, `o_tag`, `o_res` giữ nguyên 100%).
-- Không mất gói, không trùng gói, đúng thứ tự tuyệt đối qua 80 giao dịch ngẫu nhiên.
+- Bất biến ổn định khi bị nghẽn (`o_valid && !i_ready` thì chu kỳ sau `o_valid`, `o_tag`, `o_res` giữ nguyên không đổi).
+- Không mất gói, không trùng gói, đúng thứ tự qua 80 giao dịch ngẫu nhiên.
 - Cơ chế `i_flush` xóa sạch 2 gói đang nghẽn trong đường ống và phục hồi truyền nhận bình thường sau đó.
 
 Kết quả thực thi trên ModelSim (`Errors: 0, Warnings: 0`):
@@ -540,12 +581,16 @@ Kết quả thực thi trên ModelSim (`Errors: 0, Warnings: 0`):
 
 > [!NOTE]
 > **Góc Vi Mạch:**
-> Khi nối các tầng đường ống dài trong SoC, kỹ sư luôn chạy phân tích định thời tĩnh (STA) cho cả đường đi xuôi (`data`/`valid`) lẫn đường đi ngược (`ready`). Chỉ cần đặt 1 tầng `skid_buffer` sau mỗi 2–4 tầng `pipe_stage`, ta vừa chặn đứng đường tổ hợp `ready`, vừa tránh tốn gấp đôi thanh ghi ở mọi tầng.
+> Khi nối các tầng đường ống dài trong SoC, kỹ sư cần chạy phân tích định thời tĩnh (STA) cho cả đường đi xuôi (`data`/`valid`) lẫn đường đi ngược (`ready`). Ví dụ minh họa: chèn 1 tầng `skid_buffer` sau mỗi 2–4 tầng `pipe_stage` (số tầng cụ thể giữa hai `skid_buffer` phụ thuộc tần số mục tiêu và kết quả STA) giúp vừa cắt đường tổ hợp `ready`, vừa tránh tốn gấp đôi thanh ghi ở mọi tầng.
 
 > [!TIP]
 > **Ô Tự Kiểm Tra 7.8:**
 > 1. Tại sao trong `pipe_stage`, nhánh `if (!i_rst_n)` chỉ đưa `o_valid <= 1'b0` mà không đặt `o_data <= 0`?
 > 2. Điểm khác biệt cốt lõi về đường định thời giữa `pipe_stage` và `skid_buffer` đối với tín hiệu `o_ready` là gì?
+>
+> *Đáp án gợi ý:*
+> 1. Vì khi `o_valid = 0`, tầng hạ lưu và Testbench đều bỏ qua `o_data`; không kéo mạng Reset tới toàn bộ hàng trăm Flip-Flop dữ liệu giúp giảm diện tích, giảm tải fan-out cây Reset và thuận lợi cho định thời.
+> 2. Ở `pipe_stage`, `o_ready = ~o_valid | i_ready` tạo **đường tổ hợp xuyên ngược** qua nhiều tầng (làm giảm $f_{\max}$ khi đường ống dài); còn `skid_buffer` xuất `o_in_ready` trực tiếp từ Flip-Flop (`~r_skid_valid`), cắt đứt đường tổ hợp áp ngược mà vẫn giữ thông lượng 1 gói/chu kỳ.
 
 ---
 
@@ -564,7 +609,7 @@ Kết quả thực thi trên ModelSim (`Errors: 0, Warnings: 0`):
    - Tại `ST_HOLD`, hệ thống duy trì kết quả trên màn hình LED 7 đoạn trong đúng `HOLD_CYCLES` chu kỳ trước khi rút lệnh kế tiếp. Về bản chất điều khiển lưu lượng (Mục 7.8), `ST_HOLD` chính là mô hình **áp ngược / nghẽn phía nhận (*downstream back-pressure / stall*)**: khối hiển thị chậm giữ chặt phía sau khiến FIFO phải lưu đệm các gói lệnh đến nhanh ở phía trước.
 3. **Datapath kế thừa từ Chương 5 và Chương 6:** Sử dụng lại toàn bộ module `mcu_alu_seq_scan_top` điều khiển bus quét 3 LED 7 đoạn (`o_seg_scan[6:0]`, `o_digit_sel[2:0]`), hỗ trợ đầy đủ chế độ Hex và BCD thập phân (gồm thông báo lỗi `"Err"` khi chia cho 0).
 
-Trong Testbench `tb_ex04_fsmd_mul_and_mcu_batch.v`, ta nạp liên tiếp 4 gói lệnh vào FIFO, kích hoạt máy FSMD tự động xử lý và quan sát số đếm `o_fifo_count` rút dần từ 4 về 0, đối chiếu kết quả từng nhịp hiển thị với độ chính xác tuyệt đối.
+Trong Testbench `tb_ex04_fsmd_mul_and_mcu_batch.v`, Testbench nạp liên tiếp 4 gói lệnh vào FIFO, kích hoạt máy FSMD tự động xử lý và quan sát số đếm `o_fifo_count` rút dần từ 4 về 0, đối chiếu kết quả từng nhịp hiển thị với độ chính xác.
 
 > [!NOTE]
 > **Góc Vi Mạch:**
@@ -574,6 +619,10 @@ Trong Testbench `tb_ex04_fsmd_mul_and_mcu_batch.v`, ta nạp liên tiếp 4 gói
 > **Ô Tự Kiểm Tra 7.9:**
 > 1. Trạng thái `ST_HOLD` trong Control Path của hệ thống xử lý lệnh theo lô đóng vai trò gì về cả mặt hiển thị lẫn mặt điều khiển lưu lượng (*back-pressure*)?
 > 2. Khi FIFO đang rỗng (`o_fifo_empty = 1`), FSM Control Path sẽ dừng ở trạng thái nào?
+>
+> *Đáp án gợi ý:*
+> 1. Về hiển thị, `ST_HOLD` giữ ổn định kết quả ALU trên 3 LED 7 đoạn đủ `HOLD_CYCLES` để mắt người quan sát; về điều khiển lưu lượng, `ST_HOLD` đóng vai trò **phía nhận bị nghẽn (*back-pressure*)** tạm dừng rút lệnh mới khỏi FIFO cho đến khi hiển thị xong.
+> 2. Khi `o_fifo_empty = 1`, FSM chờ ở trạng thái khởi đầu **`ST_IDLE`** cho đến khi có gói lệnh mới được ghi vào FIFO.
 
 ---
 
@@ -605,6 +654,15 @@ Kịch bản `run_all_ch07.do` tự động biên dịch nghiêm ngặt `vlog -v
 # PASS: ex05_pipeline_control verified cleanly (tx=79, rx=77, 0 Errors).
 ```
 
+
+### Tóm tắt Chương 7 & Nguyên tắc Cốt lõi
+
+- **Kiến trúc FSM chuẩn tổng hợp:** Tách bạch ba khối (*Thanh ghi trạng thái*, *Logic trạng thái kế tiếp*, *Logic ngõ ra*) theo phong cách 2-Always hoặc 3-Always; luôn gán mặc định đầu khối tổ hợp và có nhánh `default` để tránh Latch và hỗ trợ Safe FSM.
+- **Mealy vs Moore & Registered Output:** Mealy phản ứng nhanh hơn 1 chu kỳ nhưng dễ lọt nhiễu từ ngõ vào; chốt ngõ ra qua Flip-Flop (*Registered Output*) chặn glitch giữa chu kỳ và tách đường tới hạn sang khối sau.
+- **Chọn mã hóa trạng thái theo đích phần cứng:** Binary tiết kiệm Flip-Flop, One-Hot thường đạt $f_{\max}$ tốt trên FPGA, Gray Code đổi đúng 1 bit giữa hai trạng thái kề nhau.
+- **Bộ nhớ chuẩn tổng hợp:** Khối nhớ lớn nên dùng đọc đồng bộ để suy diễn Block RAM (BRAM); hành vi đọc-khi-ghi phụ thuộc thiết bị nên cần logic bypass tường minh khi có yêu cầu chặt chẽ.
+- **FIFO đồng bộ con trỏ** $(W+1)$ **bit:** Mở rộng 1 bit MSB giúp phân biệt rỗng/đầy gọn nhẹ và tận dụng trọn vẹn $2^W$ ô nhớ; bổ sung giao diện `o_ready`/`o_rvalid` để ghép nối chuẩn với đường ống.
+- **Tách FSMD và Điều khiển đường ống:** FSMD phân tách *Control Path* và *Datapath*; đường ống tuân thủ ba luật bắt tay `valid`/`ready`, chỉ Reset bit `valid`, dùng `skid_buffer` để cắt đường tổ hợp áp ngược và dùng `i_flush` để hủy gói khi cần.
 
 ### Bảng Kế thừa IP Chương 7
 

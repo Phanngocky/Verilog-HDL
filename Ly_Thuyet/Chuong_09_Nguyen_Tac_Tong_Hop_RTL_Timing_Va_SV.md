@@ -1,10 +1,10 @@
 # Chương 9. Nguyên tắc Tổng hợp RTL, Định thời Cơ bản (STA) và Cầu nối sang SystemVerilog
 
-> **Mục tiêu Chương 9:** Sau khi hoàn thành chương này, người học nắm vững:
+> **Mục tiêu Chương 9:** Sau khi hoàn thành chương này, người học có thể:
 > 1. Cách công cụ tổng hợp (**Synthesis**) ánh xạ từng cấu trúc **RTL** (*Register Transfer Level*) sang phần cứng thực tế và kiểm soát tối ưu bộ ba **PPA** (*Power, Performance, Area*) thông qua kỷ luật độ rộng bit và phép toán lũy thừa $2^k$.
 > 2. Nguyên lý **Phân tích Định thời Tĩnh (STA — *Static Timing Analysis*)** trên đường dẫn *Register-to-Register*: hai phương trình điều kiện **Setup Time** (quyết định tần số tối đa $f_{\max}$) và **Hold Time** (độc lập với tần số clock).
 > 3. Hai kỹ thuật tối ưu **RTL** cốt lõi trong công nghiệp: **Pipelining** (*kỹ thuật đường ống*) và **Resource Sharing** (*chia sẻ tài nguyên phần cứng*).
-> 4. Bộ **Quy tắc Thiết kế Vi mạch (*IC Design Coding Guidelines*)**: nghiêm cấm **Gated Clock** thủ công bằng cổng logic, thay bằng **Clock Enable** đồng bộ hoặc tế bào **ICG** (*Integrated Clock Gating*), kiểm soát chặt phép toán có dấu `$signed`.
+> 4. Bộ **Quy tắc Thiết kế Vi mạch (*IC Design Coding Guidelines*)**: không khuyến nghị **Gated Clock** thủ công bằng cổng logic, thay bằng **Clock Enable** đồng bộ hoặc tế bào **ICG** (*Integrated Clock Gating*), kiểm soát chặt phép toán có dấu `$signed`.
 > 5. Nhập môn **Đa miền Xung nhịp (CDC — *Clock Domain Crossing*)**: hiện tượng **Siêu ổn định (*Metastability*)**, thiết kế **Bộ đồng bộ 2 Flip-Flop (`sync_2ff_cdc`)**, bắt tay **Toggle CDC Handshake** và tích hợp nâng cấp **Hệ thống MCU ALU Đa miền Xung nhịp** kế thừa từ Chương 5 và Chương 6.
 > 6. Bảng đối chiếu chuyển tiếp trực tiếp từ **Verilog-2001/2005 (IEEE 1364-2001/2005)** sang **SystemVerilog RTL (IEEE 1800)** làm hành trang cho các môn thiết kế **SoC** và kiểm chứng **UVM**.
 
@@ -22,17 +22,19 @@ Khi nạp mã RTL vào công cụ tổng hợp (như *Design Compiler* cho **ASI
 <p align="center"><em>Hình 9.1: Ánh xạ các phép toán RTL sang phần cứng sau tổng hợp và ảnh hưởng tới diện tích, tốc độ (PPA).</em></p>
 
 Bốn nguyên tắc kiểm soát tài nguyên phần cứng ngay từ khi viết mã Verilog:
-1. **Kiểm soát chặt độ rộng bit (tránh lạm dụng `integer` trong RTL tổng hợp):** Khai báo `integer cnt;` tạo thanh ghi mặc định **32 bit có dấu**. Nếu chỉ cần đếm từ `0` đến `9`, khai báo đúng `reg [3:0] cnt;` tiết kiệm tới **87,5% số Flip-Flop** và giảm tải bộ cộng so sánh.
-2. **Phép nhân/chia hằng số** $2^k$ **vs tổng quát:** Nhân hoặc chia cho lũy thừa $2^k$ (như `a << 2`, `a >> 3`) chỉ là **nối lại dây dẫn (*bit-wiring*)** — tốn **0 cổng logic** và **0 ns trễ**. Ngược lại, phép nhân hai biến (`a * b`) tạo ra mạng cộng từng phần (*Array Multiplier*) hoặc khối **DSP** (*Digital Signal Processing*) chuyên dụng; còn phép chia `/` hoặc chia dư `%` với số chia không phải $2^k$ sẽ sinh khối mạch tổ hợp khổng lồ (hoặc báo lỗi tổng hợp nếu rộng bit lớn).
-3. **`if-else-if` vs `case`:** Như đã chứng minh ở Chương 5, chuỗi `if-else-if` dài ánh xạ thành chuỗi **MUX ưu tiên (*Priority MUX*)** làm trễ tăng tuyến tính theo số nhánh; ngược lại, `case` với các hằng số loại trừ lẫn nhau tạo **MUX song song (*Parallel MUX*)** cân bằng trễ tốt hơn.
+1. **Kiểm soát chặt độ rộng bit (tránh lạm dụng `integer` trong RTL tổng hợp):** Khai báo `integer cnt;` tạo thanh ghi mặc định **32 bit có dấu**. Nếu chỉ cần đếm từ `0` đến `9`, khai báo đúng `reg [3:0] cnt;` có thể tiết kiệm tối đa tới **87,5% số Flip-Flop** (nếu công cụ tổng hợp không tự cắt bớt các bit không dùng) và giúp mã RTL rõ ý định phần cứng.
+2. **Phép nhân/chia hằng số** $2^k$ **vs tổng quát:** Nhân hoặc chia cho lũy thừa $2^k$ (như `a << 2`, `a >> 3`) chỉ là **nối lại dây dẫn (*bit-wiring*)** — tốn **0 cổng logic** (chỉ chịu trễ đi dây nhỏ). Ngược lại, phép nhân hai biến (`a * b`) tạo ra mạng cộng từng phần (*Array Multiplier*) hoặc khối **DSP** (*Digital Signal Processing*) chuyên dụng; còn phép chia `/` hoặc chia dư `%` với số chia không phải $2^k$ thường sinh khối mạch tổ hợp lớn (hoặc bị công cụ tổng hợp từ chối khi rộng bit lớn).
+3. **`if-else-if` vs `case`:** Như đã phân tích ở Chương 5, chuỗi `if-else-if` dài mang ngữ nghĩa **ưu tiên tuần tự** nên thường ánh xạ thành chuỗi **MUX ưu tiên (*Priority MUX*)**; ngược lại, `case` với các hằng số loại trừ lẫn nhau cho phép tổng hợp thành **MUX song song (*Parallel MUX*)** cân bằng trễ tốt hơn *(cấu trúc mạch thực tế sau tối ưu hóa phụ thuộc công cụ tổng hợp — khi các nhánh `if-else-if` loại trừ nhau, công cụ có thể sinh mạch tương đương)*.
 4. **Hạn chế so sánh quá rộng không cần thiết:** Biểu thức `if (r_cnt >= 16'd1000)` kéo theo mạch so sánh độ lớn 16 bit; nếu chọn ngưỡng đếm là $2^k$ hoặc đếm lùi về `0` (`r_cnt == 0`), mạch chỉ cần một cổng **NOR** kiểm tra bit `0` cực nhanh.
 
 | Cấu trúc Verilog RTL | Phần cứng suy diễn | Ảnh hưởng tới PPA |
 | :--- | :--- | :--- |
-| `a << k` hoặc `a >> k` ($k$ là hằng số) | Đổi vị trí nối dây dẫn (*Hardwired*) | 0 cổng logic, 0 trễ, tiêu thụ 0 công suất |
+| `a << k` hoặc `a >> k` ($k$ là hằng số) | Đổi vị trí nối dây dẫn (*Hardwired*) | 0 cổng logic, chỉ chịu trễ đi dây nhỏ |
 | `a * b` (hai biến $W$-bit) | Mảng cộng Array Multiplier / Khối DSP | Tốn nhiều diện tích, đường trễ tổ hợp dài |
-| `if - else if - else` | Chuỗi MUX ưu tiên nối tiếp | Trễ tăng theo chiều dài chuỗi điều kiện |
-| `case` với các nhánh loại trừ | Cây MUX song song cân bằng | Trễ đồng đều, tốc độ cao hơn chuỗi MUX ưu tiên |
+| `if - else if - else` | Ngữ nghĩa ưu tiên (thường thành chuỗi MUX) | Trễ tăng theo chiều dài chuỗi (tùy tối ưu công cụ) |
+| `case` với các nhánh loại trừ | Thường thành cây MUX song song cân bằng | Trễ đồng đều hơn (kết quả cụ thể tùy công cụ) |
+
+<p align="center"><em>Bảng 9.1: Ánh xạ một số cấu trúc Verilog RTL điển hình sang phần cứng và ảnh hưởng tới PPA.</em></p>
 
 > [!NOTE]
 > **Góc Vi Mạch:**
@@ -41,20 +43,30 @@ Bốn nguyên tắc kiểm soát tài nguyên phần cứng ngay từ khi viết
 > [!TIP]
 > **Ô Tự Kiểm Tra 9.1:**
 > 1. Tại sao phép nhân với hằng số $8$ (`a * 8` hoặc `a << 3`) lại không tiêu tốn cổng logic nào trên phần cứng silicon?
-> 2. Sự khác biệt về cấu trúc phần cứng giữa chuỗi `if - else if` nhiều nhánh và câu lệnh `case` song song là gì?
+> 2. Sự khác biệt về cấu trúc phần cứng giữa chuỗi `if - else if` nhiều nhánh và câu lệnh `case` với các nhãn loại trừ nhau là gì?
+>
+> *Đáp án gợi ý:*
+> 1. Vì nhân với $8 = 2^3$ trong hệ nhị phân chỉ là dịch vị trí dây sang trái 3 bit và nối 3 bit thấp xuống `0` (*bit-wiring*), không cần mạch cộng hay bộ nhân (chỉ chịu trễ đi dây vật lý rất nhỏ).
+> 2. Chuỗi `if - else if` mang ngữ nghĩa **ưu tiên tuần tự** nên thường ánh xạ thành chuỗi MUX nối tiếp có trễ tăng theo số nhánh, còn `case` với các nhánh loại trừ nhau cho phép công cụ ánh xạ thành cây **MUX song song** cân bằng trễ tốt hơn (cấu trúc cụ thể sau tối ưu hóa tùy thuộc vào công cụ tổng hợp).
 
 ---
 
 ## 9.2. Nguyên lý Phân tích Định thời Tĩnh (STA Basics) trên Đường dẫn Register-to-Register
 
-> **Mục tiêu:** Nắm vững mô hình đường dẫn Register-to-Register, thiết lập và giải thích hai phương trình ràng buộc Setup Time và Hold Time.
+> **Mục tiêu:** Giải thích và vận dụng mô hình đường dẫn Register-to-Register, thiết lập và giải thích hai phương trình ràng buộc Setup Time và Hold Time.
 
 Một hệ thống đồng bộ chạy đúng trên mô phỏng **ModelSim** (nơi các cổng tổ hợp có trễ bằng `0 ns` trừ khi chèn `#delay`) vẫn có thể hỏng hoàn toàn khi chạy thực tế trên silicon nếu vi phạm **Định thời (*Timing*)**. Trong thiết kế vi mạch, công cụ **STA (*Static Timing Analysis*)** kiểm tra toàn bộ các đường truyền tín hiệu từ **Launch Flip-Flop (`FF1`)** đi qua đám mây tổ hợp đến **Capture Flip-Flop (`FF2`)**.
 
 <p align="center"><img src="assets/ch09/fig09_02_sta_setup_hold_timing.png" alt="Sơ đồ đường dẫn Register-to-Register và hai điều kiện Setup Hold" width="780"/></p>
 <p align="center"><em>Hình 9.2: Mô hình đường dẫn Register-to-Register và hai phương trình ràng buộc Setup / Hold quyết định tính đúng đắn vật lý của vi mạch.</em></p>
 
-Gọi $T_{\text{clk}}$ là chu kỳ xung nhịp, $T_{cq}$ là trễ từ cạnh xung nhịp ra chân `Q` của `FF1`, $T_{\text{comb}}$ là trễ truyền qua mạch tổ hợp ở giữa, $T_{su}$ và $T_h$ lần lượt là **thời gian thiết lập (*Setup Time*)** và **thời gian giữ (*Hold Time*)** của `FF2`, còn $T_{\text{skew}}$ là độ lệch pha xung nhịp giữa `FF2` và `FF1`:
+Gọi $T_{\text{clk}}$ là chu kỳ xung nhịp, $T_{cq}$ là trễ từ cạnh xung nhịp ra chân `Q` của `FF1`, $T_{\text{comb}}$ là trễ truyền qua mạch tổ hợp ở giữa, $T_{su}$ và $T_h$ lần lượt là **thời gian thiết lập (*Setup Time*)** và **thời gian giữ (*Hold Time*)** của `FF2`. **Quy ước dấu độ lệch xung nhịp (*Clock Skew*):**
+
+$$
+T_{\text{skew}} = t_{\text{clk}}(\text{FF2 thu}) - t_{\text{clk}}(\text{FF1 phát})
+$$
+
+Khi $T_{\text{skew}} > 0$ (xung nhịp đến `FF2` trễ hơn `FF1`), điều kiện **Setup** được nới lỏng (có lợi cho $f_{\max}$) nhưng điều kiện **Hold** bị siết chặt hơn (dễ vi phạm Hold):
 
 1. **Điều kiện Setup** (*Setup Constraint* — quyết định tốc độ tối đa $f_{\max}$): Dữ liệu mới phóng ra từ `FF1` ở $t = 0$ phải tới ổn định tại chân `D` của `FF2` **trước** cạnh xung nhịp kế tiếp ít nhất một khoảng $T_{su}$:
 
@@ -71,7 +83,7 @@ $$
 
 ### Ví dụ tính số STA — Tìm $f_{\max}$ và kiểm tra Hold
 
-Xét một đường dẫn *Register-to-Register* theo mô hình minh họa quy đổi theo đơn vị `ns` (tương đương mức trễ của FPGA tầm trung) với các thông số:
+Xét một đường dẫn *Register-to-Register* với bộ số liệu giả định theo đơn vị `ns` để minh họa:
 
 | Thông số định thời | Ký hiệu | Giá trị |
 | :--- | :---: | :---: |
@@ -82,6 +94,8 @@ Xét một đường dẫn *Register-to-Register* theo mô hình minh họa quy 
 | Setup Time của `FF2` | $T_{su}$ | $0{,}5\text{ ns}$ |
 | Hold Time của `FF2` | $T_h$ | $0{,}3\text{ ns}$ |
 | Độ lệch clock giữa `FF2` và `FF1` | $T_{\text{skew}}$ | $0{,}2\text{ ns}$ |
+
+<p align="center"><em>Bảng 9.2: Bộ thông số định thời minh họa cho đường dẫn Register-to-Register trong Ví dụ STA.</em></p>
 
 **Bước 1 — Tính chu kỳ tối thiểu và tần số cực đại** ($f_{\max}$):
 
@@ -107,14 +121,26 @@ $$
 
 Hold Slack $= 1{,}2 - 0{,}5 = +0{,}7\text{ ns}$. Mạch không bị vi phạm Hold.
 
+**Ví dụ minh họa ca vi phạm Hold (đường dẫn ngắn kết hợp Skew dương lớn):** Giả sử một đường dẫn gần như nối trực tiếp giữa hai thanh ghi có $T_{cq,\min} = 0{,}4\text{ ns}$, $T_{\text{comb},\min} = 0{,}2\text{ ns}$, $T_h = 0{,}3\text{ ns}$ và độ lệch cây xung nhịp lớn $T_{\text{skew}} = +0{,}8\text{ ns}$. Khi đó:
+
+$$
+T_{cq,\min} + T_{\text{comb},\min} = 0{,}6\text{ ns} \quad < \quad T_h + T_{\text{skew}} = 1{,}1\text{ ns} \implies \text{Hold Slack} = -0{,}5\text{ ns}\ \text{(Vi phạm!)}
+$$
+
+Khắc phục: chèn thêm tế bào đệm trễ (*Delay Buffer*) tối thiểu $0{,}5\text{ ns}$ trên đường dữ liệu hoặc để công cụ *Place & Route* tự động cân bằng lại cây xung nhịp.
+
 > [!WARNING]
 > **Góc Vi Mạch:**
-> **Lỗi Hold không thể khắc phục bằng cách giảm tần số clock!** Vì chu kỳ xung nhịp $T_{\text{clk}}$ không hề xuất hiện trong bất đẳng thức Hold, nên nếu mạch bị vi phạm Hold, việc giảm tần số xung nhịp xuống $1\text{ Hz}$ hay $1\text{ kHz}$ cũng hoàn toàn vô nghĩa. Lỗi Hold bắt buộc phải sửa bằng cách chèn thêm các tế bào đệm trễ (Delay Buffers) trên đường dữ liệu hoặc tái cân bằng cây xung nhịp (Clock Tree Balancing).
+> **Lỗi Hold không thể khắc phục bằng cách giảm tần số clock!** Vì chu kỳ xung nhịp $T_{\text{clk}}$ không xuất hiện trong bất đẳng thức Hold, nên nếu mạch bị vi phạm Hold, việc giảm tần số xung nhịp xuống $1\text{ Hz}$ hay $1\text{ kHz}$ cũng không giúp mạch chạy đúng. Lỗi Hold thường được sửa bằng cách chèn thêm các tế bào đệm trễ (*Delay Buffers*) trên đường dữ liệu hoặc tái cân bằng cây xung nhịp (*Clock Tree Balancing*).
 
 > [!TIP]
 > **Ô Tự Kiểm Tra 9.2:**
 > 1. Tại sao nói điều kiện Setup Time quyết định tần số xung nhịp tối đa $f_{\max}$ của chip, trong khi điều kiện Hold Time lại độc lập với tần số xung nhịp?
 > 2. Nếu một đường dẫn Register-to-Register có $T_{cq,\min} + T_{\text{comb},\min} < T_h + T_{\text{skew}}$, mạch phần cứng sẽ gặp hiện tượng gì tại cạnh xung nhịp?
+>
+> *Đáp án gợi ý:*
+> 1. Bất đẳng thức Setup ($T_{\text{clk}} \ge T_{cq} + T_{\text{comb}} + T_{su} - T_{\text{skew}}$) chứa trực tiếp chu kỳ $T_{\text{clk}}$, ấn định giới hạn $f_{\max} = 1 / T_{\text{clk},\min}$. Bất đẳng thức Hold kiểm tra ngay tại **cùng một cạnh xung nhịp** nên không chứa $T_{\text{clk}}$ và độc lập với tần số.
+> 2. Mạch bị **vi phạm Hold (*Hold Violation*)**: dữ liệu mới từ `FF1` chạy quá nhanh đến đè mất dữ liệu cũ tại chân `D` của `FF2` trước khi `FF2` chốt xong, làm sai dữ liệu hoặc đẩy `FF2` vào trạng thái siêu ổn định ở mọi tần số clock.
 
 ---
 
@@ -122,7 +148,7 @@ Hold Slack $= 1{,}2 - 0{,}5 = +0{,}7\text{ ns}$. Mạch không bị vi phạm Ho
 
 > **Mục tiêu:** Áp dụng kỹ thuật Pipelining cắt đôi đường tới hạn để nâng cao tần số fmax và kỹ thuật Resource Sharing để tiết kiệm diện tích logic.
 
-Khi báo cáo STA cho thấy vi mạch không đạt tần số mục tiêu (vi phạm Setup Slack) hoặc vượt quá ngân sách diện tích, ta áp dụng hai kỹ thuật tái cấu trúc RTL trong tệp `ex01_rtl_opt_pipe_share.v`:
+Khi báo cáo STA cho thấy vi mạch không đạt tần số mục tiêu (vi phạm Setup Slack) hoặc vượt quá ngân sách diện tích, áp dụng hai kỹ thuật tái cấu trúc RTL trong tệp `ex01_rtl_opt_pipe_share.v`:
 
 #### Ví dụ 9.1: Thực nghiệm tối ưu RTL bằng kỹ thuật Pipelining cắt đôi đường tới hạn và Resource Sharing chia sẻ tài nguyên
 
@@ -130,15 +156,15 @@ Khi báo cáo STA cho thấy vi mạch không đạt tần số mục tiêu (vi 
 <p align="center"><em>Hình 9.3: Kỹ thuật Pipelining chèn thanh ghi cắt đôi Critical Path để tăng fmax (trên) và nguyên lý Resource Sharing gộp khối tính toán qua MUX (dưới — hiệu quả diện tích rõ nhất khi chia sẻ Bộ nhân / DSP).</em></p>
 
 ### 9.3.1. *Pipelining* (Đường ống hóa) — Chọn Vị trí Cắt Đường tới hạn để tăng $f_{\max}$
-Ở Mục 7.8 (Chương 7), ta đã xây dựng bộ khung điều khiển đường ống (`pipe_stage`, `skid_buffer`, `i_flush`). Ở đây, ta tập trung vào bài toán phân tích định thời: **cắt đường tới hạn ở đâu** để đạt hiệu quả tăng $f_{\max}$ cao nhất.
+Ở Mục 7.8 (Chương 7), đã xây dựng bộ khung điều khiển đường ống (`pipe_stage`, `skid_buffer`, `i_flush`). Ở đây, tập trung vào bài toán phân tích định thời: **cắt đường tới hạn ở đâu** để đạt hiệu quả tăng $f_{\max}$ cao nhất.
 
 Xét khối tính tích tổng **MAC** (*Multiply-Accumulate*) $P = (A \times B) + (C \times D)$:
 - **Bản 1 tầng (`mac_1stage`):** Cả 2 phép nhân lẫn phép cộng 16 bit đều nằm nối tiếp trong cùng 1 chu kỳ (`Latency = 1`), khiến $T_{\text{comb}} = T_{\text{mul}} + T_{\text{add}}$ rất dài.
-- **Bản 2 tầng Pipeline (`mac_2stage_pipe`):** Chèn một hàng thanh ghi trung gian (`r_mul1_s1`, `r_mul2_s1`) ngay sau hai phép nhân. Lúc này độ trễ mỗi chu kỳ giảm xuống $\max(T_{\text{mul}}, T_{\text{add}})$ và **Thông lượng (*Throughput*)** ở trạng thái ổn định vẫn giữ nguyên **1 kết quả / chu kỳ** (đánh đổi **Độ trễ (*Latency*)** tăng từ 1 lên 2 nhịp).
-  - **Đánh giá chính xác mức tăng tần số cực đại** ($f_{\max}$): Hệ số tăng tốc lý tưởng là $\frac{T_{\text{mul}} + T_{\text{add}}}{\max(T_{\text{mul}}, T_{\text{add}})}$. Tần số chỉ tăng gần gấp đôi ($2\times$) khi hai tầng cân bằng ($T_{\text{mul}} \approx T_{\text{add}}$). Trong thực tế vi mạch, phép nhân rộng thường chậm hơn phép cộng đáng kể ($T_{\text{mul}} \gg T_{\text{add}}$), nên mức tăng $f_{\max}$ thực tế chỉ đạt khoảng $\frac{T_{\text{mul}} + T_{\text{add}}}{T_{\text{mul}}}$; muốn tăng $f_{\max}$ cao hơn nữa, kỹ sư phải cắt thêm tầng đường ống ngay bên trong bộ nhân (*pipelined multiplier*).
+- **Bản 2 tầng Pipeline (`mac_2stage_pipe`):** Chèn một hàng thanh ghi trung gian (`r_mul1_s1`, `r_mul2_s1`) ngay sau hai phép nhân. Lúc này **độ trễ tổ hợp lớn nhất trong một chu kỳ** giảm xuống $\max(T_{\text{mul}}, T_{\text{add}})$ và **Thông lượng (*Throughput*)** ở trạng thái ổn định vẫn giữ nguyên **1 kết quả / chu kỳ** (đánh đổi **Độ trễ (*Latency*)** tăng từ 1 lên 2 nhịp).
+  - **Đánh giá chính xác mức tăng tần số cực đại** ($f_{\max}$): Hệ số tăng tốc lý tưởng là $\frac{T_{\text{mul}} + T_{\text{add}}}{\max(T_{\text{mul}}, T_{\text{add}})}$, tuy nhiên mỗi tầng đường ống đều cộng thêm chi phí cố định của thanh ghi ($T_{cq} + T_{su} - T_{\text{skew}}$) nên mức tăng $f_{\max}$ thực tế luôn nhỏ hơn hệ số lý tưởng. Tần số chỉ tiếp cận gấp đôi khi hai tầng cân bằng ($T_{\text{mul}} \approx T_{\text{add}}$); trong thực tế vi mạch, phép nhân rộng thường chậm hơn phép cộng đáng kể ($T_{\text{mul}} \gg T_{\text{add}}$), nên muốn tăng $f_{\max}$ cao hơn nữa kỹ sư phải cắt thêm tầng đường ống ngay bên trong bộ nhân (*pipelined multiplier*).
 
 > [!NOTE]
-> Đoạn mã `mac_2stage_pipe` dưới đây là mô hình chạy tự do (*free-running*, chỉ lan truyền bit `valid`) dùng để minh họa vị trí đặt thanh ghi cắt đường tới hạn. Khi đưa vào hệ thống thực có áp ngược phía nhận (*back-pressure*) hoặc cần hủy lệnh (*flush*), ta tái sử dụng trực tiếp hai khối **`pipe_stage`** và **`skid_buffer`** của **Mục 7.8** (đồng thời có thể bỏ Reset khỏi thanh ghi dữ liệu `r_mul1_s1`, `r_mul2_s1`, `o_acc`, chỉ Reset bit `valid` theo kỷ luật Mục 7.8.2):
+> Đoạn mã `mac_2stage_pipe` dưới đây là mô hình chạy tự do (*free-running*, chỉ lan truyền bit `valid`) dùng để minh họa vị trí đặt thanh ghi cắt đường tới hạn. Khi đưa vào hệ thống thực có áp ngược phía nhận (*back-pressure*) hoặc cần hủy lệnh (*flush*), tái sử dụng trực tiếp hai khối **`pipe_stage`** và **`skid_buffer`** của **Mục 7.8** (đồng thời có thể bỏ Reset khỏi thanh ghi dữ liệu `r_mul1_s1`, `r_mul2_s1`, `o_acc`, chỉ Reset bit `valid` theo kỷ luật Mục 7.8.2):
 
 ```verilog
 // Tầng 1 Pipeline: Nhân song song và chốt kết quả tạm
@@ -186,6 +212,10 @@ assign o_sum = {1'b0, w_op1} + {1'b0, w_op2}; // Chỉ tốn duy nhất 1 bộ c
 > **Ô Tự Kiểm Tra 9.3:**
 > 1. Kỹ thuật Pipelining đánh đổi thông số gì (Latency hay Throughput) để đổi lấy việc nâng cao tần số $f_{\max}$?
 > 2. Trong kỹ thuật Resource Sharing, bộ dồn kênh MUX được chuyển từ vị trí nào sang vị trí nào quanh khối tính toán số học?
+>
+> *Đáp án gợi ý:*
+> 1. Đánh đổi **Độ trễ (*Latency*, tính bằng số chu kỳ)** tăng thêm và chi phí thanh ghi Flip-Flop, trong khi vẫn giữ nguyên **Thông lượng (*Throughput*)** ở mức 1 kết quả/chu kỳ sau khi nạp đầy đường ống.
+> 2. Chuyển bộ dồn kênh **MUX từ phía sau** (chọn giữa nhiều kết quả tính song song) lên **phía trước** (chọn toán hạng đầu vào để dùng chung một khối tính toán duy nhất — hiệu quả rõ nhất cho bộ nhân / DSP).
 
 ---
 
@@ -193,16 +223,16 @@ assign o_sum = {1'b0, w_op1} + {1'b0, w_op2}; // Chỉ tốn duy nhất 1 bộ c
 
 > **Mục tiêu:** Nhận diện và loại trừ các thực hành xấu gây hỏng mạch: Gated Clock thủ công, Clock logic từ mạch tổ hợp và lỗi ép kiểu có dấu không đồng nhất.
 
-Để mã nguồn RTL an toàn khi đưa xuống quy trình tổng hợp vật lý **ASIC/FPGA**, ta tuân thủ bốn quy tắc kỷ luật cao (tệp `ex02_ic_guidelines_and_cdc.v`):
+Để mã nguồn RTL an toàn khi đưa xuống quy trình tổng hợp vật lý **ASIC/FPGA**, cần tuân thủ bốn quy tắc kỷ luật cao (tệp `ex02_ic_guidelines_and_cdc.v`):
 
 #### Ví dụ 9.2: Áp dụng quy tắc thiết kế vi mạch, xử lý dữ liệu có dấu và bộ đồng bộ 2 Flip-Flop cho tín hiệu CDC
 
 <p align="center"><img src="assets/ch09/fig09_04_gated_clock_vs_cdc_2ff.png" alt="So sánh Gated Clock bị cấm với Clock Enable và cấu trúc bộ đồng bộ 2-FF CDC" width="780"/></p>
 <p align="center"><em>Hình 9.4: Nghiêm cấm tự cắt Gated Clock (trên) và nguyên lý Bộ đồng bộ 2 Flip-Flop (2-FF Synchronizer) cho tín hiệu điều khiển 1-bit đa miền xung nhịp (dưới).</em></p>
 
-1. **Tuyệt đối không tự tạo Gated Clock bằng cổng logic (`assign gclk = i_clk & i_en;`):** Nếu tín hiệu cho phép `i_en` thay đổi khi `i_clk = 1`, ngõ ra `gclk` xuất hiện xung nhiễu hẹp (*Glitch*) kích lật nhầm Flip-Flop; đồng thời cổng `&` chèn thêm trễ lên cây xung nhịp làm lệch pha (*Clock Skew*) gây lỗi Hold dây chuyền. Giải pháp chuẩn là giữ sạch `posedge i_clk` và đưa điều kiện kích hoạt vào nhánh **Clock Enable** (`if (i_en) o_q <= i_d;`) — khi cần giảm công suất động trên **ASIC**, công cụ tự thay thế bằng tế bào chuẩn **ICG (*Integrated Clock Gating*)** đã hiệu chỉnh không Glitch.
+1. **Không nên tự tạo Gated Clock bằng cổng logic (`assign gclk = i_clk & i_en;`):** Nếu tín hiệu cho phép `i_en` thay đổi khi `i_clk = 1`, ngõ ra `gclk` xuất hiện xung nhiễu hẹp (*Glitch*) kích lật nhầm Flip-Flop; đồng thời cổng `&` chèn thêm trễ lên cây xung nhịp làm lệch pha (*Clock Skew*) gây lỗi Hold dây chuyền. Giải pháp chuẩn là giữ sạch `posedge i_clk` và đưa điều kiện kích hoạt vào nhánh **Clock Enable** (`if (i_en) o_q <= i_d;`) — khi cần giảm công suất động trên **ASIC**, công cụ tự thay thế bằng tế bào chuẩn **ICG (*Integrated Clock Gating*)** đã hiệu chỉnh không Glitch.
 2. **Không dùng ngõ ra mạch tổ hợp làm xung Clock hoặc chân Reset bất đồng bộ:** Mạch tổ hợp luôn có hiện tượng lệch trễ dẫn tới các gai nhiễu thoáng qua (*Hazards*). Mọi xung nhịp chia tần trong logic phải chuyển thành xung cho phép **`o_tick` 1 chu kỳ** đồng bộ theo xung nhịp gốc (như `counter_updn_mod_n` ở Chương 6).
-3. **Đồng nhất kiểu có dấu (`signed`) trong tính toán Datapath:** Trong **Verilog-2001/2005**, nếu chỉ cần **1 toán hạng không dấu** xuất hiện trong biểu thức cộng/nhân có chứa toán hạng có dấu, toàn bộ biểu thức bị ép ngầm định thành phép toán **không dấu (*unsigned*)** dẫn đến hỏng dấu âm! Đặc biệt lưu ý rằng **phép ghép bit `{...}` trong Verilog luôn trả về kết quả kiểu không dấu (`unsigned`)** kể cả khi các thành phần bên trong là `signed`; do đó sau khi mở rộng bit dấu (`{w_mult[2*W-1], w_mult}`), ta bắt buộc phải bọc tường minh trong `$signed(...)` như module `signed_datapath_clean`.
+3. **Đồng nhất kiểu có dấu (`signed`) trong tính toán Datapath:** Trong **Verilog-2001/2005**, nếu chỉ cần **1 toán hạng không dấu** xuất hiện trong biểu thức cộng/nhân có chứa toán hạng có dấu, toàn bộ biểu thức bị ép ngầm định thành phép toán **không dấu (*unsigned*)** dẫn đến hỏng dấu âm! Đặc biệt lưu ý rằng **phép ghép bit `{...}` trong Verilog luôn trả về kết quả kiểu không dấu (`unsigned`)** kể cả khi các thành phần bên trong là `signed`; do đó sau khi mở rộng bit dấu (`{w_mult[2*W-1], w_mult}`), cần phải bọc tường minh trong `$signed(...)` như module `signed_datapath_clean`.
 4. **Một thanh ghi chỉ có một miền Clock và một khối `always` điều khiển:** Tránh phát sinh *Multi-driver* và tránh trộn lẫn đồng bộ/bất đồng bộ trên cùng tín hiệu.
 
 ```verilog
@@ -226,12 +256,18 @@ endmodule
 
 > [!TIP]
 > **Ô Tự Kiểm Tra 9.4:**
-> 1. Tại sao việc tự ý dùng cổng AND để ngắt xung nhịp (`assign gclk = clk & en;`) lại bị nghiêm cấm trong thiết kế RTL chuẩn?
+> 1. Tại sao việc tự ý dùng cổng AND để ngắt xung nhịp (`assign gclk = clk & en;`) lại không được khuyến nghị trong thiết kế RTL chuẩn?
 > 2. Điều gì xảy ra với dấu của biểu thức `a * b` nếu biến `a` là `signed` còn biến `b` là `unsigned`?
+>
+> *Đáp án gợi ý:*
+> 1. Khi `en` chuyển trạng thái lúc `clk = 1`, ngõ ra `gclk` sinh ra xung nhiễu hẹp (*glitch*) kích lật nhầm Flip-Flop; đồng thời cổng AND thêm trễ cục bộ làm lệch pha (*Clock Skew*), dễ gây vi phạm Hold. Cần dùng Clock Enable đồng bộ (hoặc tế bào ICG chuyên dụng trên ASIC).
+> 2. Theo quy tắc lan truyền dấu của IEEE 1364, chỉ cần một toán hạng là `unsigned` thì toàn bộ biểu thức `a * b` bị ép thành **không dấu (`unsigned`)**, làm hỏng kết quả khi `a` là số âm (phải ép tường minh `$signed({1'b0, b})`).
 
 ---
 
-## 9.5. Nhập môn Đa miền Xung nhịp (Clock Domain Crossing — CDC)
+## 9.5. Nhập môn Đa miền Xung nhịp (Clock Domain Crossing — CDC) *(Nâng cao — Đọc thêm)*
+
+> **Phân bổ thời lượng Chương 9 (4 giờ lên lớp):** Mục 9.1 (0,5h), 9.2 (1,0h), 9.3 (0,75h), 9.4 (0,75h), 9.6 (0,5h) là phần cốt lõi; các mục **9.5 (CDC)**, **9.7 (Capstone CDC)** và **9.8 (Async FIFO)** (0,5h tổng quan + tự học nâng cao) mang tính chuyên sâu mở rộng.
 
 > **Mục tiêu:** Giải thích hiện tượng Metastability giữa hai miền clock bất đồng bộ, thiết kế mạch 2-FF Synchronizer và giao thức Toggle CDC Handshake.
 
@@ -240,8 +276,8 @@ Các hệ thống SoC thực tế thường vận hành đồng thời nhiều t
 ### Giải pháp *2-FF CDC Synchronizer* & *Toggle Handshake*
 
 1. **Với tín hiệu điều khiển đơn bit thay đổi chậm (`sync_2ff_cdc`):** Đưa tín hiệu qua nối tiếp **2 Flip-Flop** chạy bằng `i_clk_dst`. Tầng thứ nhất (`r_meta_q1`) chấp nhận có thể dính Metastability và có trọn 1 chu kỳ `i_clk_dst` để tự phân giải về mức `0` hoặc `1` ổn định trước khi tầng thứ hai (`o_sync_sig`) lấy mẫu.
-   - **Quy tắc độ rộng xung nguồn tối thiểu:** Để mạch 2-FF đơn thuần chắc chắn bắt được xung điều khiển ở miền đích mà không bị bỏ sót giữa hai cạnh `i_clk_dst`, độ rộng xung ở miền nguồn phải tối thiểu bằng $1{,}5\text{–}2$ chu kỳ xung nhịp đích ($T_{\text{clk,dst}}$). Khi truyền xung ngắn 1 chu kỳ từ miền nhanh sang miền chậm, bắt buộc phải đổi xung thành tín hiệu đảo mức (**Toggle CDC** như `pulse_cdc_toggle`).
-   - **Thuộc tính bảo vệ trên FPGA (Xilinx & Intel Quartus):** Gắn thuộc tính đồng bộ lên **cả 2 Flip-Flop** (`r_meta_q1` và `o_sync_sig`) để công cụ xếp chúng sát nhau về mặt vật lý (giảm trễ định tuyến, tăng tối đa thời gian phân giải) và ngăn tối ưu hóa gộp thành thanh ghi dịch LUT: dùng `(* ASYNC_REG = "TRUE" *)` cho **Xilinx Vivado** và `(* altera_attribute = "-name SYNCHRONIZER_IDENTIFICATION FORCED_IF_ASYNCHRONOUS" *)` (kết hợp `(* preserve *)`) cho **Intel Quartus** (như bo mạch **DE25-Standard Intel Agilex 5**):
+   - **Quy tắc kinh nghiệm về độ rộng xung nguồn tối thiểu:** Để mạch 2-FF đơn thuần chắc chắn bắt được xung điều khiển ở miền đích mà không bị bỏ sót giữa hai cạnh `i_clk_dst`, theo quy tắc kinh nghiệm độ rộng xung ở miền nguồn nên đạt tối thiểu $1{,}5\text{–}2$ chu kỳ xung nhịp đích ($T_{\text{clk,dst}}$). Khi truyền xung ngắn 1 chu kỳ từ miền nhanh sang miền chậm, cần đổi xung thành tín hiệu đảo mức (**Toggle CDC** như `pulse_cdc_toggle`).
+   - **Thuộc tính bảo vệ trên FPGA (tùy công cụ Vivado / Quartus):** Gắn thuộc tính đồng bộ lên **cả 2 Flip-Flop** (`r_meta_q1` và `o_sync_sig`) để công cụ xếp chúng sát nhau về mặt vật lý (giảm trễ định tuyến, tăng thời gian phân giải) và ngăn gộp thành thanh ghi dịch LUT — ví dụ `(* ASYNC_REG = "TRUE" *)` cho **AMD/Xilinx Vivado** và `(* altera_attribute = "-name SYNCHRONIZER_IDENTIFICATION FORCED_IF_ASYNCHRONOUS" *)` cho **Intel Quartus** *(lưu ý kiểm tra lại báo cáo tổng hợp trên phiên bản công cụ thực tế để xác nhận thuộc tính đặt trên cổng `output reg` hay thanh ghi nội bộ được nhận diện đầy đủ)*:
 
 ```verilog
 module sync_2ff_cdc (
@@ -270,8 +306,8 @@ endmodule
 ```
 
 2. **Với bus dữ liệu đa bit (`mcu_cdc_pipe_top`):**
-   - **Cảnh báo sống còn:** Tuyệt đối **không đặt `sync_2ff_cdc` song song lên từng bit của bus đa bit**, vì sự lệch trễ vật lý giữa các đường dây (*Bit Skew*) có thể làm một số bit đến ở chu kỳ $N$ trong khi các bit còn lại nhảy sang chu kỳ $N+1$, tạo ra giá trị sai lệch hoàn toàn.
-   - Để truyền gói dữ liệu đa bit an toàn giữa hai miền clock bất đồng bộ, ta sử dụng cơ chế **Bắt tay Đảo cờ (*Toggle CDC Handshake*)**: miền phát giữ cố định bus dữ liệu cho đến khi nhận lại tín hiệu xác nhận (*Acknowledge*) từ miền thu; nhờ vậy tại thời điểm miền thu chốt dữ liệu, toàn bộ các bit đã tĩnh tuyệt đối trên đường truyền.
+   - **Cảnh báo quan trọng:** Không đặt `sync_2ff_cdc` song song lên từng bit của bus dữ liệu đa bit thông thường, vì sự lệch trễ vật lý giữa các đường dây (*Bit Skew*) có thể làm một số bit đến ở chu kỳ $N$ trong khi các bit còn lại nhảy sang chu kỳ $N+1$, tạo ra giá trị sai lệch *(ngoại lệ có kiểm soát: bus con trỏ mã hóa **Gray Code** chỉ thay đổi đúng 1 bit mỗi bước hoặc thanh ghi cấu hình gần tĩnh)*.
+   - Để truyền gói dữ liệu đa bit an toàn giữa hai miền clock bất đồng bộ, sử dụng cơ chế **Bắt tay Đảo cờ (*Toggle CDC Handshake*)**: miền phát giữ cố định bus dữ liệu cho đến khi nhận lại tín hiệu xác nhận (*Acknowledge*) từ miền thu; nhờ vậy tại thời điểm miền thu chốt dữ liệu, toàn bộ các bit đã tĩnh hoàn toàn trên đường truyền.
 
 > [!WARNING]
 > **Góc Vi Mạch:**
@@ -279,14 +315,18 @@ endmodule
 
 > [!TIP]
 > **Ô Tự Kiểm Tra 9.5:**
-> 1. Tại sao không được đặt các mạch đồng bộ 2-FF song song trực tiếp lên từng bit của một bus dữ liệu đa bit?
-> 2. Thuộc tính `(* ASYNC_REG = "TRUE" *)` trong FPGA có tác dụng gì đối với vị trí vật lý của hai Flip-Flop trong mạch đồng bộ?
+> 1. Tại sao không nên đặt các mạch đồng bộ 2-FF song song trực tiếp lên từng bit của một bus dữ liệu đa bit?
+> 2. Thuộc tính `(* ASYNC_REG = "TRUE" *)` (Vivado) hoặc `altera_attribute` (Quartus) trong FPGA có tác dụng gì đối với vị trí vật lý của hai Flip-Flop trong mạch đồng bộ?
+>
+> *Đáp án gợi ý:*
+> 1. Do sai lệch trễ dây vật lý (*Bit Skew*) giữa các bit trên bus, tại cùng một cạnh clock đích một số bit có thể lấy mẫu giá trị mới trong khi các bit khác vẫn giữ giá trị cũ, tạo ra tổ hợp giá trị sai lệch (ngoại lệ có kiểm soát là bus mã hóa **Gray Code** chỉ đổi 1 bit mỗi lần chuyển).
+> 2. Ngăn công cụ tổng hợp gộp hai Flip-Flop thành thanh ghi dịch LUT và yêu cầu bộ đặt tuyến (*Place & Route*) đặt hai Flip-Flop sát nhau nhất có thể để tối thiểu hóa trễ dây giữa chúng, tăng thời gian phân giải Metastability và nâng cao MTBF.
 
 ---
 
 ## 9.6. Cầu nối Chuyển tiếp từ Verilog-2001 sang SystemVerilog RTL (IEEE 1800)
 
-> **Mục tiêu:** Nắm vững bảng ánh xạ cú pháp từ Verilog-2001 sang SystemVerilog RTL, hiểu rõ vai trò của logic, always_comb, always_ff và enum.
+> **Mục tiêu:** Giải thích và vận dụng bảng ánh xạ cú pháp từ Verilog-2001 sang SystemVerilog RTL, hiểu rõ vai trò của logic, always_comb, always_ff và enum.
 
 Toàn bộ giáo trình tuân thủ chuẩn **Verilog-2001/2005 (IEEE 1364-2001/2005, có hỗ trợ hàm hệ thống `$clog2`)** để tương thích rộng rãi với các công cụ EDA. Khi bước sang học phần **Thiết kế Vi mạch SoC** và **Kiểm chứng Hiện đại (*SystemVerilog / UVM*)**, chuẩn **SystemVerilog (IEEE 1800)** bổ sung các từ khóa mới giúp công cụ kiểm tra ý định thiết kế và bắt lỗi ngay ở bước biên dịch:
 
@@ -300,6 +340,8 @@ Toàn bộ giáo trình tuân thủ chuẩn **Verilog-2001/2005 (IEEE 1364-2001/
 | **Khối mạch tuần tự** | `always @(posedge clk ...)` | `always_ff @(posedge clk ...)` | Kiểm tra khối chỉ sinh ra Flip-Flop thực sự |
 | **Trạng thái FSM** | `localparam [1:0] S0 = 2'b00;` | `typedef enum logic [1:0] {S0, S1} state_t;` | Waveform hiển thị tên chữ, kiểm tra kiểu chặt chẽ |
 | **Giao tiếp bus đa chân**| Khai báo rời từng dây cổng | `interface / modport` | Gom hàng chục dây bus SoC thành một cổng duy nhất |
+
+<p align="center"><em>Bảng 9.3: Bảng ánh xạ cú pháp chuyển tiếp từ Verilog-2001/2005 sang SystemVerilog RTL (IEEE 1800).</em></p>
 
 Ví dụ đối chiếu một mô-đun FSM viết bằng cú pháp SystemVerilog (yêu cầu bật cờ `-sv` khi biên dịch):
 
@@ -337,8 +379,12 @@ endmodule
 
 > [!TIP]
 > **Ô Tự Kiểm Tra 9.6:**
-> 1. Từ khóa `logic` trong SystemVerilog thay thế cho hai từ khóa nào trong Verilog-2001?
+> 1. Từ khóa `logic` trong SystemVerilog thay thế cho hai từ khóa nào trong Verilog-2001/2005, và có ngoại lệ nào cần lưu ý?
 > 2. Sự khác biệt giữa `always_comb` và `always @(*)` khi có chứa hàm con bên trong là gì?
+>
+> *Đáp án gợi ý:*
+> 1. `logic` thay thế cho `reg` và cho `wire` có **một nguồn lái duy nhất** (nhờ đó bắt lỗi *Multi-driver* ngay lúc biên dịch); **ngoại lệ:** `logic` không thay thế `wire`/`tri` trên bus hai chiều đa nguồn lái (`inout`).
+> 2. `always_comb` tự động mở rộng danh sách độ nhạy xuyên vào mọi tín hiệu được đọc bên trong hàm con (`function`) và tự kích hoạt một lần tại $t = 0$, trong khi `always @(*)` của Verilog-2001 bỏ sót tín hiệu chỉ được đọc gián tiếp bên trong `function`.
 
 ---
 
@@ -367,7 +413,9 @@ Khi lựa chọn cơ chế CDC cho hệ thống SoC, cần đối chiếu trực
 | **Tài nguyên phần cứng** | Rất gọn (1 thanh ghi giữ lệnh + 2 bộ `sync_2ff_cdc`) | Lớn hơn (RAM 2 cổng + 2 bộ mã hóa Gray + 2 bộ `sync_2ff_cdc` nhiều bit) |
 | **Phạm vi ứng dụng** | Lệnh cấu hình rời rạc, nút nhấn, thanh ghi điều khiển (CSR) | Luồng dữ liệu liên tục tốc độ cao (Video, UART/SPI burst, DMA) |
 
-> **Gợi ý mở rộng kiến trúc (Kết nối Mục 7.8):** Bản `ex03_mcu_pipeline_and_cdc_top.v` giữ nguyên khối lõi đã kiểm chứng sạch trên ModelSim để tập trung vào biên giới CDC. Khi nâng cấp thành hệ thống xử lý luồng lệnh tốc độ cao, ta chỉ cần thay tầng thanh ghi ngõ ra đơn bằng chuỗi 3 khối **`pipe_stage`** (hoặc **`skid_buffer`** có bắt tay `valid`/`ready` ở **Mục 7.8**) chèn lần lượt giữa ba phân đoạn: **CDC Receiver → MCU ALU → Double Dabble BCD → Bộ quét LED 7 đoạn**.
+<p align="center"><em>Bảng 9.4: So sánh định lượng giữa Toggle CDC Handshake và Asynchronous FIFO theo thông lượng và tài nguyên.</em></p>
+
+> **Gợi ý mở rộng kiến trúc (Kết nối Mục 7.8):** Bản `ex03_mcu_pipeline_and_cdc_top.v` giữ nguyên khối lõi đã kiểm chứng sạch trên ModelSim để tập trung vào biên giới CDC. Khi nâng cấp thành hệ thống xử lý luồng lệnh tốc độ cao, chỉ cần thay tầng thanh ghi ngõ ra đơn bằng chuỗi 3 khối **`pipe_stage`** (hoặc **`skid_buffer`** có bắt tay `valid`/`ready` ở **Mục 7.8**) chèn lần lượt giữa ba phân đoạn: **CDC Receiver → MCU ALU → Double Dabble BCD → Bộ quét LED 7 đoạn**.
 
 > [!NOTE]
 > **Góc Vi Mạch:**
@@ -377,6 +425,10 @@ Khi lựa chọn cơ chế CDC cho hệ thống SoC, cần đối chiếu trực
 > **Ô Tự Kiểm Tra 9.7:**
 > 1. Trong hệ thống Capstone trên, dữ liệu bus 12-bit được bảo đảm an toàn như thế nào trong thời gian cờ `o_host_busy` đang bật mức 1?
 > 2. Tần số của miền xung nhịp Host và miền xung nhịp Lõi hệ thống lần lượt là bao nhiêu MHz?
+>
+> *Đáp án gợi ý:*
+> 1. Khi `o_host_busy = 1`, miền Host khóa cứng thanh ghi `r_host_cmd_hold[11:0]` không cho phép ghi đè lệnh mới cho đến khi nhận lại tín hiệu xác nhận `ack` qua `sync_2ff_cdc`, nên tại thời điểm miền Lõi lấy mẫu thì cả 12 bit đều đã ổn định tĩnh trên đường truyền.
+> 2. Miền Host chạy ở khoảng $37\text{ MHz}$ (chu kỳ $27\text{ ns}$) và miền Lõi hệ thống chạy ở $100\text{ MHz}$ (chu kỳ $10\text{ ns}$).
 
 ---
 
@@ -385,12 +437,12 @@ Khi lựa chọn cơ chế CDC cho hệ thống SoC, cần đối chiếu trực
 > [!NOTE]
 > Phần đọc thêm này dành cho người học muốn tìm hiểu hướng mở rộng tự nhiên từ **Synchronous FIFO (Chương 7)** và **Toggle CDC Handshake (Mục 9.5)** sang bài toán truyền luồng dữ liệu tốc độ cao qua hai miền xung nhịp bất đồng bộ trong thiết kế SoC thực tế.
 
-Bộ đệm FIFO đồng bộ `sync_fifo` ở Chương 7 dùng 1 xung nhịp duy nhất cho cả cổng ghi lẫn cổng đọc. Khi hai khối chạy ở hai tần số khác nhau và dữ liệu truyền liên tục không thể dừng chờ bắt tay từng gói, ta cần đến **Asynchronous FIFO** (*FIFO Bất đồng bộ*):
+Bộ đệm FIFO đồng bộ `sync_fifo` ở Chương 7 dùng 1 xung nhịp duy nhất cho cả cổng ghi lẫn cổng đọc. Khi hai khối chạy ở hai tần số khác nhau và dữ liệu truyền liên tục không thể dừng chờ bắt tay từng gói, cần đến **Asynchronous FIFO** (*FIFO Bất đồng bộ*):
 - Cổng ghi chạy theo `i_clk_wr` riêng.
 - Cổng đọc chạy theo `i_clk_rd` riêng.
 - Hai con trỏ ghi `wr_ptr` và đọc `rd_ptr` được **mã hóa bằng Gray Code** trước khi truyền qua mạch đồng bộ `sync_2ff_cdc` sang miền xung nhịp đối diện.
 
-Nhờ tính chất chỉ có đúng 1 bit thay đổi giữa hai giá trị kế tiếp của mã Gray, ngay cả khi các bit gặp hiện tượng lệch pha trên đường truyền (*Bit Skew*), giá trị giải mã ở miền nhận chỉ có thể chênh lệch tối đa 1 đơn vị, hoàn toàn không bao giờ sinh ra giá trị ma hay gây tràn/thiếu hàng đợi.
+Nhờ tính chất chỉ có đúng 1 bit thay đổi giữa hai giá trị kế tiếp của mã Gray (với điều kiện con trỏ chỉ tăng từng đơn vị một và mỗi bit Gray đi qua bộ đồng bộ 2-FF riêng), ngay cả khi gặp lệch pha trên đường truyền (*Bit Skew*), giá trị con trỏ giải mã ở miền nhận chỉ có thể là giá trị cũ hoặc giá trị mới kế tiếp; do đó cờ `o_full` / `o_empty` chỉ mang tính **bảo thủ** (có thể báo đầy/rỗng sớm hơn 1–2 chu kỳ) chứ không gây ghi tràn hay đọc thiếu dữ liệu *(tham khảo chi tiết kiến trúc tại C. E. Cummings, "Simulation and Synthesis Techniques for Asynchronous FIFO Design", SNUG 2002)*.
 
 ---
 
@@ -417,13 +469,22 @@ Kết quả biên dịch nghiêm ngặt `vlog -vlog01compat -lint` và thực th
 ```
 
 
+### Tóm tắt Chương 9 & Nguyên tắc Cốt lõi
+
+- **Kiểm soát PPA từ RTL:** Khai báo đúng độ rộng bus cần dùng; phép dịch hằng số $2^k$ chỉ là nối lại dây dẫn (0 cổng logic), còn nhân/chia tổng quát tốn nhiều diện tích và đường trễ.
+- **Định thời STA (Setup & Hold):** Setup giới hạn tần số cực đại $f_{\max}$ (có thể cải thiện bằng Pipelining); Hold độc lập hoàn toàn với chu kỳ $T_{\text{clk}}$ nên không sửa được bằng cách giảm tần số.
+- **Pipelining & Resource Sharing:** Pipelining đổi Latency + FF để nâng $f_{\max}$ (cần tính cả chi phí $T_{cq} + T_{su}$ mỗi tầng); Resource Sharing hiệu quả nhất cho khối đắt tài nguyên như bộ nhân / DSP.
+- **Kỷ luật Clock & Signed Datapath:** Không tạo Gated Clock bằng cổng logic rời hay xung nhịp từ mạch tổ hợp; luôn bọc `$signed(...)` khi mở rộng dấu qua phép ghép `{...}` hoặc trộn toán hạng `unsigned`.
+- **An toàn Đa miền Xung nhịp (CDC):** Tín hiệu 1-bit biến đổi chậm đi qua bộ đồng bộ 2-FF (gắn thuộc tính bảo vệ trên cả 2 FF); bus đa bit dùng Toggle Handshake (lệnh rời rạc) hoặc Asynchronous FIFO mã Gray (luồng tốc độ cao).
+- **Lộ trình sang SystemVerilog (IEEE 1800):** Chuyển tiếp tự nhiên sang `logic` (cho tín hiệu đơn nguồn lái), `always_comb`, `always_ff`, `typedef enum`, `unique case` và `interface`.
+
 ### Bảng Kế thừa IP Chương 9 (Đích Capstone Toàn Giáo trình)
 
 | Hạng mục | Tệp / Module cốt lõi | Vai trò trong chuỗi kế thừa toàn giáo trình |
 | :--- | :--- | :--- |
 | **Kế thừa từ chương trước** | `ex03_four_loops_and_bcd.v` & `ex04_behav_compare_and_mcu_alu_bcd.v` (Chương 5), `ex03_reset_shift_counter_edge.v` & `ex04_seq_mcu_alu_mux7seg.v` (Chương 6), `pipe_stage` (Chương 7), khung Testbench (Chương 8) | Hợp nhất toàn bộ chuỗi IP MCU ALU, Double Dabble BCD, bộ quét 3 LED 7 đoạn và khung kiểm chứng tự động vào miền lõi 100 MHz |
 | **Xây dựng tại Chương 9** | `ex01_rtl_opt_pipe_share.v` (`mac_2stage_pipe`, `alu_shared_1add`), `ex02_ic_guidelines_and_cdc.v` (`signed_datapath_clean`, `sync_2ff_cdc`, `pulse_cdc_toggle`), `ex03_mcu_pipeline_and_cdc_top.v` | Hoàn thiện hệ thống **Capstone MCU Đa miền Xung nhịp (37 MHz ↔ 100 MHz)** an toàn CDC, tối ưu STA/PPA và cầu nối sang SystemVerilog RTL |
-| **Tái sử dụng ở giai đoạn sau** | `sync_2ff_cdc`, `pulse_cdc_toggle`, `mcu_cdc_pipe_top`, `sv_bridge_demo` | Làm nền tảng triển khai thực tế trên bo mạch **DE25-Standard (Intel Agilex 5)** ở **Phụ lục D** và các học phần **Thiết kế SoC / Kiểm chứng UVM** |
+| **Tái sử dụng ở giai đoạn sau** | `sync_2ff_cdc`, `pulse_cdc_toggle`, `mcu_cdc_pipe_top`, `sv_bridge_demo` | Làm nền tảng triển khai thực tế trên bo mạch FPGA và các học phần **Thiết kế SoC / Kiểm chứng UVM** |
 
 ---
 

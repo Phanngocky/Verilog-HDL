@@ -9,7 +9,7 @@
 
 ### Quy định chung
 Mọi bài tập dưới đây tiếp tục **gắn tham số theo 3 chữ số cuối của Mã số cá nhân (MSSV)**:
-- Gọi 3 chữ số cuối MSSV lần lượt là $D_2, D_1, D_0$ (ví dụ MSSV `2210437` thì $D_2 = 4, D_1 = 3, D_0 = 7$).
+- Gọi 3 chữ số cuối MSSV lần lượt là $D_2, D_1, D_0$ (ví dụ MSSV mẫu giả định `2000123` thì $D_2 = 1, D_1 = 2, D_0 = 3$).
 - Chuỗi định danh bắt buộc in ngay đầu phiên mô phỏng trong mọi Testbench: `ID_TAG = "<MSSV>_<HoTenKhongDau>"`.
 - Mọi tệp thiết kế Verilog-2001/2005 **bắt buộc bọc bởi `` `default_nettype none `` ở đầu tệp và `` `default_nettype wire `` ở cuối tệp**, biên dịch bằng `vlog -vlog01compat -lint` đạt `Errors: 0, Warnings: 0`, Testbench dùng `$timeformat(-9, 0, " ns", 7);` theo quy ước Phụ lục C và tự kiểm tra bằng `err_cnt` với toán tử `!==`.
 
@@ -17,17 +17,17 @@ Mọi bài tập dưới đây tiếp tục **gắn tham số theo 3 chữ số 
 
 ### Phần A: Bài tập Cốt lõi (Bắt buộc)
 
-#### Bài 9.1: Tính toán Setup/Hold STA và Tối ưu PPA Dịch bit
-1. **Làm trên giấy A4:** Một đường dẫn Register-to-Register có các thông số: $T_{cq} = 0{,}6\text{ ns}$, $T_{cq,\min} = 0{,}4\text{ ns}$, $T_{su} = 0{,}5\text{ ns}$, $T_h = 0{,}3 + 0{,}1 \times (D_0 \bmod 3)\text{ ns}$, đường tổ hợp gồm $(4 + (D_1 \bmod 3))$ tầng cổng nối tiếp với trễ mỗi tầng là $1{,}2\text{ ns}$ (trễ tối thiểu mỗi tầng $0{,}2\text{ ns}$), độ lệch clock $T_{\text{skew}} = 0{,}2\text{ ns}$.
+#### Bài 9.1: Tính toán Setup/Hold STA và Tối ưu PPA Dịch bit *(Bắt buộc — 45 phút)*
+1. **Làm trên giấy A4:** Một đường dẫn Register-to-Register có các thông số giả định minh họa: $T_{cq} = 0{,}6\text{ ns}$, $T_{cq,\min} = 0{,}4\text{ ns}$, $T_{su} = 0{,}5\text{ ns}$, $T_h = 0{,}3 + 0{,}1 \times (D_0 \bmod 3)\text{ ns}$, đường tổ hợp gồm $(4 + (D_1 \bmod 3))$ tầng cổng nối tiếp với trễ mỗi tầng là $1{,}2\text{ ns}$ (trễ tối thiểu mỗi tầng $0{,}2\text{ ns}$), độ lệch clock $T_{\text{skew}} = +0{,}2\text{ ns}$.
    - Tính chu kỳ tối thiểu $T_{\text{clk},\min}$ và tần số cực đại $f_{\max}$ ($\text{MHz}$).
-   - Kiểm tra xem mạch có thỏa mãn điều kiện Hold hay không? Giải thích vì sao không thể sửa lỗi Hold bằng cách giảm tần số clock.
-2. **Kiểm chứng ModelSim (`<MSSV>_bai9_1.v` + `<MSSV>_tb_bai9_1.v`):** Viết module tính $y = x \times (4 + (D_0 \bmod 2) \times 4)$ hoàn toàn bằng **dịch bit thuần túy không dùng phép `*`**, kiểm chứng trên toàn bộ `x = 0..255` (`0 Errors, 0 Warnings`).
+   - Kiểm tra điều kiện Hold ở cấu hình trên; sau đó xét thêm **biến thể đường dẫn ngắn** ($T_{\text{comb},\min} = 0{,}2\text{ ns}$, $T_{\text{skew}} = +0{,}9\text{ ns}$): mạch có bị vi phạm Hold không? Tính Hold Slack và giải thích vì sao không thể sửa lỗi Hold bằng cách giảm tần số clock.
+2. **Kiểm chứng ModelSim (`<MSSV>_bai9_1.v` + `<MSSV>_tb_bai9_1.v`):** Viết module tính ngõ ra **11-bit không dấu `o_y[10:0]`** với $y = x \times (4 + (D_0 \bmod 2) \times 4)$ hoàn toàn bằng **dịch bit thuần túy không dùng phép `*`** (`x` rộng 8-bit `0..255`), kiểm chứng trên toàn bộ 256 giá trị (`0 Errors, 0 Warnings`).
 
-#### Bài 9.2: Phát hiện và Sửa 5 Lỗi IC Design Guidelines
-Cho đoạn mã sau:
+#### Bài 9.2: Phát hiện và Sửa 5 Lỗi IC Design Guidelines *(Bắt buộc — 40 phút)*
+Cho đoạn mã `bai9_2_bug.v` chứa **5 lỗi quy chuẩn thiết kế vi mạch** sau:
 ```verilog
-module bai9_2_bad_ic(input i_clk, i_rst_n, i_en, input [7:0] i_a, input signed [7:0] i_b,
-                     output reg [15:0] o_p, output reg [7:0] o_q);
+module bai9_2_bug(input i_clk, i_rst_n, i_en, input [7:0] i_a, input signed [7:0] i_b,
+                  output reg [15:0] o_p, output reg [7:0] o_q);
     wire gclk = i_clk & i_en;
     integer idx;
     always @(posedge gclk or negedge i_rst_n) begin
@@ -42,15 +42,15 @@ module bai9_2_bad_ic(input i_clk, i_rst_n, i_en, input [7:0] i_a, input signed [
     end
 endmodule
 ```
-1. **Làm trên giấy A4:** Chỉ rõ 5 lỗi: (1) thiếu `` `default_nettype none ``; (2) tự tạo Gated Clock `gclk = i_clk & i_en`; (3) trộn toán hạng không dấu `i_a` với có dấu `i_b`; (4) dùng `integer idx` 32-bit; (5) thanh ghi `o_p` không có nhánh Reset.
-2. **Kiểm chứng ModelSim (`<MSSV>_bai9_2.v` + `<MSSV>_tb_bai9_2.v`):** Viết lại hoàn chỉnh theo chuẩn IC Design (dùng Clock Enable, `$signed({1'b0, i_a}) * i_b`, thêm Reset), kiểm chứng `0 Errors, 0 Warnings`.
+1. **Làm trên giấy A4:** Tìm, khoanh tròn và giải thích cơ chế của đủ **5 lỗi** trong đoạn mã trên (thuộc các nhóm: chỉ thị bảo vệ dây, điều khiển xung nhịp, trộn toán hạng có dấu/không dấu, biến 32-bit thừa, và khởi tạo Reset cho thanh ghi).
+2. **Kiểm chứng ModelSim (`<MSSV>_bai9_2.v` + `<MSSV>_tb_bai9_2.v`):** Viết lại hoàn chỉnh theo chuẩn IC Design (có kiểm chứng trường hợp `i_b < 0` để xác nhận đúng dấu âm), đạt `0 Errors, 0 Warnings`.
 
-#### Bài 9.3: Chuyển đổi Phép nhân và Chia sang Dịch bit PPA
-1. Thiết kế bộ tính tỉ lệ $Y = 5 \cdot X + \lfloor X / 4 \rfloor$ (nếu $D_0$ chẵn) hoặc $Y = 9 \cdot X - \lfloor X / 2 \rfloor$ (nếu $D_0$ lẻ) với `X` 8-bit chỉ dùng dịch bit `<<`, `>>` và phép cộng/trừ, không dùng toán tử `*` và `/`.
+#### Bài 9.3: Chuyển đổi Phép nhân và Chia sang Dịch bit PPA *(Bắt buộc — 40 phút)*
+1. Thiết kế bộ tính tỉ lệ ngõ ra **12-bit không dấu `o_y[11:0]`** với ngõ vào 8-bit không dấu `i_x[7:0]`: tính $Y = 5 \cdot X + \lfloor X / 4 \rfloor$ (nếu $D_0$ chẵn) hoặc $Y = 9 \cdot X - \lfloor X / 2 \rfloor$ (nếu $D_0$ lẻ) chỉ dùng dịch bit `<<`, `>>` (lưu ý `i_x >> 2` bỏ 2 bit thấp cho $\lfloor X/4 \rfloor$, `i_x >> 1` bỏ 1 bit thấp cho $\lfloor X/2 \rfloor$) và phép cộng/trừ, không dùng toán tử `*` và `/`.
 2. Kiểm chứng tự động toàn bộ 256 giá trị `X = 0..255` đối chiếu với biểu thức tham chiếu trong Testbench (`PASS`).
 
-#### Bài 9.4: Thiết kế Pipeline 3 tầng cho Biểu thức Số học
-1. Kế thừa `mac_2stage_pipe` trong `ex01_rtl_opt_pipe_share.v`, thiết kế bộ tính $Y = w_0 x_0 + w_1 x_1 + w_2 x_2 + w_3 x_3$ thành kiến trúc 3 tầng Pipeline (`S1: nhân 4 cặp → S2: cộng 2 cặp → S3: cộng tổng cuối`).
+#### Bài 9.4: Thiết kế Pipeline 3 tầng cho Biểu thức Số học *(Bắt buộc — 60 phút)*
+1. Dựa trên kiến trúc `mac_2stage_pipe` trình bày ở **Mục 9.3.1**, thiết kế bộ tính $Y = w_0 x_0 + w_1 x_1 + w_2 x_2 + w_3 x_3$ (toán hạng 8-bit không dấu, ngõ ra `o_y[17:0]`) thành kiến trúc 3 tầng Pipeline (`S1: nhân 4 cặp → S2: cộng 2 cặp → S3: cộng tổng cuối`).
 2. Chứng minh trên Testbench rằng độ trễ đúng 3 chu kỳ và thông lượng đạt 1 mẫu / chu kỳ khi nạp liên tục 16 vector.
 
 #### Bài 9.5: Kiểm chứng Mạch Đồng bộ CDC 2-FF & Quy tắc Độ rộng Xung
@@ -65,8 +65,8 @@ endmodule
 1. Cho yêu cầu `if (i_mode == 2'b00) y = a + b; else if (i_mode == 2'b01) y = a - b; else if (i_mode == 2'b10) y = c + d; else y = c - d;`. Viết lại dùng duy nhất một bộ cộng/trừ bù 2 kết hợp MUX chọn trước toán hạng.
 2. Kiểm chứng đối chiếu với bản viết 4 nhánh `if-else` trên $100 + D_0$ tổ hợp ngẫu nhiên, xác nhận khớp 100%.
 
-#### Bài 9.7: Bộ Nhân-Cộng Có dấu Bão hòa (Signed Saturating MAC)
-1. Thiết kế bộ nhân-cộng có dấu bão hòa 8-bit: tính $S = \text{clamp}_{[-128..+127]}((A \times B) \gg (3 + (D_1 \bmod 3)) + C)$ với $A, B, C$ là 8-bit có dấu.
+#### Bài 9.7: Bộ Nhân-Cộng Có dấu Bão hòa (Signed Saturating MAC) *(Nâng cao — 50 phút)*
+1. Thiết kế bộ nhân-cộng có dấu bão hòa 8-bit: tính $S = \text{clamp}_{[-128..+127]}\bigl(((A \times B) \ggg s) + C\bigr)$ với $s = 3 + (D_1 \bmod 3)$ và $A, B, C$ là 8-bit có dấu *(chú ý ngoặc tường minh `((A * B) >>> s) + C` vì trong Verilog phép `+` có độ ưu tiên cao hơn phép dịch `>>>`!)*.
 2. Kiểm chứng các trường hợp tràn dương (kẹp về `+127`), tràn âm (kẹp về `-128`) và giữ nguyên dấu âm ở phép dịch số học `>>>`.
 
 #### Bài 9.8: Tối ưu Vị trí Đặt Thanh ghi Pipeline trên Đường truyền Dài
@@ -80,20 +80,21 @@ endmodule
 #### Bài 9.10: Thiết kế Hệ thống Capstone MCU Đa miền Xung nhịp CDC
 Kế thừa trực tiếp `mcu_cdc_pipe_top` trong `ex03_mcu_pipeline_and_cdc_top.v`:
 1. **Làm trên giấy A4:** Vẽ sơ đồ kiến trúc toàn hệ thống: Miền Host chậm (`i_clk_host`), khối giữ lệnh và Toggle CDC Handshake, miền xử lý nhanh (`i_clk_sys`), khối MCU ALU Tuần tự quét 3 LED 7 đoạn.
-2. **Kiểm chứng ModelSim (`<MSSV>_bai9_10.v` + `<MSSV>_tb_bai9_10.v`):** Thiết lập hai xung nhịp lệch pha có chu kỳ không nguyên (`21 + 2*(D_0 % 5)\text{ ns}` và `10\text{ ns}`), gửi 6 lệnh cá nhân hóa qua biên giới CDC, đạt `0 Errors, 0 Warnings`.
+2. **Kiểm chứng ModelSim (`<MSSV>_bai9_10.v` + `<MSSV>_tb_bai9_10.v`):** Thiết lập hai xung nhịp lệch pha có chu kỳ không nguyên ($21 + 2 \times (D_0 \bmod 5)\text{ ns}$ và $10\text{ ns}$), gửi 6 lệnh cá nhân hóa qua biên giới CDC, đạt `0 Errors, 0 Warnings`.
 
 ---
 
 ### Phần C: Câu hỏi Phân tích mã nguồn và Suy luận Dạng sóng
 
-#### Bài 9.11: Phân tích Định thời Tĩnh STA khi có Lệch pha Xung nhịp (Clock Skew)
+#### Câu C9.1: Phân tích Định thời Tĩnh STA khi có Lệch pha Xung nhịp (Clock Skew) *(Bắt buộc — 25 phút)*
 Cho một đường dẫn Register-to-Register có thông số: $T_{cq} = 0{,}8\text{ ns}$, $T_{\text{comb}} = 3{,}2\text{ ns}$, $T_{su} = 0{,}4\text{ ns}$, $T_h = 0{,}3\text{ ns}$, $T_{cq,\min} = 0{,}5\text{ ns}$, $T_{\text{comb},\min} = 0{,}6\text{ ns}$.
 1. Tính chu kỳ xung nhịp tối thiểu $T_{\text{clk},\min}$ và Hold Slack khi $T_{\text{skew}} = 0\text{ ns}$.
 2. Giả sử do thiết kế cây xung nhịp không cân bằng, $T_{\text{skew}} = +0{,}5\text{ ns}$ (xung clock đến Flip-Flop đích trễ hơn Flip-Flop nguồn $0{,}5\text{ ns}$):
    - Tần số tối đa $f_{\max}$ tăng hay giảm? Tính giá trị mới của $f_{\max}$.
-   - Đường dẫn có bị vi phạm Hold không? Tính Hold Slack mới và nêu kết luận về tính đúng đắn của mạch.
+   - Đường dẫn có bị vi phạm Hold không? Tính Hold Slack mới và nêu kết luận.
+3. Nếu độ lệch xung nhịp tăng lên $T_{\text{skew}} = +1{,}0\text{ ns}$, đường dẫn có bị vi phạm Hold không? Tính Hold Slack và nêu biện pháp khắc phục.
 
-#### Bài 9.12: Suy luận Giản đồ thời gian Bắt tay Toggle CDC Handshake
+#### Câu C9.2: Suy luận Giản đồ thời gian Bắt tay Toggle CDC Handshake *(Nâng cao — Tùy chọn · 30 phút)*
 Xét giao thức Toggle CDC Handshake giữa miền Host ($37\text{ MHz}$) và miền Lõi ($100\text{ MHz}$):
 1. Vẽ giản đồ thời gian chi tiết thể hiện các tín hiệu: `i_clk_host`, `i_clk_sys`, `r_host_cmd_hold[11:0]`, `r_req_toggle`, `r_req_toggle_sync` (sau 2-FF), xung phát hiện cạnh `w_req_pulse`, `r_ack_toggle`, `r_ack_toggle_sync`, và cờ `o_host_busy`.
-2. Phân tích vùng an toàn dữ liệu trên bus `r_host_cmd_hold`: Giải thích vì sao miền Lõi hệ thống đọc được bus đa bit an toàn không gặp lỗi Bit Skew thông qua **3 điều kiện đồng thời**: (a) Miền Host giữ cố định hoàn toàn giá trị bus cho đến khi nhận lại cờ `ack`; (b) Tín hiệu điều khiển đơn bit `r_req_toggle` đi qua bộ đồng bộ 2-FF (lưu ý Metastability vẫn mang tính xác suất ở tầng FF1 nhưng được giảm xuống xác suất cực nhỏ sau 1 chu kỳ phân giải); và (c) Áp đặt ràng buộc định thời STA (`set_max_delay` / `set_false_path`) phù hợp cho đường truyền CDC.
+2. Phân tích vùng an toàn dữ liệu trên bus `r_host_cmd_hold`: chỉ rõ **ba điều kiện đồng thời** giúp miền Lõi hệ thống đọc được bus đa bit an toàn không gặp lỗi Bit Skew, đồng thời giải thích bản chất xác suất của hiện tượng Metastability trên đường đồng bộ cờ điều khiển.

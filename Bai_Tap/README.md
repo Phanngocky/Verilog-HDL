@@ -15,3 +15,12 @@ Thư mục tổng hợp trọn vẹn **112 bài tập** phân tầng **Phần A 
 | **Chương 7** | [Bài tập Chương 7 — Máy trạng thái hữu hạn (FSM), bộ nhớ, FSMD và điều khiển đường ống](Bai_Tap_Chuong_07.md) | 18 | [`Ly_Thuyet/Chuong_07_May_Trang_Thai_Bo_Nho_Va_FSMD.md`](../Ly_Thuyet/Chuong_07_May_Trang_Thai_Bo_Nho_Va_FSMD.md) |
 | **Chương 8** | [Bài tập Chương 8 — Hàm, tác vụ, giao tiếp tệp và kỹ thuật viết Testbench chuyên nghiệp](Bai_Tap_Chuong_08.md) | 12 | [`Ly_Thuyet/Chuong_08_Ham_Tac_Vu_IO_Va_Testbench.md`](../Ly_Thuyet/Chuong_08_Ham_Tac_Vu_IO_Va_Testbench.md) |
 | **Chương 9** | [Bài tập Chương 9 — Nguyên tắc tổng hợp RTL, định thời cơ bản (STA) và cầu nối SystemVerilog](Bai_Tap_Chuong_09.md) | 12 | [`Ly_Thuyet/Chuong_09_Nguyen_Tac_Tong_Hop_RTL_Timing_Va_SV.md`](../Ly_Thuyet/Chuong_09_Nguyen_Tac_Tong_Hop_RTL_Timing_Va_SV.md) |
+
+## Khung Đánh giá Chung (Rubric Thang 10 Điểm)
+
+| Tiêu chí đánh giá | Trọng số | Yêu cầu đạt mức tối đa |
+| :--- | :---: | :--- |
+| **1. Đúng chức năng & Kiểm chứng** | **4.0 đ** | Mô phỏng sạch `Errors: 0, Warnings: 0` (trừ tệp phản mẫu `_bug`); Testbench tự kiểm tra đạt `err_cnt = 0` trên mọi ca biên và ca ngẫu nhiên. |
+| **2. Chuẩn mã RTL & Tổng hợp** | **2.5 đ** | Dùng đúng `` `default_nettype none ``, phân tách đúng `=` (tổ hợp) và `<=` (tuần tự), không phát sinh Latch ngoài ý muốn, không đa nguồn lái. |
+| **3. Phân tích & Báo cáo giấy A4** | **2.0 đ** | Trình bày rõ bảng chân trị, sơ đồ mạch/FSM, tính toán định thời/số học và nhận xét dạng sóng khớp log mô phỏng. |
+| **4. Cá nhân hóa MSSV & Quy ước đặt tên** | **1.5 đ** | Áp dụng đúng tham số theo 3 chữ số cuối MSSV (`D2, D1, D0`), in đủ `ID_TAG` và đặt tên tệp/module theo quy ước giáo trình. |

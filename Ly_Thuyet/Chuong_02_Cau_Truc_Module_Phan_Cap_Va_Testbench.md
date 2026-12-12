@@ -1,11 +1,11 @@
 # CHƯƠNG 2. CẤU TRÚC MODULE, PHÂN CẤP THIẾT KẾ & NHẬP MÔN TESTBENCH
 
 ## Mục tiêu chương
-Sau khi hoàn thành chương này, ta đạt được các chuẩn đầu ra:
+Sau khi hoàn thành chương này, người học có thể đạt được các chuẩn đầu ra:
 - Phân biệt hai loại mạch cốt lõi trong thiết kế số: mạch tổ hợp (**Combinational Circuit**) và mạch tuần tự (**Sequential Circuit**), tiếp cận theo tư duy hộp đen (**Black-box**) thông qua giao diện chân kết nối (**Interface**).
-- Nắm vững cấu trúc chuẩn của một khối **`module`** trong Verilog, ba hướng cổng gồm `input`, `output`, `inout` cùng quy tắc bắt buộc về kiểu đường dây (**`wire`**) và biến thủ tục (**`reg`**) ở bên trong và bên ngoài cổng.
-- Đọc hiểu thành thạo kiểu khai báo cũ **Non-ANSI** (chuẩn Verilog-1995) để bảo trì mã nguồn di sản (**Legacy IP**), đồng thời làm chủ chuẩn hiện đại **ANSI C** (Verilog-2001) trong các thiết kế mới.
-- Nắm vững phương pháp thiết kế phân cấp (**Hierarchical Design**): khởi tạo thực thể module con theo tên cổng, kế thừa mạch qua nhiều tầng, truy cập đường dẫn phân cấp (**Hierarchical Name**) để kiểm chứng trong Testbench, và quản lý biên dịch đa tệp nguồn vào thư viện `work`.
+- Giải thích và vận dụng cấu trúc chuẩn của một khối **`module`** trong Verilog, ba hướng cổng gồm `input`, `output`, `inout` cùng quy tắc bắt buộc về kiểu đường dây (**`wire`**) và biến thủ tục (**`reg`**) ở bên trong và bên ngoài cổng.
+- Đọc hiểu vận dụng kiểu khai báo cũ **Non-ANSI** (chuẩn Verilog-1995) để bảo trì mã nguồn di sản (**Legacy IP**), đồng thời áp dụng chuẩn hiện đại **ANSI C** (Verilog-2001) trong các thiết kế mới.
+- Giải thích và vận dụng phương pháp thiết kế phân cấp (**Hierarchical Design**): khởi tạo thực thể module con theo tên cổng, kế thừa mạch qua nhiều tầng, truy cập đường dẫn phân cấp (**Hierarchical Name**) để kiểm chứng trong Testbench, và quản lý biên dịch đa tệp nguồn vào thư viện `work`.
 - Tham số hóa độ rộng và cấu hình mạch bằng từ khóa **`parameter`**, ghi đè tham số khi khởi tạo thực thể để tạo ra các khối phần cứng tái sử dụng cao.
 - Xây dựng môi trường kiểm thử **Testbench** 4 phần hoàn chỉnh để tự động kích thích, giám sát và kiểm tra lỗi logic trên ModelSim.
 
@@ -34,12 +34,12 @@ Khi thiết kế một hệ thống vi mạch lớn, việc quan sát cùng lúc
 - **Cài đặt bên trong (*Internal Implementation*):** Chứa các biểu thức logic Boole, khối tuần tự hoặc các module con phân cấp. Phần cài đặt này có thể thay đổi linh hoạt mà không làm ảnh hưởng đến các khối khác, miễn là giao diện bên ngoài giữ nguyên.
 
 <p align="center"><img src="assets/ch02/fig02_blackbox_interface.png" alt="Tư duy thiết kế Hộp đen (Black-box) và giao diện cổng module" width="780"/></p>
-<p align="center"><em>Hình 2.1: Mô hình tư duy hộp đen (Black-box): tách bạch giao diện cổng bên ngoài (<code>input</code>, <code>output</code>, <code>inout</code>) với cài đặt phần cứng và phân cấp module con bên trong.</em></p>
+<p align="center"><em>Mô hình tư duy hộp đen (Black-box): tách bạch giao diện cổng bên ngoài (<code>input</code>, <code>output</code>, <code>inout</code>) với cài đặt phần cứng và phân cấp module con bên trong.</em></p>
 
 <p align="center"><img src="assets/ch02/fig02_03_module_sw_led.png" alt="Minh họa khái niệm hộp đen trên ví dụ cơ bản led_sw" width="520"/></p>
-<p align="center"><em>Hình 2.2: Tư duy hộp đen phân tách giữa giao diện cổng ngoài và phần cài đặt bên trong (minh họa khái niệm bằng ví dụ đơn giản <code>led_sw</code> trên FPGA).</em></p>
+<p align="center"><em>Hình 2.1: Tư duy hộp đen phân tách giữa giao diện cổng ngoài và phần cài đặt bên trong (minh họa khái niệm bằng ví dụ đơn giản <code>led_sw</code> trên FPGA).</em></p>
 
-Ưu thế lớn nhất của tư duy hộp đen là **tính độc lập giữa giao diện và phương thức hiện thực**. Ở Chương 1, ta đã xây dựng 5 phiên bản `half_adder` (4 phong cách RTL/Gate-level cốt lõi và 1 mô hình Switch-level CMOS mở rộng sang Phụ lục B). Vì các phiên bản đều dùng chung một giao diện cổng (`i_a`, `i_b`, `o_sum`, `o_carry`), ta có thể ghép bất kỳ phiên bản nào vào cùng một môi trường Testbench mà không cần sửa đổi bất kỳ dây nối nào.
+Ưu thế lớn nhất của tư duy hộp đen là **tính độc lập giữa giao diện và phương thức hiện thực**. Ở Chương 1, đã xây dựng 5 phiên bản `half_adder` (4 phong cách RTL/Gate-level cốt lõi và 1 mô hình Switch-level CMOS mở rộng sang Phụ lục B). Vì các phiên bản đều dùng chung một giao diện cổng (`i_a`, `i_b`, `o_sum`, `o_carry`), có thể ghép bất kỳ phiên bản nào vào cùng một môi trường Testbench mà không cần sửa đổi bất kỳ dây nối nào.
 
 > [!WARNING]
 > **Góc Vi Mạch:**
@@ -48,7 +48,7 @@ Khi thiết kế một hệ thống vi mạch lớn, việc quan sát cùng lúc
 > [!NOTE]
 > **Ô Tự Kiểm Tra 2.1:**
 > 1. Điểm khác biệt vật lý cốt lõi giữa mạch tổ hợp và mạch tuần tự là gì?
-> 2. Tại sao việc chuẩn hóa giao diện hộp đen lại cho phép ta kiểm chứng tự động nhiều phiên bản thiết kế khác nhau trên cùng một Testbench?
+> 2. Tại sao việc chuẩn hóa giao diện hộp đen lại cho phép kiểm chứng tự động nhiều phiên bản thiết kế khác nhau trên cùng một Testbench?
 > 
 > *Đáp án gợi ý:*
 > 1. Mạch tổ hợp không chứa phần tử nhớ, ngõ ra chỉ phụ thuộc tức thời vào ngõ vào hiện tại; mạch tuần tự chứa phần tử nhớ (Flip-Flop/Latch), ngõ ra phụ thuộc cả ngõ vào hiện tại lẫn trạng thái quá khứ.
@@ -58,7 +58,7 @@ Khi thiết kế một hệ thống vi mạch lớn, việc quan sát cùng lúc
 
 ## 2.2. Cấu trúc chuẩn của một `module` trong Verilog
 
-> **Mục tiêu mục 2.2:** Nắm vững cấu trúc cú pháp của một module Verilog hoàn chỉnh, tính phân biệt chữ hoa/thường và trật tự các khối khai báo bên trong.
+> **Mục tiêu mục 2.2:** Giải thích và vận dụng cấu trúc cú pháp của một module Verilog hoàn chỉnh, tính phân biệt chữ hoa/thường và trật tự các khối khai báo bên trong.
 
 Trong Verilog, **`module`** là đơn vị đóng gói thiết kế cơ bản nhất. Module đại diện cho một linh kiện phần cứng độc lập — tương tự như một vi mạch tích hợp (IC) trên bo mạch hoặc một khối sơ đồ nguyên lý riêng biệt. Mọi dòng mô tả phần cứng đều bắt buộc phải nằm giữa cặp từ khóa `module` và `endmodule`.
 
@@ -67,7 +67,7 @@ Trong Verilog, **`module`** là đơn vị đóng gói thiết kế cơ bản nh
   &nbsp;&nbsp;&nbsp;&nbsp;
   <img src="assets/ch02/fig02_02_ic_cd4081_chip.jpg" alt="Chip vật lý CD4081BE" width="210"/>
 </p>
-<p align="center"><em>Hình 2.3: Sự tương đồng giữa khối module trong Verilog và một vi mạch tích hợp độc lập (IC 4081 — 4 cổng AND).</em></p>
+<p align="center"><em>Hình 2.2: Sự tương đồng giữa khối module trong Verilog và vi mạch tích hợp độc lập (trái: sơ đồ chân IC DIP-14 4081 — 4 cổng AND; phải: ảnh chip vật lý CD4081BE).</em></p>
 
 > [!WARNING]
 > **Góc Vi Mạch:**
@@ -88,7 +88,7 @@ endmodule
 ```
 
 <p align="center"><img src="assets/ch02/fig02_04_module_and_gate_structure.png" alt="Minh họa ánh xạ cấu trúc module cổng logic cơ bản sang sơ đồ phần cứng" width="600"/></p>
-<p align="center"><em>Hình 2.4: Minh họa ánh xạ giữa các thành phần khai báo trong một module Verilog cơ bản (ví dụ <code>and_gate</code>) sang sơ đồ mạch phần cứng vật lý.</em></p>
+<p align="center"><em>Hình 2.3: Minh họa ánh xạ giữa các thành phần khai báo trong một module Verilog cơ bản (ví dụ <code>and_gate</code>) sang sơ đồ mạch phần cứng vật lý.</em></p>
 
 *Ngoại lệ duy nhất:* Module Testbench không có danh sách cổng giao tiếp vì nó đóng vai trò đỉnh cao nhất của môi trường mô phỏng máy tính, tự cấp kích thích và tự đọc kết quả kiểm tra. Mọi module dùng để tổng hợp thành phần cứng vật lý đều phải có danh sách cổng kết nối.
 
@@ -105,26 +105,26 @@ endmodule
 
 ## 2.3. Cổng giao tiếp (`Ports`) và Quy tắc nối dây `wire` / `reg`
 
-> **Mục tiêu mục 2.3:** Làm chủ ba hướng cổng giao tiếp; nắm vững quy tắc bất biến về kiểu dữ liệu `wire` và `reg` ở hai phía trong/ngoài của cổng; phân biệt hai phong cách khai báo Non-ANSI và ANSI C.
+> **Mục tiêu mục 2.3:** Áp dụng thành công ba hướng cổng giao tiếp; giải thích và vận dụng quy tắc bất biến về kiểu dữ liệu `wire` và `reg` ở hai phía trong/ngoài của cổng; phân biệt hai phong cách khai báo Non-ANSI và ANSI C.
 
 ### 2.3.1. Ba Hướng Cổng Giao tiếp
 Mỗi cổng giao tiếp của một module thuộc một trong ba hướng:
-- **`input` (Ngõ vào):** Nhận tín hiệu từ bên ngoài truyền vào trong module. Bên trong module, ta **chỉ được đọc** tín hiệu này để phục vụ tính toán, tuyệt đối không được gán hay điều khiển giá trị ngược ra cổng `input`.
+- **`input` (Ngõ vào):** Nhận tín hiệu từ bên ngoài truyền vào trong module. Bên trong module, **chỉ được đọc** tín hiệu này để phục vụ tính toán, không nên gán hay điều khiển giá trị ngược ra cổng `input`.
 - **`output` (Ngõ ra):** Đưa kết quả tính toán từ bên trong module ra cho các khối bên ngoài sử dụng.
 - **`inout` (Hai chiều):** Cho phép truyền dữ liệu theo cả hai chiều trên cùng một chân dẫn vật lý. Thường được sử dụng cho các đường bus ba trạng thái (**Tristate** — gồm mức logic `0`, `1`, và trở kháng cao `Z`).
-  - *Quy tắc công nghiệp:* Bên trong lõi chip ASIC hoặc FPGA, ta **hạn chế tối đa việc sử dụng bus hai chiều `inout` nội bộ** vì dễ gây tranh chấp nguồn lái và làm công cụ tổng hợp khó tối ưu hóa đường truyền. Cổng `inout` chủ yếu chỉ xuất hiện ở lớp đệm vật lý ngoài cùng (**I/O Pad**) kết nối ra chân chip thật (chẳng hạn chân SDA của bus I2C hoặc DQ của bộ nhớ DDR).
+  - *Quy tắc công nghiệp:* Bên trong lõi chip ASIC hoặc FPGA, nên **hạn chế tối đa việc sử dụng bus hai chiều `inout` nội bộ** vì dễ gây tranh chấp nguồn lái và làm công cụ tổng hợp khó tối ưu hóa đường truyền. Cổng `inout` chủ yếu chỉ xuất hiện ở lớp đệm vật lý ngoài cùng (**I/O Pad**) kết nối ra chân chip thật (chẳng hạn chân SDA của bus I2C hoặc DQ của bộ nhớ DDR).
 
 ### 2.3.2. Quy tắc `wire` và `reg` ở Bên trong và Bên ngoài Cổng
-Đây là quy tắc cơ bản dễ gây nhầm lẫn nhất đối với người mới học Verilog. Để không bao giờ mắc lỗi kết nối, ta cần phân định rành mạch giữa bản chất tín hiệu ở **bên trong module** và **phía ngoài module** (tại module cha hoặc Testbench):
+Đây là quy tắc cơ bản dễ gây nhầm lẫn nhất đối với người mới học Verilog. Để tránh mắc lỗi kết nối cổng, cần phân định rành mạch giữa bản chất tín hiệu ở **bên trong module** và **phía ngoài module** (tại module cha hoặc Testbench):
 - **`wire` (đường dây liên kết vật lý):** Không có khả năng tự lưu giữ giá trị; nó liên tục truyền dẫn điện thế từ một nguồn lái (*Driver*) đến các điểm thu.
 - **`reg` (biến lưu trữ thủ tục):** Lưu giữ giá trị được gán cho đến lần gán tiếp theo bên trong các khối thủ tục (`always`, `initial`).
 
 <p align="center"><img src="assets/ch02/fig02_port_wire_reg_rules.png" alt="Sơ đồ quy tắc kiểu dữ liệu wire và reg ở bên ngoài và bên trong cổng input, output, inout của module Verilog-2001" width="780"/></p>
-<p align="center"><em>Hình 2.5: Quy tắc kiểu dữ liệu <code>wire</code> / <code>reg</code> ở bên ngoài và bên trong các cổng giao tiếp <code>input</code>, <code>output</code>, <code>inout</code> (chuẩn Verilog-2001).</em></p>
+<p align="center"><em>Hình 2.3b: Quy tắc kiểu dữ liệu <code>wire</code> / <code>reg</code> ở bên ngoài và bên trong các cổng giao tiếp <code>input</code>, <code>output</code>, <code>inout</code> (chuẩn Verilog-2001).</em></p>
 
 Quy tắc này bắt nguồn trực tiếp từ nguyên lý nguồn lái tín hiệu (*Signal Driver*):
 1. **Đối với cổng `input`:** Nguồn lái nằm ở bên ngoài module. Phía ngoài có thể là một đường dây `wire` (nối từ module khác) hoặc biến `reg` (gán trong khối `initial` của Testbench). Khi đi vào bên trong module, chân này chỉ đóng vai trò tiếp nhận thụ động, do đó **bên trong module cổng `input` luôn mang bản chất của dây dẫn `wire`**.
-2. **Đối với cổng `output`:** Nguồn lái nằm ở bên trong module. Phía trong có thể điều khiển bằng phép gán liên tục `assign` (khai báo `output wire`) hoặc bằng phép gán thủ tục trong khối `always` (khai báo `output reg`). Tuy nhiên, trong chuẩn **Verilog-2001 (`IEEE 1364`)**, **tín hiệu bên ngoài kết nối vào cổng `output` của module con bắt buộc phải là `wire`**, tuyệt đối không được khai báo là `reg`. Một biến `reg` chỉ nhận giá trị từ phép gán nội bộ trong module chứa nó, không thể bị lái cưỡng bức từ ngõ ra của một thực thể khác. *(Ghi chú chuyển tiếp sang Chương 9: chuẩn **SystemVerilog `IEEE 1800`** nới lỏng ràng buộc này thông qua kiểu dữ liệu hợp nhất `logic`, cho phép nối trực tiếp biến `logic` vào cổng `output` của module con miễn là tín hiệu chỉ có duy nhất một nguồn lái).*
+2. **Đối với cổng `output`:** Nguồn lái nằm ở bên trong module. Phía trong có thể điều khiển bằng phép gán liên tục `assign` (khai báo `output wire`) hoặc bằng phép gán thủ tục trong khối `always` (khai báo `output reg`). Tuy nhiên, trong chuẩn **Verilog-2001 (`IEEE 1364`)**, **tín hiệu bên ngoài kết nối vào cổng `output` của module con bắt buộc phải là `wire`**, không nên khai báo là `reg`. Một biến `reg` chỉ nhận giá trị từ phép gán nội bộ trong module chứa nó, không thể bị lái cưỡng bức từ ngõ ra của một thực thể khác. *(Ghi chú chuyển tiếp sang Chương 9: chuẩn **SystemVerilog `IEEE 1800`** nới lỏng ràng buộc này thông qua kiểu dữ liệu hợp nhất `logic`, cho phép nối trực tiếp biến `logic` vào cổng `output` của module con miễn là tín hiệu chỉ có duy nhất một nguồn lái).*
 3. **Đối với cổng `inout`:** Vì cả hai phía đều có thể luân phiên làm nguồn lái hoặc điểm đọc, **cả bên trong lẫn bên ngoài đều bắt buộc phải khai báo là `wire`**.
 
 <table align="center">
@@ -187,7 +187,7 @@ Chuẩn IEEE định nghĩa hai phong cách khai báo cổng:
     <tr>
       <td align="left"><strong>Phạm vi sử dụng</strong></td>
       <td align="justify">Chỉ dùng khi đọc hiểu các thiết kế di sản (Legacy IP); không dùng để viết mã mới.</td>
-      <td align="justify">Chuẩn bắt buộc trong mọi dự án thiết kế RTL hiện đại.</td>
+      <td align="justify">Chuẩn khuyến nghị trong các dự án thiết kế RTL hiện đại.</td>
     </tr>
   </tbody>
 </table>
@@ -195,10 +195,10 @@ Chuẩn IEEE định nghĩa hai phong cách khai báo cổng:
 <p align="center"><em>Bảng 2.2: So sánh phong cách khai báo cổng Non-ANSI và ANSI C.</em></p>
 
 #### Ví dụ 2.1: Đối chiếu khai báo cổng Non-ANSI và ANSI C qua bộ chọn kênh MUX 2:1 (Thống nhất giao diện Chương 1)
-Kế thừa và thống nhất tên cổng (`i_d0`, `i_d1`, `i_sel`, `o_y`) với module `mux2_dataflow` của Chương 1 (`src/lib/mux2.v`), ta đối chiếu 3 phong cách khai báo cổng trong `ex01_port_styles_and_rules.v`:
+Kế thừa và thống nhất tên cổng (`i_d0`, `i_d1`, `i_sel`, `o_y`) với module `mux2_dataflow` đã trình bày ở Chương 1 *(tệp mẫu `src/lib/mux2.v` hoặc chép trực tiếp từ Ví dụ 1.4)*, đoạn mã dưới đây đối chiếu 3 phong cách khai báo cổng trong `ex01_port_styles_and_rules.v`:
 
 <p align="center"><img src="assets/ch02/fig02_05_mux2to1_schematic.png" alt="Sơ đồ cổng logic kinh điển của bộ chọn kênh MUX 2:1" width="480"/></p>
-<p align="center"><em>Hình 2.6: Sơ đồ cổng logic của mạch MUX 2:1 dùng trong Ví dụ 2.1 (hai ngõ vào <code>i_a</code>, <code>i_b</code> trên sơ đồ kinh điển tương ứng với <code>i_d0</code>, <code>i_d1</code> trong giao diện thống nhất).</em></p>
+<p align="center"><em>Hình 2.4: Sơ đồ cổng logic của mạch MUX 2:1 dùng trong Ví dụ 2.1 (hai ngõ vào <code>i_a</code>, <code>i_b</code> trên sơ đồ kinh điển tương ứng với <code>i_d0</code>, <code>i_d1</code> trong giao diện thống nhất).</em></p>
 
 ```verilog
 `timescale 1ns/1ps
@@ -282,12 +282,12 @@ KET LUAN: Ca 4 phien ban MUX 2:1 hoat dong dong nhat 8/8 to hop (0 loi).
 
 ## 2.4. Khởi tạo Thực thể Module & Phương pháp Kết nối Cổng
 
-> **Mục tiêu mục 2.4:** Nắm vững cú pháp khởi tạo thực thể module; hiểu rõ sự khác biệt và mức độ rủi ro giữa kết nối theo vị trí và kết nối theo tên; tuân thủ quy chuẩn kết nối công nghiệp.
+> **Mục tiêu mục 2.4:** Giải thích và vận dụng cú pháp khởi tạo thực thể module; hiểu rõ sự khác biệt và mức độ rủi ro giữa kết nối theo vị trí và kết nối theo tên; tuân thủ quy chuẩn kết nối công nghiệp.
 
-Khi thiết kế hệ thống số, ta chia bài toán thành các khối nhỏ, kiểm chứng kỹ từng khối rồi tiến hành ghép nối. Hành động gọi một module con vào trong một module cha được gọi là **khởi tạo thực thể (*Module Instantiation*)**, và mỗi bản sao được sinh ra được gọi là một **thực thể (*Instance*)**.
+Khi thiết kế hệ thống số, cần chia bài toán thành các khối nhỏ, kiểm chứng kỹ từng khối rồi tiến hành ghép nối. Hành động gọi một module con vào trong một module cha được gọi là **khởi tạo thực thể (*Module Instantiation*)**, và mỗi bản sao được sinh ra được gọi là một **thực thể (*Instance*)**.
 
 <p align="center"><img src="assets/ch02/fig02_06_hier_code_mapping.png" alt="Minh họa ánh xạ phân cấp module và kết nối cổng theo tên hai tầng AND-OR" width="780"/></p>
-<p align="center"><em>Hình 2.7: Ánh xạ kết nối cổng theo tên (<code>.port(sig)</code>) giữa module cha <code>and_or_top</code> và các thực thể con <code>u_and1</code>, <code>u_and2</code> (<code>and2_gate</code>), <code>u_or1</code> (<code>or2_gate</code>) tuân thủ thống nhất quy ước <code>i_*</code>, <code>o_*</code>, <code>w_*</code>, <code>u_*</code>.</em></p>
+<p align="center"><em>Hình 2.5: Ánh xạ kết nối cổng theo tên (<code>.port(sig)</code>) giữa module cha <code>and_or_top</code> và các thực thể con <code>u_and1</code>, <code>u_and2</code> (<code>and2_gate</code>), <code>u_or1</code> (<code>or2_gate</code>) tuân thủ thống nhất quy ước <code>i_*</code>, <code>o_*</code>, <code>w_*</code>, <code>u_*</code>.</em></p>
 
 ### 2.4.1. Kết nối theo Vị trí (Positional Mapping) vs Kết nối theo Tên (Named Mapping)
 Verilog hỗ trợ hai phương pháp kết nối dây vào các cổng của một thực thể module con:
@@ -309,7 +309,7 @@ Verilog hỗ trợ hai phương pháp kết nối dây vào các cổng của m�
        .o_carry (w_carry1)
    );
    ```
-   **Đây là quy chuẩn bắt buộc trong thiết kế vi mạch chuyên nghiệp.** Thứ tự liệt kê các cặp `.port(sig)` không làm ảnh hưởng đến kết nối phần cứng. Nếu module con bị thay đổi thứ tự cổng, mã của module cha vẫn hoạt động chính xác.
+   **Đây là quy ước được khuyến nghị trong thiết kế vi mạch chuyên nghiệp.** Thứ tự liệt kê các cặp `.port(sig)` không làm ảnh hưởng đến kết nối phần cứng. Nếu module con bị thay đổi thứ tự cổng, mã của module cha vẫn hoạt động chính xác.
 
 <table align="center">
   <thead>
@@ -338,7 +338,7 @@ Verilog hỗ trợ hai phương pháp kết nối dây vào các cổng của m�
     <tr>
       <td align="left"><strong>Quy chuẩn áp dụng</strong></td>
       <td align="justify">Chỉ dùng cho các cổng nguyên thủy (Primitive: <code>and</code>, <code>or</code>, <code>xor</code>).</td>
-      <td align="justify">Chuẩn bắt buộc đối với mọi module RTL và môi trường Testbench.</td>
+      <td align="justify">Quy chuẩn khuyến nghị đối với mọi module RTL và môi trường Testbench.</td>
     </tr>
   </tbody>
 </table>
@@ -346,34 +346,34 @@ Verilog hỗ trợ hai phương pháp kết nối dây vào các cổng của m�
 <p align="center"><em>Bảng 2.3: So sánh chi tiết hai phương pháp kết nối cổng khi khởi tạo thực thể module.</em></p>
 
 ### 2.4.2. Quy tắc Xử lý Cổng Hở và Chân Thả nổi
-Trong thiết kế phân cấp, có những trường hợp ta không sử dụng hết toàn bộ ngõ ra của module con:
-- **Đối với cổng `output` không dùng:** Ta được phép để trống cặp ngoặc nối, ví dụ `.o_cout ()`. Tín hiệu này sẽ không được kết nối với bất kỳ đường dây nào và công cụ tổng hợp sẽ tự động tối ưu lược bỏ phần logic sinh ra nó nếu không ảnh hưởng đến các nhánh khác.
-- **Đối với cổng `input`:** **Tuyệt đối không được bỏ trống cổng `input`**. Cổng vào không có nguồn lái sẽ rơi vào trạng thái thả nổi (**Floating**), tiếp nhận giá trị trở kháng cao `Z` hoặc bất định `X`. Giá trị bất định này sẽ lan truyền qua toàn bộ logic bên trong và làm sai lệch toàn bộ mạch. Cổng vào không dùng phải được gán cố định về mức logic an toàn (`1'b0` hoặc `1'b1`).
+Trong thiết kế phân cấp, có những trường hợp không sử dụng hết toàn bộ ngõ ra của module con:
+- **Đối với cổng `output` không dùng:** Được phép để trống cặp ngoặc nối, ví dụ `.o_cout ()`. Tín hiệu này sẽ không được kết nối với bất kỳ đường dây nào và công cụ tổng hợp sẽ tự động tối ưu lược bỏ phần logic sinh ra nó nếu không ảnh hưởng đến các nhánh khác.
+- **Đối với cổng `input`:** **Không nên bỏ trống cổng `input`**. Cổng vào không có nguồn lái sẽ rơi vào trạng thái thả nổi (**Floating**), tiếp nhận giá trị trở kháng cao `Z` hoặc bất định `X`. Giá trị bất định này sẽ lan truyền qua toàn bộ logic bên trong và làm sai lệch toàn bộ mạch. Cổng vào không dùng phải được gán cố định về mức logic an toàn (`1'b0` hoặc `1'b1`).
 
 > [!WARNING]
 > **Góc Vi Mạch:**
-> Khi viết mã khởi tạo module, hãy luôn kích hoạt cờ kiểm tra `-lint` của trình biên dịch. Nếu có bất kỳ cổng `input` nào bị bỏ quên hoặc tên tín hiệu bị gõ nhầm tạo ra dây ngầm không có nguồn lái, trình biên dịch có `-lint` sẽ phát cảnh báo cảnh báo chân thả nổi ngay lập tức.
+> Khi viết mã khởi tạo module, nên luôn kích hoạt cờ kiểm tra `-lint` của trình biên dịch. Nếu có bất kỳ cổng `input` nào bị bỏ quên hoặc tên tín hiệu bị gõ nhầm tạo ra dây ngầm không có nguồn lái, trình biên dịch có `-lint` sẽ phát cảnh báo chân thả nổi ngay lập tức.
 
 > [!NOTE]
 > **Ô Tự Kiểm Tra 2.4:**
-> 1. Tại sao trong các dự án vi mạch công nghiệp, kết nối theo tên cổng `.port(sig)` là quy định bắt buộc đối với tất cả các module RTL?
+> 1. Tại sao trong các dự án vi mạch công nghiệp, nên áp dụng kết nối theo tên cổng `.port(sig)` cho các module RTL?
 > 2. Điều gì sẽ xảy ra nếu một cổng `input` của module con bị bỏ trống không đấu dây?
 > 
 > *Đáp án gợi ý:*
-> 1. Vì tránh được hoàn toàn rủi ro đảo nhầm thứ tự các chân có cùng độ rộng bit; đồng thời giúp mã nguồn tự dẫn giải, dễ đọc, dễ bảo trì khi giao diện module con được nâng cấp.
+> 1. Vì tránh được rủi ro đảo nhầm thứ tự các chân có cùng độ rộng bit khi thêm hoặc bớt cổng; đồng thời giúp mã nguồn tự dẫn giải, dễ đọc, dễ bảo trì khi giao diện module con được nâng cấp.
 > 2. Chân `input` đó sẽ bị thả nổi mang giá trị trở kháng cao `Z` hoặc bất định `X`, làm hỏng toàn bộ hoạt động tính toán logic của module con.
 
 ---
 
 ## 2.5. Thiết kế Phân cấp & Kế thừa Module Đa tầng (Hierarchical Design)
 
-> **Mục tiêu mục 2.5:** Xây dựng cây phân cấp từ các module lá đơn giản lên hệ thống hoàn chỉnh; hiểu rõ vai trò của Top-level Module; làm chủ kỹ thuật truy cập đường dẫn phân cấp để gỡ lỗi trong Testbench.
+> **Mục tiêu mục 2.5:** Xây dựng cây phân cấp từ các module lá đơn giản lên hệ thống hoàn chỉnh; hiểu rõ vai trò của Top-level Module; áp dụng kỹ thuật truy cập đường dẫn phân cấp để gỡ lỗi trong Testbench.
 
 ### 2.5.1. Kế thừa Phân cấp: `half_adder` → `full_adder` → `adder_4bit`
-Phương pháp luận thiết kế phân cấp (*Top-down Design / Bottom-up Implementation*) là xương sống của kỹ thuật vi mạch. Thay vì thiết kế một mạch cộng phức tạp nguyên khối, ta tiến hành kế thừa từ các khối nhỏ đã được kiểm chứng sạch ở các chương trước:
-1. Ở Chương 1, ta đã hoàn thành bộ cộng bán phần 1-bit `half_adder_dataflow` (`ex02_half_adder_styles.v`).
-2. Sang Chương 2, ta kế thừa trực tiếp 2 thực thể `half_adder_dataflow` để lắp thành **bộ cộng toàn phần 1-bit (`full_adder_1bit`)** có thêm bit nhớ vào `i_cin`.
-3. Tiếp tục, ta khởi tạo 4 thực thể `full_adder_1bit` và nối bit nhớ từ tầng này sang tầng kế tiếp để tạo thành **bộ cộng truyền nhớ 4-bit (`adder_4bit` — *Ripple-Carry Adder*)**.
+Phương pháp luận thiết kế phân cấp (*Top-down Design / Bottom-up Implementation*) là xương sống của kỹ thuật vi mạch. Thay vì thiết kế một mạch cộng phức tạp nguyên khối, quy trình thiết kế kế thừa trực tiếp từ các khối nhỏ đã được kiểm chứng sạch ở các chương trước:
+1. Ở Chương 1, đã hoàn thành bộ cộng bán phần 1-bit `half_adder_dataflow` (`ex02_half_adder_styles.v`).
+2. Sang Chương 2, kế thừa trực tiếp 2 thực thể `half_adder_dataflow` để lắp thành **bộ cộng toàn phần 1-bit (`full_adder_1bit`)** có thêm bit nhớ vào `i_cin`.
+3. Tiếp tục khởi tạo 4 thực thể `full_adder_1bit` và nối bit nhớ từ tầng này sang tầng kế tiếp để tạo thành **bộ cộng truyền nhớ 4-bit (`adder_4bit` — *Ripple-Carry Adder*)**.
 
 Bảng chân trị của `full_adder_1bit` ($o_{\text{sum}} = a \oplus b \oplus c_{\text{in}}$, $o_{\text{cout}} = ab + c_{\text{in}}(a \oplus b)$):
 
@@ -397,7 +397,7 @@ Bảng chân trị của `full_adder_1bit` ($o_{\text{sum}} = a \oplus b \oplus 
 Cây phân cấp của toàn bộ hệ thống kiểm chứng được tổ chức như sau:
 
 <p align="center"><img src="assets/ch02/fig02_adder4_hierarchy_tree.png" alt="Cây phân cấp thiết kế đa tầng half_adder đến full_adder đến adder_4bit" width="780"/></p>
-<p align="center"><em>Hình 2.8: Cây phân cấp thiết kế từ dưới lên (Bottom-up) của hệ thống bộ cộng 4-bit <code>adder_4bit</code> cùng ví dụ định danh đường dẫn phân cấp trong Testbench.</em></p>
+<p align="center"><em>Cây phân cấp thiết kế từ dưới lên (Bottom-up) của hệ thống bộ cộng 4-bit <code>adder_4bit</code> cùng ví dụ định danh đường dẫn phân cấp trong Testbench.</em></p>
 
 #### Ví dụ 2.2: Thiết kế bộ cộng 4-bit phân cấp kế thừa từ bộ cộng bán phần 1-bit
 Mã nguồn hiện thực phân cấp trong tệp `ex02_full_adder_hier.v`:
@@ -459,7 +459,7 @@ Mọi dây dẫn và thanh ghi nằm ở bất kỳ tầng sâu nào đều sở
 <ten_module_dinh>.<ten_instance_cap_1>.<ten_instance_cap_2>.<ten_tin_hieu>
 ```
 
-Ví dụ, từ Testbench `tb_ex02_full_adder_hier.v`, ta có thể trực tiếp quan sát các bit nhớ trung gian nằm sâu trong các module con mà không cần phải lôi chúng ra danh sách cổng của `adder_4bit`:
+Ví dụ, từ Testbench `tb_ex02_full_adder_hier.v`, có thể trực tiếp quan sát các bit nhớ trung gian nằm sâu trong các module con mà không cần phải lôi chúng ra danh sách cổng của `adder_4bit`:
 - `tb_ex02_full_adder_hier.u_dut.u_fa0.u_ha0.o_carry`
 - `tb_ex02_full_adder_hier.u_dut.u_fa1.w_sum1`
 
@@ -497,14 +497,14 @@ tb_ex03_param_ao.v
 tb_ex04_hier_mux_dec.v
 ```
 
-Khi biên dịch vào thư viện làm việc chung `work`, ta chỉ cần một lệnh duy nhất:
+Khi biên dịch vào thư viện làm việc chung `work`, chỉ cần một lệnh duy nhất:
 ```tcl
 vlog -vlog01compat -lint -f filelist.f
 ```
 
 > [!WARNING]
 > **Góc Vi Mạch:**
-> 1. **Tuyệt đối không dùng tên phân cấp (`u_dut.u_fa0.tin_hieu`) trong mã thiết kế RTL.** Tên phân cấp chỉ dùng cho Testbench để giám sát gỡ lỗi. Sử dụng tên phân cấp trong mã RTL sẽ phá vỡ tính đóng gói của module và bị công cụ tổng hợp từ chối.
+> 1. **Không nên dùng tên phân cấp (`u_dut.u_fa0.tin_hieu`) trong mã thiết kế RTL.** Tên phân cấp chỉ dùng cho Testbench để giám sát gỡ lỗi. Sử dụng tên phân cấp trong mã RTL sẽ phá vỡ tính đóng gói của module và bị công cụ tổng hợp từ chối.
 > 2. **Không dùng chỉ thị `` `include `` cho tệp chứa `module`; hãy dùng danh sách tệp (`filelist.f`).** Nếu một tệp `module` bị `` `include `` ở nhiều nơi mà không có khóa bảo vệ (*include guard* `` `ifndef ... `define ... `endif ``), trình biên dịch sẽ báo lỗi định nghĩa trùng lặp (*duplicate module definition*). Chỉ thị `` `include `` chỉ nên dùng cho tệp tiêu đề (`.vh`) chứa hằng số/macro kèm guard, còn mọi `module` nên quản lý độc lập qua `filelist.f`.
 
 > [!NOTE]
@@ -513,28 +513,28 @@ vlog -vlog01compat -lint -f filelist.f
 > 2. Tại sao quản lý module qua danh sách tệp `filelist.f` biên dịch vào thư viện `work` lại phù hợp hơn dùng `` `include `` cho các tệp module?
 > 
 > *Đáp án gợi ý:*
-> 1. Hợp lệ khi dùng trong Testbench để theo dõi, đo đạc tín hiệu nội bộ khi gỡ lỗi mô phỏng; bị cấm tuyệt đối trong mã thiết kế phần cứng RTL vì phá vỡ tính đóng gói hộp đen và không thể tổng hợp được.
+> 1. Hợp lệ khi dùng trong Testbench để theo dõi, đo đạc tín hiệu nội bộ khi gỡ lỗi mô phỏng; không được phép trong mã thiết kế phần cứng RTL vì phá vỡ tính đóng gói hộp đen và không thể tổng hợp được.
 > 2. Vì mỗi tệp module được biên dịch độc lập đúng một lần vào `work` theo thứ tự phụ thuộc rõ ràng, không lo chèn lặp khi thiếu `` `ifndef `` guard và giúp công cụ EDA dễ dàng quản lý tái biên dịch tăng dần.
 
 ---
 
 ## 2.6. Tham số hóa Module trong Thiết kế Phân cấp (`parameter`)
 
-> **Mục tiêu mục 2.6:** Nắm vững cơ chế tham số hóa mạch bằng từ khóa `parameter`; phân biệt các cách ghi đè tham số; thiết kế các module linh hoạt độ rộng bus.
+> **Mục tiêu mục 2.6:** Giải thích và vận dụng cơ chế tham số hóa mạch bằng từ khóa `parameter`; phân biệt các cách ghi đè tham số; thiết kế các module linh hoạt độ rộng bus.
 
 ### 2.6.1. Khái niệm Tham số hóa với `parameter` và `localparam`
-Trong kỹ thuật số, ta thường xuyên tái sử dụng cùng một kiến trúc logic cho nhiều kích thước dữ liệu khác nhau (ví dụ: bộ cộng 4-bit, 8-bit, 16-bit, 32-bit). Thay vì viết nhiều module trùng lặp, Verilog cung cấp cơ chế **tham số hóa**:
+Trong kỹ thuật số, thường xuyên tái sử dụng cùng một kiến trúc logic cho nhiều kích thước dữ liệu khác nhau (ví dụ: bộ cộng 4-bit, 8-bit, 16-bit, 32-bit). Thay vì viết nhiều module trùng lặp, Verilog cung cấp cơ chế **tham số hóa**:
 - **`parameter`:** Khai báo các tham số cấu hình hằng số (như độ rộng bus dữ liệu, số bit địa chỉ). Tham số này có giá trị mặc định và **có thể được ghi đè từ bên ngoài** khi khởi tạo thực thể module.
 - **`localparam`:** Khai báo hằng số nội bộ bên trong module (ví dụ: các trạng thái của máy FSM). Giá trị của `localparam` **không thể bị ghi đè từ bên ngoài**, giúp bảo vệ tính toàn vẹn của mạch.
 
 ### 2.6.2. Các Phương pháp Ghi đè Tham số
-Khi khởi tạo thực thể module con, ta có thể ghi đè tham số theo 3 cách:
+Khi khởi tạo thực thể module con, có thể ghi đè tham số theo 3 cách:
 1. **Ghi đè theo tên `#(.TEN_THAM_SO(gia_tri))` — Chuẩn khuyến nghị:** Rõ ràng, trực quan, không phụ thuộc thứ tự khai báo khi module có nhiều tham số.
 2. **Ghi đè theo vị trí `#(gia_tri)`:** Dễ nhầm lẫn thứ tự nếu danh sách tham số dài.
-3. **Từ khóa cũ `defparam` — Cấm sử dụng:** Cho phép ghi đè tham số xuyên tầng phân cấp từ bất kỳ đâu. Cách viết này làm mất kiểm soát cấu trúc và bị loại bỏ trong các quy chuẩn thiết kế hiện đại.
+3. **Từ khóa cũ `defparam` — Không nên sử dụng:** Cho phép ghi đè tham số xuyên tầng phân cấp từ bất kỳ đâu. `defparam` đã bị đánh dấu lỗi thời (*deprecated*) trong SystemVerilog; tuy vẫn hợp lệ trong Verilog-2001/2005 nhưng không nên dùng vì làm mất tính đóng gói, khó kiểm soát và kém an toàn khi tổng hợp.
 
 #### Ví dụ 2.3: Thiết kế mạch logic hai tầng AND-OR tham số hóa độ rộng bus
-Ta chuẩn hóa mạch hai tầng AND-OR ($Y = (A \cdot B) + (C \cdot D)$) với tham số độ rộng bus `WIDTH` trong tệp `ex03_param_ao.v`:
+Chuẩn hóa mạch hai tầng AND-OR ($Y = (A \cdot B) + (C \cdot D)$) với tham số độ rộng bus `WIDTH` trong tệp `ex03_param_ao.v`:
 
 ```verilog
 `timescale 1ns/1ps
@@ -577,7 +577,7 @@ module ao_2x2_param #(
 endmodule
 ```
 
-Từ cùng một định nghĩa module này, ta có thể khởi tạo đồng thời bản thể `1-bit` (mặc định) và bản thể `4-bit` (`#(.WIDTH(4))`) hoạt động song song trong cùng một thiết kế.
+Từ cùng một định nghĩa module này, có thể khởi tạo đồng thời bản thể `1-bit` (mặc định) và bản thể `4-bit` (`#(.WIDTH(4))`) hoạt động song song trong cùng một thiết kế.
 
 > [!WARNING]
 > **Góc Vi Mạch:**
@@ -586,23 +586,23 @@ Từ cùng một định nghĩa module này, ta có thể khởi tạo đồng t
 > [!NOTE]
 > **Ô Tự Kiểm Tra 2.6:**
 > 1. Sự khác biệt cốt lõi giữa `parameter` và `localparam` trong chuẩn Verilog-2001 là gì?
-> 2. Tại sao việc sử dụng lệnh `defparam` để ghi đè tham số bị nghiêm cấm trong các quy chuẩn thiết kế RTL hiện đại?
+> 2. Tại sao không nên sử dụng lệnh `defparam` để ghi đè tham số trong các quy chuẩn thiết kế RTL hiện đại?
 > 
 > *Đáp án gợi ý:*
 > 1. `parameter` có thể được nhìn thấy và ghi đè giá trị từ module cha khi khởi tạo thực thể; `localparam` là hằng số cục bộ thuần túy bên trong module, không thể bị ghi đè từ bên ngoài.
-> 2. Vì `defparam` cho phép can thiệp xuyên tầng phân cấp từ bất kỳ vị trí nào trong mã nguồn, làm phá vỡ tính độc lập của module và gây xung đột khó kiểm soát khi tích hợp nhiều khối IP.
+> 2. Vì `defparam` cho phép can thiệp xuyên tầng phân cấp từ bất kỳ vị trí nào trong mã nguồn, làm phá vỡ tính độc lập của module, khó kiểm soát và đã bị đánh dấu lỗi thời (*deprecated*) trong SystemVerilog.
 
 ---
 
-## 2.7. Nhập môn Testbench chuẩn Verilog-2001
+## 2.7. Nhập môn Testbench chuẩn Verilog-2001/2005
 
-> **Mục tiêu mục 2.7:** Nắm vững cấu trúc 4 phần chuẩn mực của một Testbench cơ sở; biết cách viết Testbench tự động kiểm tra lỗi và xuất dạng sóng.
+> **Mục tiêu mục 2.7:** Phân biệt vai trò của DUT và Testbench; xây dựng được khung Testbench cơ bản gồm 4 phần để tạo kích thích và tự động kiểm tra lỗi *(kỹ thuật viết Testbench chuyên sâu với `task`, File I/O và Scoreboard được trình bày đầy đủ ở Chương 8)*.
 
 ### 2.7.1. Cấu trúc 4 Phần Chuẩn của Testbench Cơ sở
 Một Testbench chuẩn mực được tổ chức thành 4 khối chức năng rõ ràng:
 
 <p align="center"><img src="assets/ch02/fig02_07_testbench_architecture.png" alt="Kiến trúc tổng quát của Testbench và DUT" width="420"/></p>
-<p align="center"><em>Hình 2.9: Kiến trúc tổng quát của môi trường Testbench tạo kích thích và tự kiểm tra DUT.</em></p>
+<p align="center"><em>Hình 2.6: Kiến trúc tổng quát của môi trường Testbench tạo kích thích và tự kiểm tra DUT.</em></p>
 
 <table align="center">
   <thead>
@@ -626,7 +626,7 @@ Một Testbench chuẩn mực được tổ chức thành 4 khối chức năng 
     <tr>
       <td align="left"><strong>3. Sinh kích thích &amp; Ghi sóng</strong></td>
       <td align="justify">Khối <code>initial</code>, <code>#delay</code>, <code>$dumpfile</code>, <code>$dumpvars;</code></td>
-      <td align="justify">Cấp các tổ hợp tín hiệu thử nghiệm theo thời gian. Lệnh <code>$dumpfile</code>/<code>$dumpvars</code> xuất tệp sóng chuẩn <strong>VCD</strong> dùng cho <strong>GTKWave</strong> hoặc công cụ phân tích ngoài; riêng trên <strong>ModelSim</strong>, ta xem sóng trực tiếp bằng <code>add wave -r /*</code> (tệp nội bộ <code>.wlf</code>).</td>
+      <td align="justify">Cấp các tổ hợp tín hiệu thử nghiệm theo thời gian. Lệnh <code>$dumpfile</code>/<code>$dumpvars</code> xuất tệp sóng chuẩn <strong>VCD</strong> dùng cho <strong>GTKWave</strong> hoặc công cụ phân tích ngoài; riêng trên <strong>ModelSim</strong>, có thể xem sóng trực tiếp bằng <code>add wave -r /*</code> (tệp nội bộ <code>.wlf</code>).</td>
     </tr>
     <tr>
       <td align="left"><strong>4. Tự kiểm tra &amp; Kết thúc</strong></td>
@@ -639,7 +639,7 @@ Một Testbench chuẩn mực được tổ chức thành 4 khối chức năng 
 <p align="center"><em>Bảng 2.5: Cấu trúc 4 phần chuẩn của một module Testbench nhập môn.</em></p>
 
 <p align="center"><img src="assets/ch02/fig02_08_tb_dut_and_gate.png" alt="Sơ đồ đấu nối Testbench tb_and_or_top với thiết kế DUT and_or_top" width="780"/></p>
-<p align="center"><em>Hình 2.10: Sơ đồ đấu nối giữa môi trường Testbench (<code>tb_and_or_top</code> lái ngõ vào bằng <code>reg r_a..r_d</code>, đón ngõ ra bắt buộc bằng <code>wire w_y</code>) và thiết kế DUT hai tầng <code>and_or_top</code> (đồng bộ với Hình 2.7 và Ví dụ 2.3).</em></p>
+<p align="center"><em>Hình 2.7: Sơ đồ đấu nối giữa môi trường Testbench (<code>tb_and_or_top</code> lái ngõ vào bằng <code>reg r_a..r_d</code>, đón ngõ ra bắt buộc bằng <code>wire w_y</code>) và thiết kế DUT hai tầng <code>and_or_top</code> (đồng bộ với Hình 2.5 và Ví dụ 2.3).</em></p>
 
 Mã nguồn Testbench mẫu hoàn chỉnh `tb_ex03_param_ao.v` kiểm chứng đồng thời hai bản thể của `ao_2x2_param`: **vét cạn đủ 2⁴ = 16 tổ hợp** cho bản `WIDTH = 1` và kiểm thử **4 ca góc biên + 64 vector ngẫu nhiên (`$random`)** cho bản `WIDTH = 4`:
 
@@ -706,7 +706,7 @@ KET LUAN: Ban 1-bit (16/16) va 4-bit (68/68) deu PASS (0 loi).
 ### 2.7.2. Ứng dụng Kế thừa Liên chương: MUX 4:1 và Decoder 3:8 Phân cấp
 
 #### Ví dụ 2.4: Thiết kế bộ chọn kênh MUX 4:1 và Bộ giải mã Decoder 3:8 phân cấp
-Để củng cố kỹ năng phân cấp, ta xây dựng hai mạch phức hợp trong `ex04_hier_mux4_dec3to8.v`:
+Để củng cố kỹ năng phân cấp, xây dựng hai mạch phức hợp trong `ex04_hier_mux4_dec3to8.v`:
 - **`mux4to1_hier`:** Ghép từ 3 thực thể `mux2_dataflow` (kế thừa sạch từ thư viện dùng chung `src/lib/mux2.v`).
 - **`dec2to4_en` & `dec3to8_hier`:** Khai báo tường minh module lá `dec2to4_en` ngay trong cùng tệp, sau đó ghép 2 thực thể `dec2to4_en` bằng bit chọn `i_a[2]` kết hợp chân cho phép `i_en`.
 
@@ -777,7 +777,7 @@ Khi kiểm chứng các mạch tuần tự đồng bộ (như Ví dụ 1.3, Bài
 2. **Trình tự giữ và nhả Reset an toàn:**
    Giữ `rst_n = 1'b0` qua tối thiểu 1–2 cạnh lên clock để mọi thanh ghi bên trong DUT xác lập trạng thái ban đầu sạch giá trị `X`, sau đó mới nhả `rst_n = 1'b1` tại cạnh xuống (hoặc cách xa cạnh lên clock).
 3. **Cấp dữ liệu tại cạnh xuống `@(negedge clk)` — Tránh tranh chấp thời gian (*Race Condition*):**
-   - **Tuyệt đối không đổi dữ liệu ngõ vào ngay tại cùng thời điểm cạnh lên `@(posedge clk)`** mà DUT lấy mẫu, vì khi cả Testbench và DUT cùng thực thi tại cùng một mốc thời gian trong vùng Active, trình mô phỏng có thể chạy khối nào trước tùy ý (gây kết quả bất định giữa các công cụ).
+   - **Không nên đổi dữ liệu ngõ vào ngay tại cùng thời điểm cạnh lên `@(posedge clk)`** mà DUT lấy mẫu, vì khi cả Testbench và DUT cùng thực thi tại cùng một mốc thời gian trong vùng Active, trình mô phỏng có thể chạy khối nào trước tùy ý (gây kết quả bất định giữa các công cụ).
    - Quy chuẩn chuẩn mực: **lái dữ liệu mới tại `@(negedge clk)`** (nửa chu kỳ trước cạnh lên — tương đương đáp ứng dư giả thời gian *Setup*), chờ DUT chốt tại `@(posedge clk)`, rồi đợi thêm `#1` mới đọc kiểm tra ngõ ra:
    ```verilog
    initial begin
@@ -802,7 +802,7 @@ Khi kiểm chứng các mạch tuần tự đồng bộ (như Ví dụ 1.3, Bài
 > 
 > *Đáp án gợi ý:*
 > 1. Vì tự động hóa kiểm tra qua `err_cnt` cho phép quét hàng nghìn đến hàng triệu vector thử nghiệm trong vài giây và đưa ra kết luận tức thời; việc quan sát dạng sóng bằng mắt chỉ khả thi với vài chu kỳ ngắn và rất dễ bỏ sót lỗi vi mô.
-> 2. Toán tử `==` chỉ so sánh logic 2 trạng thái (`0` và `1`), nếu gặp `X` hoặc `Z` sẽ trả về `X`; toán tử `===` so sánh chính xác tuyệt đối cả 4 trạng thái (`0`, `1`, `X`, `Z`), giúp phát hiện ngay các hiện tượng ngõ ra bị thả nổi hoặc chưa được khởi tạo.
+> 2. Toán tử `==` chỉ so sánh logic 2 trạng thái (`0` và `1`), nếu gặp `X` hoặc `Z` sẽ trả về `X`; toán tử `===` so sánh chính xác cả 4 trạng thái (`0`, `1`, `X`, `Z`), giúp phát hiện ngay các hiện tượng ngõ ra bị thả nổi hoặc chưa được khởi tạo.
 
 ---
 
@@ -822,7 +822,7 @@ Khi kiểm chứng các mạch tuần tự đồng bộ (như Ví dụ 1.3, Bài
 1. **Tiếp cận hộp đen:** Tách bạch giao diện kết nối bên ngoài với cấu trúc cài đặt bên trong.
 2. **Chuẩn khai báo ANSI C:** Luôn sử dụng cú pháp khai báo cổng gộp của Verilog-2001.
 3. **Quy tắc nối dây vững chắc:** Phía ngoài nối vào cổng `output` bắt buộc là `wire`; phía ngoài lái vào cổng `input` có thể là `wire` hoặc `reg`.
-4. **Kết nối theo tên cổng:** Luôn dùng `.port(sig)` khi khởi tạo thực thể để đảm bảo an toàn tuyệt đối.
+4. **Kết nối theo tên cổng:** Nên dùng `.port(sig)` khi khởi tạo thực thể để tránh lỗi đảo nhầm thứ tự cổng khi thêm hoặc bớt chân giao tiếp.
 5. **Tham số hóa linh hoạt:** Dùng `parameter` để thiết kế các khối mạch tổng quát hóa độ rộng bus và kích thước dữ liệu.
 6. **Môi trường kiểm thử tự động:** Testbench phải tổ chức đủ 4 phần, tự tính giá trị kỳ vọng, đối chiếu bằng `!==` và kết luận trạng thái sạch: **0 Errors, 0 Warnings**.
 
@@ -835,10 +835,10 @@ Toàn bộ mã nguồn kiểm chứng của Chương 2 được đặt tại `sr
    do run_all_ch02.do
    ```
    *(Kịch bản gọi `vlog -vlog01compat -lint -f filelist.f` để biên dịch đồng bộ thư viện lõi `../lib/half_adder.v`, `../lib/mux2.v` cùng toàn bộ ví dụ Chương 2 vào thư viện `work`).*
-4. Quan sát cửa sổ Transcript: cả bước biên dịch `vlog -lint` lẫn bước nạp mô phỏng `vsim` cho 4 ví dụ (`ex01` đến `ex04`) đều đạt tuyệt đối `Errors: 0, Warnings: 0` và in kết luận `PASS` / `ALL PASSED`.
+4. Quan sát cửa sổ Transcript: cả bước biên dịch `vlog -lint` lẫn bước nạp mô phỏng `vsim` cho 4 ví dụ (`ex01` đến `ex04`) đều đạt `Errors: 0, Warnings: 0` và in kết luận `PASS` / `ALL PASSED`.
 
 <p align="center"><img src="assets/ch02/fig02_09_modelsim_wave_and_gate.png" alt="Minh họa giao diện Objects và Wave trên ModelSim" width="660"/></p>
-<p align="center"><em>Hình 2.11: Giao diện cửa sổ Wave trên ModelSim cho phép duyệt cây phân cấp và quan sát các dây trung gian nội bộ (minh họa trực quan trên mạch hai tầng AND-OR).</em></p>
+<p align="center"><em>Hình 2.8: Giao diện cửa sổ Wave trên ModelSim cho phép duyệt cây phân cấp và quan sát các dây trung gian nội bộ (minh họa trực quan trên mạch hai tầng AND-OR).</em></p>
 
 
 ### Bảng Kế thừa IP Chương 2

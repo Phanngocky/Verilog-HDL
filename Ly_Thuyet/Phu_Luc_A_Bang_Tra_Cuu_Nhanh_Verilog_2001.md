@@ -1,12 +1,12 @@
 # Phụ lục A. Bảng tra cứu Nhanh Verilog-2001/2005 (`IEEE 1364-2001/2005`)
 
-> **Mục tiêu sử dụng:** Phụ lục A đóng vai trò sổ tay tra cứu kỹ thuật nhanh về toàn bộ từ khóa chuẩn **IEEE 1364-2001/2005** (*Institute of Electrical and Electronics Engineers*, gọi tắt là chuẩn Verilog-2001 và bản hiệu đính Verilog-2005), kèm bảng thứ tự ưu tiên toán tử, quy tắc xác định độ rộng bit, hệ thống tác vụ (*System Tasks*) và chỉ thị trình biên dịch (*Compiler Directives*). Khi thiết kế ở mức **RTL** (*Register-Transfer Level* — mức chuyển giao thanh ghi) hoặc viết **Testbench** kiểm chứng, ta có thể đối chiếu trực tiếp khả năng **Tổng hợp logic** (*Logic Synthesis*) lên phần cứng **FPGA** (*Field-Programmable Gate Array*) hay **ASIC** (*Application-Specific Integrated Circuit*) của từng thành phần cú pháp.
+> **Mục tiêu sử dụng:** Phụ lục A đóng vai trò sổ tay tra cứu kỹ thuật nhanh về toàn bộ từ khóa chuẩn **Verilog (IEEE Std 1364-2001/2005)** (đã được hợp nhất vào **IEEE Std 1800** từ năm 2009), kèm bảng thứ tự ưu tiên toán tử, quy tắc xác định độ rộng bit, hệ thống tác vụ (*System Tasks*) và chỉ thị trình biên dịch (*Compiler Directives*). Khi thiết kế ở mức **RTL** (*Register-Transfer Level* — mức chuyển giao thanh ghi) hoặc viết **Testbench** kiểm chứng, người học có thể đối chiếu trực tiếp khả năng **Tổng hợp logic** (*Logic Synthesis*) lên phần cứng **FPGA** (*Field-Programmable Gate Array*) hay **ASIC** (*Application-Specific Integrated Circuit*) của từng thành phần cú pháp.
 
 ---
 
 ## A.1. Bảng Toàn bộ Từ khóa Chuẩn IEEE 1364-2001/2005 & Khả năng Tổng hợp
 
-Theo chuẩn **IEEE 1364-2005**, ngôn ngữ mô tả phần cứng Verilog có tổng cộng **103 từ khóa** viết thường (*lowercase*). So với chuẩn gốc IEEE 1364-1995, Verilog-2001 bổ sung thêm **18 từ khóa** phục vụ tham số hóa sinh mạch (`generate`, `genvar`, `localparam`), số học có dấu (`signed`, `unsigned`), hàm đệ quy tái nhập (`automatic`), quản lý cấu hình thư viện (`config`, `design`, `instance`, `liblist`, `library`, `incdir`, `use`) và kiểm soát xung glitch mô phỏng (`pulsestyle_onevent`, `pulsestyle_ondetect`, `showcancelled`, `noshowcancelled`); Verilog-2005 bổ sung thêm `uwire` (*unresolved wire* — dây chỉ cho phép một nguồn lái duy nhất).
+Theo **IEEE Std 1364-2005, Annex B**, ngôn ngữ mô tả phần cứng Verilog có tổng cộng **124 từ khóa** viết thường (*lowercase*): gồm **102 từ khóa** từ chuẩn gốc IEEE 1364-1995, **21 từ khóa** bổ sung trong Verilog-2001 (`automatic`, `cell`, `config`, `design`, `endconfig`, `endgenerate`, `generate`, `genvar`, `incdir`, `include`, `instance`, `liblist`, `library`, `localparam`, `noshowcancelled`, `pulsestyle_ondetect`, `pulsestyle_onevent`, `showcancelled`, `signed`, `unsigned`, `use`) và **1 từ khóa** bổ sung trong Verilog-2005 (`uwire` — *unresolved wire*, dây chỉ cho phép một nguồn lái duy nhất). *(Lưu ý: `or` xuất hiện ở cả hai vai trò: từ khóa ngăn cách sự kiện trong danh sách nhạy và cổng nguyên thủy `or`).*
 
 Mỗi từ khóa trong bảng dưới đây được phân loại theo ba mức:
 - **Tổng hợp được (Synthesizable):** Công cụ tổng hợp ánh xạ trực tiếp thành phần tử logic/thanh ghi trên phần cứng.
@@ -68,13 +68,14 @@ Mỗi từ khóa trong bảng dưới đây được phân loại theo ba mức:
 <td align="justify">Sinh phần cứng lặp hoặc có điều kiện lúc biên dịch (<code>for</code>, <code>if</code>, <code>case</code> với chỉ số <code>genvar</code> hằng).</td>
 </tr>
 <tr>
-<td><code>config</code>, <code>endconfig</code>, <code>design</code>, <code>instance</code>, <code>liblist</code>, <code>library</code>, <code>incdir</code>, <code>use</code></td>
+<td><code>cell</code>, <code>config</code>, <code>endconfig</code>, <code>design</code>, <code>instance</code>, <code>liblist</code>, <code>library</code>, <code>incdir</code>, <code>include</code>, <code>use</code></td>
 <td>2001</td>
 <td>Chỉ mô phỏng</td>
 <td align="justify">Quản lý ánh xạ thư viện cell và phiên bản module ở mức trình biên dịch/mô phỏng, không phải phần tử RTL.</td>
 </tr>
 </tbody>
 </table>
+<p align="center"><em>Bảng A.1: Từ khóa nhóm cấu trúc module, phân cấp và sinh mạch (theo IEEE Std 1364-2005, Annex B).</em></p>
 
 ### 2. Nhóm Kiểu dữ liệu, Dải bit & Độ mạnh (Data Types & Strengths)
 
@@ -168,6 +169,7 @@ Mỗi từ khóa trong bảng dưới đây được phân loại theo ba mức:
 </tr>
 </tbody>
 </table>
+<p align="center"><em>Bảng A.2: Từ khóa nhóm kiểu dữ liệu, dải bit và độ mạnh tín hiệu.</em></p>
 
 ### 3. Nhóm Khối Thủ tục, Điều khiển luồng & Hàm/Tác vụ (Procedural & Control)
 
@@ -279,6 +281,7 @@ Mỗi từ khóa trong bảng dưới đây được phân loại theo ba mức:
 </tr>
 </tbody>
 </table>
+<p align="center"><em>Bảng A.3: Từ khóa nhóm khối thủ tục, điều khiển luồng và hàm/tác vụ.</em></p>
 
 ### 4. Nhóm Cổng Cơ bản, UDP, Chuyển mạch & Định thời Cell
 
@@ -323,19 +326,20 @@ Mỗi từ khóa trong bảng dưới đây được phân loại theo ba mức:
 <td align="justify">Khối mô tả trễ đường truyền từ chân tới chân và kiểm tra vi phạm <em>Setup</em>/<em>Hold</em> (<em>SDF Back-Annotation</em>) sau đặt tuyến.</td>
 </tr>
 <tr>
-<td><code>edge</code>, <code>unsigned</code></td>
-<td>1995 / 2001</td>
-<td>Chỉ mô phỏng / RTL</td>
-<td align="justify"><code>edge</code> dùng trong kiểm tra định thời <code>specify</code>; <code>unsigned</code> dùng cùng số học Verilog-2001.</td>
+<td><code>edge</code></td>
+<td>1995</td>
+<td>Chỉ mô phỏng</td>
+<td align="justify">Dùng để chỉ định cạnh chuyển đổi tùy biến trong khối kiểm tra định thời <code>specify</code>.</td>
 </tr>
 </tbody>
 </table>
+<p align="center"><em>Bảng A.4: Từ khóa nhóm cổng nguyên thủy, UDP, chuyển mạch và định thời cell.</em></p>
 
 ---
 
 ## A.2. Bảng Toán tử, Thứ tự Ưu tiên & Quy tắc Xác định Độ rộng Bit
 
-Khi kết hợp nhiều toán tử trên một dòng lệnh, trình biên dịch Verilog phân tích theo thứ tự ưu tiên giảm dần từ bậc 1 (cao nhất) đến bậc 12 (thấp nhất). Nguyên tắc an toàn là luôn dùng dấu ngoặc đơn `()` cho mọi biểu thức phức tạp để tránh nhầm lẫn.
+Khi kết hợp nhiều toán tử trên một dòng lệnh, trình biên dịch Verilog phân tích theo thứ tự ưu tiên giảm dần từ **bậc 1 (cao nhất) đến bậc 13 (thấp nhất)** (theo IEEE Std 1364-2005, Bảng 5-4). Nguyên tắc an toàn là nên dùng dấu ngoặc đơn `()` cho mọi biểu thức phức tạp để tránh nhầm lẫn.
 
 <table align="center">
 <thead>
@@ -352,7 +356,7 @@ Khi kết hợp nhiều toán tử trên một dòng lệnh, trình biên dịch
 <td><strong>1</strong> (cao nhất)</td>
 <td>Đảo bit, Đảo logic, Toán tử một ngôi, Rút gọn bit</td>
 <td><code>+</code>, <code>-</code>, <code>!</code>, <code>~</code>, <code>&amp;</code>, <code>~&amp;</code>, <code>|</code>, <code>~|</code>, <code>^</code>, <code>~^</code>, <code>^~</code></td>
-<td>Phải sang trái</td>
+<td>— (một ngôi)</td>
 <td align="justify"><code>!</code>, toán tử rút gọn (<em>Reduction</em>) luôn trả về <strong>1 bit</strong>; <code>~</code>, <code>-</code> một ngôi có độ rộng phụ thuộc ngữ cảnh (<em>Context-Determined</em>).</td>
 </tr>
 <tr>
@@ -441,17 +445,18 @@ Khi kết hợp nhiều toán tử trên một dòng lệnh, trình biên dịch
 </tr>
 </tbody>
 </table>
+<p align="center"><em>Bảng A.5: Thứ tự ưu tiên 13 bậc của các toán tử Verilog (theo IEEE Std 1364-2005). Chỉ toán tử điều kiện <code>?:</code> kết hợp phải sang trái.</em></p>
 
-*(Ghi chú: Ghép nối `{a, b}` và lặp `{N{a}}` có độ rộng hoàn toàn **Self-Determined**, bằng tổng độ rộng các thành phần bên trong ngoặc nhọn).*
+*(Ghi chú: Ghép nối `{a, b}` và lặp `{N{a}}` có độ rộng **Self-Determined**, bằng tổng độ rộng các thành phần bên trong ngoặc nhọn).*
 
 ### Nguyên tắc Chuẩn hóa về Độ rộng Bit & Dấu (*Bit-Width & Signedness Rules*)
 
-1. **Biểu thức Tự xác định (*Self-Determined*):** Độ rộng tính toán chỉ phụ thuộc vào bản thân biểu thức đó, hoàn toàn không bị giãn theo vế trái phép gán (`LHS`). Ví dụ điển hình:
-   - Biểu thức bên trong `{...}` luôn tính theo đúng khai báo từng thành phần; tuyệt đối **không được** đặt số nguyên không khai báo độ rộng (như `{3, a}`) trong ghép chuỗi vì hằng số nguyên mặc định chiếm 32 bit!
+1. **Biểu thức Tự xác định (*Self-Determined*):** Độ rộng tính toán chỉ phụ thuộc vào bản thân biểu thức đó, không bị giãn theo vế trái phép gán (`LHS`). Ví dụ điển hình:
+   - Biểu thức bên trong `{...}` luôn tính theo đúng khai báo từng thành phần; **không được** đặt số nguyên không khai báo độ rộng (như `{3, a}`) trong ghép chuỗi vì chuẩn quy định hằng nguyên trần có độ rộng tối thiểu 32 bit.
    - Phép so sánh, toán tử rút gọn (`&a`), và vế đếm bước dịch (`a << shamt`).
 2. **Biểu thức Phụ thuộc Ngữ cảnh (*Context-Determined*):** Phép cộng `+`, trừ `-`, toán tử bit `&`, `|`, `^` sẽ mở rộng **tất cả các toán hạng** lên bằng kích thước lớn nhất trong các toán hạng và vế trái phép gán (`LHS`) *trước khi* thực hiện phép tính.
    - Ví dụ: với `reg [7:0] a, b; reg [8:0] sum; assign sum = a + b;`, cả `a` và `b` được mở rộng thành 9 bit trước khi cộng nên `sum[8]` thu được bit nhớ *Carry* chính xác. Ngược lại, nếu viết `assign sum = (a + b) >> 1;` trong khi `sum` chỉ 8 bit còn `(a + b)` cần 9 bit để giữ tràn, thì vì biểu thức `a + b` đứng trong ngữ cảnh rộng 8 bit nên bit tràn bị cắt mất trước khi dịch phải!
-3. **Quy tắc Lan truyền Dấu (*Signedness Propagation*):** Trong một biểu thức có nhiều toán hạng, kết quả chỉ mang dấu (`signed`) khi **tất cả mọi toán hạng tham gia đều là `signed`**. Chỉ cần một toán hạng là `unsigned` (kể cả hằng số dạng `4'd5` không có chữ `s`), toàn bộ biểu thức bị ép về **không dấu (`unsigned`)**, dẫn tới mở rộng chèn số `0` (*Zero-extension*) thay vì chèn bit dấu (*Sign-extension*). Ta luôn phải viết `4'sd5` hoặc bọc `$signed(x)` khi làm việc với phần tử không dấu xen kẽ có dấu.
+3. **Quy tắc Lan truyền Dấu (*Signedness Propagation*):** Trong một biểu thức có nhiều toán hạng, kết quả chỉ mang dấu (`signed`) khi **tất cả mọi toán hạng tham gia đều là `signed`**. Chỉ cần một toán hạng là `unsigned` (kể cả hằng số dạng `4'd5` không có chữ `s`), toàn bộ biểu thức bị ép về **không dấu (`unsigned`)**, dẫn tới mở rộng chèn số `0` (*Zero-extension*) thay vì chèn bit dấu (*Sign-extension*). Cần viết tường minh `4'sd5` hoặc bọc `$signed(x)` khi làm việc với phần tử không dấu xen kẽ có dấu.
 
 ---
 
@@ -537,6 +542,7 @@ Toàn bộ các lệnh bắt đầu bằng ký hiệu `$` chủ yếu dùng cho 
 </tr>
 </tbody>
 </table>
+<p align="center"><em>Bảng A.6: Các tác vụ và hàm hệ thống thường dùng trong Verilog-2001/2005.</em></p>
 
 ---
 
@@ -576,7 +582,7 @@ Chỉ thị trình biên dịch bắt đầu bằng dấu nháy ngược `` ` ``
 <tr>
 <td><code>`default_nettype</code></td>
 <td><code>`default_nettype none</code></td>
-<td align="justify">Cực kỳ quan trọng: ép trình biên dịch báo lỗi ngay nếu một tín hiệu quên chưa khai báo thay vì âm thầm tạo ra dây <code>wire</code> 1-bit ẩn. Bắt buộc khôi phục bằng <code>`default_nettype wire</code> ở cuối tệp.</td>
+<td align="justify">Quan trọng để chống dây ngầm định: buộc trình biên dịch báo lỗi ngay nếu một tín hiệu chưa khai báo tường minh thay vì tự tạo dây <code>wire</code> 1-bit. Nên khôi phục bằng <code>`default_nettype wire</code> ở cuối tệp.</td>
 </tr>
 <tr>
 <td><code>`resetall</code></td>
@@ -595,6 +601,7 @@ Chỉ thị trình biên dịch bắt đầu bằng dấu nháy ngược `` ` ``
 </tr>
 </tbody>
 </table>
+<p align="center"><em>Bảng A.7: Các chỉ thị trình biên dịch (Compiler Directives) chuẩn IEEE 1364-2001/2005.</em></p>
 
 ---
 
@@ -633,3 +640,4 @@ Mọi phần tử lưu trữ hoặc đường dây cơ bản trong mô phỏng V
 </tr>
 </tbody>
 </table>
+<p align="center"><em>Bảng A.8: Bốn trạng thái giá trị logic cơ bản trong mô phỏng Verilog.</em></p>
